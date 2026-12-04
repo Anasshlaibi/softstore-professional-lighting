@@ -96,6 +96,35 @@ const DeferredSection: React.FC<{ children: React.ReactNode; minHeight?: string 
   );
 };
 
+const FALLBACK_IMAGE_URL = '/images/placeholder-unavailable.svg';
+
+/** Upgrades insecure http:// image URLs and replaces known dead/403 CDN URLs to prevent mixed-content & console errors. */
+function sanitizeImageUrl(url?: string): string {
+  if (!url || typeof url !== 'string') return FALLBACK_IMAGE_URL;
+  const trimmed = url.trim();
+  if (!trimmed) return FALLBACK_IMAGE_URL;
+  if (
+    trimmed.includes('cdn-for-hk.img-sys.com') ||
+    trimmed.includes('1_d2830f36-9b65-4f36-96b4-245389656846.png')
+  ) {
+    return FALLBACK_IMAGE_URL;
+  }
+  if (trimmed.startsWith('http://')) {
+    return trimmed.replace(/^http:\/\//i, 'https://');
+  }
+  return trimmed;
+}
+
+function sanitizeProductImages(items: Product[]): Product[] {
+  return items.map((p) => ({
+    ...p,
+    image: sanitizeImageUrl(p.image),
+    gallery: Array.isArray(p.gallery)
+      ? p.gallery.map(sanitizeImageUrl).filter((u, i, arr) => arr.indexOf(u) === i)
+      : [],
+  }));
+}
+
 export interface Product {
   id: number;
   name: string;
@@ -131,7 +160,7 @@ export interface CartItem extends Product {
 }
 
 const App: React.FC = () => {
-  const [products, setProducts] = useState<Product[]>(defaultProducts);
+  const [products, setProducts] = useState<Product[]>(() => sanitizeProductImages(defaultProducts));
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [siteConfig] = useState(defaultSiteConfig);
@@ -156,15 +185,15 @@ const App: React.FC = () => {
         console.log('Fetching products from Supabase...');
         const fetchedProducts = await fetchSupabaseProducts();
         if (fetchedProducts && fetchedProducts.length > 0) {
-          setProducts(fetchedProducts);
+          setProducts(sanitizeProductImages(fetchedProducts));
         } else {
           console.log('No products found in Supabase (or missing credentials). Using hardcoded products.');
-          setProducts(defaultProducts);
+          setProducts(sanitizeProductImages(defaultProducts));
         }
       } catch (err) {
         console.error('Failed to load products from Supabase:', err);
         setError('Impossible de charger les produits depuis la base de données');
-        setProducts(defaultProducts);
+        setProducts(sanitizeProductImages(defaultProducts));
       } finally {
         setLoading(false);
       }

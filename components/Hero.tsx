@@ -162,7 +162,8 @@ const Hero: React.FC<HeroProps> = ({ siteConfig, onSelectCategory, onSelectBrand
                   height={480}
                   className="absolute inset-0 w-full h-full object-cover object-center opacity-40 mix-blend-screen scale-105"
                   loading={idx === 0 ? 'eager' : 'lazy'}
-                  decoding="async"
+                  fetchPriority={idx === 0 ? 'high' : 'auto'}
+                  decoding={idx === 0 ? 'sync' : 'async'}
                 />
 
                 {/* Gradient Overlay for Text Readability */}

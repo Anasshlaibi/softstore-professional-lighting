@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { trackWhatsAppLead, trackSelectItem } from '../src/services/googleAnalytics';
 import { Link } from 'react-router-dom';
 import { Product } from '../App';
@@ -43,6 +43,7 @@ const ProductCard: React.FC<ProductCardProps> = React.memo(
     currency,
     onSelect,
   }) => {
+    const [isHovered, setIsHovered] = useState(false);
     const activeCurrency = currency || siteConfig?.currency || 'DH';
     const activePhone = siteConfig?.phone || '+212724664656';
     const secondaryImage = Array.isArray(product.gallery)
@@ -90,6 +91,7 @@ const ProductCard: React.FC<ProductCardProps> = React.memo(
       <div
         className="rounded-2xl overflow-hidden group relative flex flex-col h-full bg-white cursor-pointer border border-gray-200/80 hover:border-red-500/50 hover:shadow-xl transition-all duration-300"
         onClick={() => handleClick(product.id)}
+        onMouseEnter={() => { if (secondaryImage) setIsHovered(true); }}
       >
         {/* Badges Top Bar */}
         <div className="absolute top-2 left-2 right-2 flex items-center justify-between z-20 pointer-events-none">
@@ -144,7 +146,7 @@ const ProductCard: React.FC<ProductCardProps> = React.memo(
               img.alt = 'Image non disponible';
             }}
           />
-          {secondaryImage && (
+          {secondaryImage && isHovered && (
             <img
               src={secondaryImage}
               alt={`${product.name} - Vue 2 - GearShop Maroc`}
