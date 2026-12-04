@@ -46,6 +46,7 @@ const CameraMarocPage = React.lazy(() => import('./src/pages/CameraMarocPage'));
 const CityHubMaroc = React.lazy(() => import('./src/pages/CityHubMaroc'));
 const ProductDetailPage = React.lazy(() => import('./src/pages/ProductDetailPage'));
 const ClientOrderTrackingPage = React.lazy(() => import('./src/pages/ClientOrderTrackingPage'));
+const BlogPage = React.lazy(() => import('./src/pages/BlogPage'));
 
 const Newsletter = React.lazy(() => import('./src/components/Newsletter'));
 const CookieConsentBanner = React.lazy(() => import('./src/components/CookieConsentBanner'));
@@ -456,6 +457,16 @@ const AppContent: React.FC<{
             <Route path="/guide/:useCaseSlug" element={
               <React.Suspense fallback={<LoadingSpinner />}>
                 <UseCaseGuide products={products} onProductClick={openProductModal} siteConfig={siteConfig} />
+              </React.Suspense>
+            } />
+            <Route path="/blog" element={
+              <React.Suspense fallback={<LoadingSpinner />}>
+                <BlogPage onOpenQuote={() => setIsQuoteRequestOpen(true)} />
+              </React.Suspense>
+            } />
+            <Route path="/blog/:slug" element={
+              <React.Suspense fallback={<LoadingSpinner />}>
+                <BlogPage onOpenQuote={() => setIsQuoteRequestOpen(true)} />
               </React.Suspense>
             } />
             <Route path="/a-propos" element={

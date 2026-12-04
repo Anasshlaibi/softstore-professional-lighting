@@ -49,6 +49,33 @@ function escapeHtml(value) {
     .replace(/'/g, '&#39;');
 }
 
+function clampSeoTitle(rawTitle, maxLen = 60) {
+  const clean = String(rawTitle || '').replace(/\s+/g, ' ').trim();
+  if (clean.length <= maxLen) return clean;
+  const basePart = clean.split('|')[0].trim();
+  if (basePart.length > 0 && basePart.length + 11 <= maxLen) {
+    return `${basePart} | GearShop`;
+  }
+  if (basePart.length > 0 && basePart.length <= maxLen) {
+    return basePart;
+  }
+  const sliced = clean.slice(0, maxLen - 1);
+  const lastSpace = sliced.lastIndexOf(' ');
+  return `${(lastSpace > 20 ? sliced.slice(0, lastSpace) : sliced).trim()}…`;
+}
+
+function normalizeMetaDesc(rawDesc, minLen = 115, maxLen = 155) {
+  let clean = String(rawDesc || '').replace(/\s+/g, ' ').trim();
+  if (clean.length < minLen) {
+    const suffix = ' Livraison 24h-48h au Maroc & garantie 1 an chez GearShop.';
+    clean = `${clean.replace(/\.$/, '')}.${suffix}`;
+  }
+  if (clean.length <= maxLen) return clean;
+  const sliced = clean.slice(0, maxLen - 1);
+  const lastSpace = sliced.lastIndexOf(' ');
+  return `${(lastSpace > 80 ? sliced.slice(0, lastSpace) : sliced).trim()}…`;
+}
+
 async function fetchProducts(supabaseUrl, supabaseKey) {
   const url = `${supabaseUrl}/rest/v1/products%20gearshop?select=*&order=id.asc`;
   const response = await fetch(url, {
@@ -108,16 +135,18 @@ function generateProductHTML(product, baseTemplate) {
 
   const isTamronA063 = Number(product.id) === 6040;
   const isNikonZrTamronPack = Number(product.id) === 6041;
-  const title = product.seo_title || (isTamronA063
-    ? 'Tamron 28-75mm f/2.8 G2 Nikon Z en stock au Maroc | 11 500 DH'
+  const rawTitle = product.seo_title || (isTamronA063
+    ? 'Tamron 28-75mm f/2.8 G2 Nikon Z au Maroc | GearShop'
     : isNikonZrTamronPack
-      ? 'Pack Nikon ZR + Tamron 28-75mm f/2.8 au Maroc | 31 500 DH'
-      : `${product.name} | ${product.category || 'GearShop'} Maroc`);
-  const description = product.meta_description || (isTamronA063
+      ? 'Pack Nikon ZR + Tamron 28-75mm f/2.8 Maroc | GearShop'
+      : `${product.name} | GearShop Maroc`);
+  const title = clampSeoTitle(rawTitle);
+  const rawDescription = product.meta_description || (isTamronA063
     ? 'Tamron 28-75mm f/2.8 G2 Nikon Z en stock chez GearShop : 11 500 DH. Zoom plein format, autofocus VXD et livraison au Maroc depuis Casablanca.'
     : isNikonZrTamronPack
       ? 'Pack Nikon ZR + Tamron 28-75mm f/2.8 Nikon Z à 31 500 DH chez GearShop. Économisez 499 DH, disponible à Casablanca avec livraison au Maroc.'
-      : `Achetez ${product.name} chez GearShop Maroc. Prix: ${priceFormatted}. ${isPreorder ? 'Disponible en précommande chez GearShop Maroc' : inStock ? 'En stock à Casablanca' : 'Sur commande'}. Garantie 1 an.`);
+      : `Achetez ${product.name} chez GearShop Maroc. Prix: ${priceFormatted}. ${isPreorder ? 'Disponible en précommande' : inStock ? 'En stock à Casablanca' : 'Sur commande'}. Garantie 1 an.`);
+  const description = normalizeMetaDesc(rawDescription);
   const canonicalUrl = `https://www.gearshop.ma/product/${product.id}-${slugify(product.name)}`;
 
   let availability = 'https://schema.org/InStock';
@@ -293,7 +322,9 @@ async function prerender() {
   let errorCount = 0;
 
   // Helper to prerender a specific page route
-  const writeStaticPage = (subPath, title, desc, extraJsonLd = null, semanticBody = '', options = {}) => {
+  const writeStaticPage = (subPath, rawTitle, rawDesc, extraJsonLd = null, semanticBody = '', options = {}) => {
+    const title = clampSeoTitle(rawTitle);
+    const desc = normalizeMetaDesc(rawDesc);
     const pageDir = path.join(distDir, subPath);
     try {
       fs.mkdirSync(pageDir, { recursive: true });
@@ -705,6 +736,60 @@ async function prerender() {
     )
   );
 
+  // 4b. Blog Index & Article Pages
+  console.log('\n📝 Pre-rendering Blog & Guides Pages...');
+  const blogPosts = require('../src/data/blogPosts.json');
+  const blogIndexLinks = blogPosts.map((post) => ({
+    href: `https://www.gearshop.ma/blog/${post.slug}`,
+    label: post.title,
+  }));
+  writeStaticPage(
+    'blog',
+    'Blog Photo, Vidéo & Cinéma au Maroc | Guides GearShop',
+    'Guides d\'achat, comparatifs caméras, objectifs 7Artisans, filtres K&F Concept et éclairage studio Godox pour créateurs et pros au Maroc.',
+    null,
+    buildLandingSemantic(
+      'Blog Photo, Vidéo & Cinéma — GearShop Maroc',
+      [
+        'Comparatifs caméras, guides d\'optiques, éclairage studio et conseils terrain rédigés par notre équipe à Casablanca pour les créateurs et pros au Maroc.'
+      ],
+      [...commonHubLinks, ...blogIndexLinks]
+    )
+  );
+  for (const post of blogPosts) {
+    const postUrl = `https://www.gearshop.ma/blog/${post.slug}`;
+    const postSchema = {
+      '@context': 'https://schema.org',
+      '@type': 'Article',
+      headline: post.title,
+      description: post.metaDescription,
+      image: [`https://www.gearshop.ma${post.coverImage}`],
+      datePublished: post.publishedAt,
+      dateModified: post.updatedAt,
+      author: { '@type': 'Organization', name: post.author, url: 'https://www.gearshop.ma' },
+      publisher: {
+        '@type': 'Organization',
+        name: 'GearShop Maroc',
+        logo: { '@type': 'ImageObject', url: 'https://www.gearshop.ma/logo.png' },
+      },
+      mainEntityOfPage: postUrl,
+    };
+    const postBody = `
+  <article data-prerendered="true" style="max-width:72rem;margin:2rem auto;padding:1.5rem;font-family:system-ui,sans-serif;color:#111;background:#fff;">
+    <nav aria-label="Fil d’Ariane"><a href="https://www.gearshop.ma/">Accueil</a> / <a href="https://www.gearshop.ma/blog">Blog &amp; Guides</a> / ${escapeHtml(post.title)}</nav>
+    <h1>${escapeHtml(post.title)}</h1>
+    <img src="https://www.gearshop.ma${escapeHtml(post.coverImage)}" alt="${escapeHtml(post.title)}" width="960" height="540" />
+    <p>${escapeHtml(post.excerpt)}</p>
+    ${post.sections.map((s) => `<h2>${escapeHtml(s.heading)}</h2>${s.paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join('')}`).join('')}
+    <nav aria-label="Liens associés">${post.relatedLinks.map((l) => `<a href="https://www.gearshop.ma${l.to}">${escapeHtml(l.label)}</a>`).join(' · ')} · <a href="https://www.gearshop.ma/blog">Tous les articles</a></nav>
+  </article>`;
+    writeStaticPage(`blog/${post.slug}`, post.seoTitle, post.metaDescription, postSchema, postBody, {
+      canonicalUrl: postUrl,
+      image: `https://www.gearshop.ma${post.coverImage}`,
+      twitterUrl: true,
+    });
+  }
+
   // 5. Product Pages from Supabase
   const prerenderedProductLinks = [];
   if (supabaseUrl && supabaseKey) {
@@ -748,6 +833,8 @@ async function prerender() {
     { href: 'https://www.gearshop.ma/dji-osmo-pocket-4-pro', label: 'DJI Osmo Pocket 4 Pro' },
     { href: 'https://www.gearshop.ma/livraison-maroc', label: 'Livraison Maroc' },
     { href: 'https://www.gearshop.ma/villes-maroc', label: 'Villes Maroc' },
+    { href: 'https://www.gearshop.ma/blog', label: 'Blog & Comparatifs Maroc' },
+    ...blogIndexLinks,
     ...brandList.map((b) => ({ href: `https://www.gearshop.ma/marque/${b.slug}`, label: b.title.split('|')[0].trim() })),
     ...categoryList.map((c) => ({ href: `https://www.gearshop.ma/categorie/${c.slug}`, label: c.title.split('|')[0].trim() })),
     ...guideList.map((g) => ({ href: `https://www.gearshop.ma/guide/${g.slug}`, label: g.title.split('|')[0].trim() })),

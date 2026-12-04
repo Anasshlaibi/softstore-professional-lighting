@@ -179,11 +179,22 @@ async function generateSitemap() {
     changefreq: 'weekly',
   }));
 
+  const blogPosts = require('../src/data/blogPosts.json');
+  const blogPages = [
+    { url: `${baseUrl}/blog`, priority: '0.9', changefreq: 'weekly' },
+    ...blogPosts.map(post => ({
+      url: `${baseUrl}/blog/${post.slug}`,
+      priority: '0.85',
+      changefreq: 'monthly',
+    })),
+  ];
+
   const allStructuredPages = [
     ...staticLandingPages,
     ...categoryPages,
     ...brandPages,
     ...guidePages,
+    ...blogPages,
     ...cityPages,
   ];
 
