@@ -651,15 +651,36 @@ async function prerender() {
   ];
 
   for (const b of brandList) {
+    const brandName = b.title.split('|')[0].trim();
+    const brandUrl = `https://www.gearshop.ma/marque/${b.slug}`;
+    const brandSchema = {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'CollectionPage',
+          name: brandName,
+          description: normalizeMetaDesc(b.desc),
+          url: brandUrl,
+          mainEntity: { '@type': 'ItemList', name: brandName, url: brandUrl },
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Accueil', item: 'https://www.gearshop.ma/' },
+            { '@type': 'ListItem', position: 2, name: brandName, item: brandUrl },
+          ],
+        },
+      ],
+    };
     const brandSemantic = buildLandingSemantic(
-      b.title.split('|')[0].trim(),
+      brandName,
       [
         b.desc,
         `Retrouvez tous les équipements et accessoires ${b.slug.toUpperCase()} disponibles au Maroc chez GearShop Casablanca avec livraison express 24h-48h et garantie constructeur 1 an.`
       ],
       commonHubLinks
     );
-    writeStaticPage(`marque/${b.slug}`, b.title, b.desc, null, brandSemantic);
+    writeStaticPage(`marque/${b.slug}`, b.title, b.desc, brandSchema, brandSemantic);
   }
 
   // 3. Category Pages
@@ -674,15 +695,36 @@ async function prerender() {
   ];
 
   for (const c of categoryList) {
+    const catName = c.title.split('|')[0].trim();
+    const catUrl = `https://www.gearshop.ma/categorie/${c.slug}`;
+    const catSchema = {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'CollectionPage',
+          name: catName,
+          description: normalizeMetaDesc(c.desc),
+          url: catUrl,
+          mainEntity: { '@type': 'ItemList', name: catName, url: catUrl },
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Accueil', item: 'https://www.gearshop.ma/' },
+            { '@type': 'ListItem', position: 2, name: catName, item: catUrl },
+          ],
+        },
+      ],
+    };
     const catSemantic = buildLandingSemantic(
-      c.title.split('|')[0].trim(),
+      catName,
       [
         c.desc,
         'Commandez en ligne avec livraison express à Casablanca, Rabat, Marrakech, Tanger, Fès et Agadir ou retrait direct en showroom.'
       ],
       commonHubLinks
     );
-    writeStaticPage(`categorie/${c.slug}`, c.title, c.desc, null, catSemantic);
+    writeStaticPage(`categorie/${c.slug}`, c.title, c.desc, catSchema, catSemantic);
   }
 
   // 4. Use-Case Guide Pages
