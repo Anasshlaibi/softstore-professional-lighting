@@ -254,16 +254,17 @@ function generateProductHTML(product, baseTemplate) {
     data-prerendered="true"
     style="max-width:72rem;margin:2rem auto;padding:1.5rem;font-family:system-ui,sans-serif;color:#111;background:#fff;"
   >
-    <nav aria-label="Fil d’Ariane"><a href="https://www.gearshop.ma/">Accueil</a> / <a href="https://www.gearshop.ma/categorie/${slugify(product.category || 'materiel')}">${escapeHtml(product.category || 'Matériel')}</a> / ${escapeHtml(product.name)}</nav>
+    <nav aria-label="Fil d’Ariane"><a href="https://www.gearshop.ma/">Accueil</a> / <a href="https://www.gearshop.ma/categorie/objectifs">Objectifs &amp; Matériel</a> / ${escapeHtml(product.name)}</nav>
     <h1>${escapeHtml(product.name)}</h1>
     <div aria-label="Images produit" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;">${galleryHtml}</div>
     <p>${escapeHtml(description)}</p>
     <p>Prix&nbsp;: ${priceFormatted}</p>
     <p>Disponibilité&nbsp;: ${availabilityText}</p>
     <p>Livraison&nbsp;: Casablanca 24 h ; Rabat, Marrakech et reste du Maroc 24–48 h.</p>
-    ${brand ? `<p>Marque&nbsp;: ${escapeHtml(brand)}</p>` : ''}
+    ${brand ? `<p>Marque&nbsp;: <a href="https://www.gearshop.ma/marque/${slugify(brand)}">${escapeHtml(brand)}</a></p>` : ''}
     ${product.category ? `<p>Catégorie&nbsp;: ${escapeHtml(product.category)}</p>` : ''}
     ${specsList ? `<ul>${specsList}</ul>` : ''}
+    <nav aria-label="Liens utiles"><a href="https://www.gearshop.ma/magasin-casablanca">Magasin Casablanca</a> · <a href="https://www.gearshop.ma/livraison-maroc/casablanca">Livraison Maroc</a> · <a href="https://www.gearshop.ma/guide/filmmakers">Guides Équipement</a></nav>
   </section>
 `;
 
@@ -335,11 +336,93 @@ async function prerender() {
 
   // 1. Static Landing Pages
   console.log('📄 Pre-rendering Static Landing Pages...');
-  writeStaticPage('camera-maroc', 'Caméra Maroc | Achat Caméra Photo, Vidéo & Vlogging à Casablanca | GearShop', 'Achetez votre caméra au Maroc chez GearShop. Caméras 4K nomades DJI, caméras cinéma, objectifs photo et vidéo avec garantie 1 an et livraison 24h à Casablanca.');
-  writeStaticPage('cameras-maroc', 'Caméras au Maroc | Matériel Vidéo & Appareils Photo | GearShop Casablanca', 'Boutique spécialisée en caméras et matériel de tournage au Maroc. Caméras vlogging, boîtiers hybrides et lentilles cinéma.');
-  writeStaticPage('cinema-lenses-maroc', 'Lentilles Cinéma Maroc | Objectifs Ciné Professionnels | GearShop', 'Gamme complète d\'objectifs cinéma 7Artisans T2.0 pour Sony E, Nikon Z, Canon RF et Lumix L-Mount au Maroc.');
-  writeStaticPage('magasin-casablanca', 'Magasin Photo & Vidéo Casablanca | Showroom GearShop Maroc', 'Visitez notre magasin physique à Casablanca. Essais d\'objectifs, conseils personnalisés et stock disponible immédiatement.');
-  writeStaticPage('a-propos', 'À Propos & Partenariats | GearShop Maroc', 'Découvrez l\'histoire de GearShop Maroc, distributeur officiel 7Artisans et K&F Concept avec garantie constructeur 1 an.');
+  const buildLandingSemantic = (h1, paragraphs, links) => `
+  <section data-prerendered="true" style="max-width:72rem;margin:2rem auto;padding:1.5rem;font-family:system-ui,sans-serif;color:#111;background:#fff;">
+    <nav aria-label="Fil d’Ariane"><a href="https://www.gearshop.ma/">Accueil</a> / ${escapeHtml(h1)}</nav>
+    <h1>${escapeHtml(h1)}</h1>
+    ${paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join('')}
+    <nav aria-label="Navigation">${links.map((l) => `<a href="${l.href}">${escapeHtml(l.label)}</a>`).join(' · ')}</nav>
+  </section>`;
+
+  const commonHubLinks = [
+    { href: 'https://www.gearshop.ma/', label: 'Catalogue Complet' },
+    { href: 'https://www.gearshop.ma/categorie/objectifs', label: 'Objectifs Photo & Cinéma' },
+    { href: 'https://www.gearshop.ma/categorie/filtres', label: 'Filtres K&F Concept' },
+    { href: 'https://www.gearshop.ma/categorie/eclairage-studio', label: 'Éclairage Studio' },
+    { href: 'https://www.gearshop.ma/marque/dji', label: 'Matériel DJI Maroc' },
+    { href: 'https://www.gearshop.ma/magasin-casablanca', label: 'Magasin Casablanca' },
+  ];
+
+  writeStaticPage(
+    'camera-maroc',
+    'Caméra Maroc | Achat Caméra Photo, Vidéo & Vlogging | GearShop',
+    'Achetez votre caméra au Maroc chez GearShop : caméras 4K DJI, Sony FX3, Nikon ZR, Canon EOS et objectifs avec garantie 1 an et livraison 24h.',
+    null,
+    buildLandingSemantic(
+      'Caméra Maroc : Boîtiers Hybrides, Cinéma & Vlogging à Casablanca',
+      [
+        'GearShop Maroc propose un large choix de caméras photo, vidéo et cinéma à Casablanca avec livraison express 24h-48h partout au Maroc (Rabat, Marrakech, Tanger, Fès, Agadir).',
+        'Retrouvez les caméras DJI Osmo Pocket, Sony Cinema Line, Nikon Z, Canon EOS R et accessoires professionnels avec garantie officielle 1 an et paiement à la livraison.'
+      ],
+      commonHubLinks
+    )
+  );
+  writeStaticPage(
+    'cameras-maroc',
+    'Caméras au Maroc | Matériel Vidéo & Appareils Photo | GearShop',
+    'Boutique spécialisée en caméras et matériel de tournage au Maroc : boîtiers hybrides, caméras vlogging et lentilles cinéma à Casablanca.',
+    null,
+    buildLandingSemantic(
+      'Caméras au Maroc : Matériel Photo, Vidéo & Tournage Professionnel',
+      [
+        'Découvrez notre sélection de caméras professionnelles, appareils photo hybrides et caméras nomades disponibles au Maroc chez GearShop Casablanca.',
+        'Profitez de conseils techniques personnalisés, de devis studio B2B et d’une livraison rapide partout au Royaume.'
+      ],
+      commonHubLinks
+    )
+  );
+  writeStaticPage(
+    'cinema-lenses-maroc',
+    'Lentilles Cinéma Maroc | Objectifs Ciné T2.0 | GearShop',
+    'Gamme complète d\'objectifs cinéma 7Artisans T2.0 pour Sony E, Nikon Z, Canon RF et Lumix L-Mount au Maroc avec livraison rapide.',
+    null,
+    buildLandingSemantic(
+      'Lentilles Cinéma Maroc : Objectifs Ciné Professionnels T2.0',
+      [
+        'Explorez notre catalogue de lentilles cinéma 7Artisans Spectrum et Hope pour montures Sony E, Canon RF, Nikon Z et Panasonic Lumix L-Mount au Maroc.',
+        'Des optiques tout métal avec bagues crantées 0.8 MOD et ouverture constante T2.0 idéales pour les productions cinéma, publicités et clips.'
+      ],
+      commonHubLinks
+    )
+  );
+  writeStaticPage(
+    'magasin-casablanca',
+    'Magasin Photo & Vidéo Casablanca | Showroom GearShop Maroc',
+    'Visitez notre magasin photo et vidéo à Casablanca. Essais d\'objectifs, conseils d\'experts et stock disponible immédiatement au Maroc.',
+    null,
+    buildLandingSemantic(
+      'Magasin Photo & Vidéo à Casablanca — Showroom GearShop Maroc',
+      [
+        'Rendez-vous dans notre showroom GearShop à Casablanca pour tester nos objectifs photo, lentilles cinéma, filtres K&F Concept, caméras et éclairages studio.',
+        'Retrait en magasin le jour même à Casablanca et expédition 24h-48h dans toutes les villes du Maroc avec paiement à la livraison.'
+      ],
+      commonHubLinks
+    )
+  );
+  writeStaticPage(
+    'a-propos',
+    'À Propos & Partenariats | GearShop Maroc Casablanca',
+    'Découvrez GearShop Maroc, distributeur officiel 7Artisans et K&F Concept à Casablanca. Matériel photo, vidéo et garantie constructeur 1 an.',
+    null,
+    buildLandingSemantic(
+      'À Propos de GearShop Maroc — Votre Partenaire Photo & Vidéo',
+      [
+        'GearShop Maroc est une boutique spécialisée basée à Casablanca dédiée aux photographes, vidéastes, créateurs de contenu et sociétés de production au Maroc.',
+        'En tant que distributeur officiel 7Artisans et K&F Concept, nous garantissons des produits authentiques, un support technique local et une garantie 1 an.'
+      ],
+      commonHubLinks
+    )
+  );
 
   // 1b. Dedicated Pre-rendering for DJI Osmo Pocket 4 Pro
   console.log('📷 Pre-rendering DJI Osmo Pocket 4 Pro with Product & FAQ Schema...');
@@ -372,11 +455,13 @@ async function prerender() {
 
   const osmoSemanticBody = `
   <section id="prerendered-product-seo" style="max-width:72rem;margin:2rem auto;padding:1.5rem;font-family:system-ui,sans-serif;color:#111;background:#fff;">
+    <nav aria-label="Fil d’Ariane"><a href="https://www.gearshop.ma/">Accueil</a> / <a href="https://www.gearshop.ma/marque/dji">DJI Maroc</a> / DJI Osmo Pocket 4P (Pro)</nav>
     <img src="https://www.gearshop.ma/images/products/dji-osmo-pocket-4-pro.webp" alt="DJI Osmo Pocket 4P (Pro) au Maroc" width="1024" height="1024" />
     <h1>DJI Osmo Pocket 4P (Pro) au Maroc</h1>
     <p>Découvrez le DJI Osmo Pocket 4P au Maroc chez GearShop. Prix en MAD, garantie 1 an et livraison à Casablanca, Rabat, Marrakech et partout au Maroc.</p>
     <p>Capteur CMOS 1 pouce LOFIC, plage dynamique de 17 stops, téléobjectif moyen 60mm f/1.8, D-Log 2 10-bit et stabilisation 3 axes.</p>
     <p>Livraison express en 24h à Casablanca, Rabat, Marrakech, Tanger, Fès, Agadir et partout au Maroc avec paiement à la livraison et garantie 1 an.</p>
+    <nav aria-label="Liens associés"><a href="https://www.gearshop.ma/camera-maroc">Caméras au Maroc</a> · <a href="https://www.gearshop.ma/magasin-casablanca">Magasin Casablanca</a></nav>
   </section>`;
 
   writeStaticPage(
@@ -504,11 +589,13 @@ async function prerender() {
     };
     const citySemanticBody = `
     <div id="prerendered-city-seo" style="display:none;" aria-hidden="true">
+      <nav aria-label="Fil d’Ariane"><a href="https://www.gearshop.ma/">Accueil</a> / <a href="https://www.gearshop.ma/livraison-maroc">Livraison Maroc</a> / ${escapeHtml(c.name)}</nav>
       <h1>Matériel Photo, Vidéo et Caméras DJI à ${c.name}</h1>
       <p>${cityDesc}</p>
       <p>GearShop fournit des objectifs, filtres, caméras et accessoires avec prix et disponibilité vérifiés dans le catalogue au moment de la commande.</p>
       <h2>Where can I buy professional camera gear in ${c.name}, Morocco?</h2>
       <p>GearShop delivers professional photo and video equipment to ${c.name}. Check the current catalog price and availability before ordering. Estimated delivery: ${c.time}.</p>
+      <nav aria-label="Rayons"><a href="https://www.gearshop.ma/categorie/objectifs">Objectifs</a> · <a href="https://www.gearshop.ma/categorie/filtres">Filtres</a> · <a href="https://www.gearshop.ma/marque/dji">DJI Maroc</a> · <a href="https://www.gearshop.ma/magasin-casablanca">Magasin Casablanca</a></nav>
     </div>`;
 
     writeStaticPage(`livraison-maroc/${c.slug}`, cityTitle, cityDesc, cityJsonLd, citySemanticBody);
@@ -533,7 +620,15 @@ async function prerender() {
   ];
 
   for (const b of brandList) {
-    writeStaticPage(`marque/${b.slug}`, b.title, b.desc);
+    const brandSemantic = buildLandingSemantic(
+      b.title.split('|')[0].trim(),
+      [
+        b.desc,
+        `Retrouvez tous les équipements et accessoires ${b.slug.toUpperCase()} disponibles au Maroc chez GearShop Casablanca avec livraison express 24h-48h et garantie constructeur 1 an.`
+      ],
+      commonHubLinks
+    );
+    writeStaticPage(`marque/${b.slug}`, b.title, b.desc, null, brandSemantic);
   }
 
   // 3. Category Pages
@@ -548,7 +643,15 @@ async function prerender() {
   ];
 
   for (const c of categoryList) {
-    writeStaticPage(`categorie/${c.slug}`, c.title, c.desc);
+    const catSemantic = buildLandingSemantic(
+      c.title.split('|')[0].trim(),
+      [
+        c.desc,
+        'Commandez en ligne avec livraison express à Casablanca, Rabat, Marrakech, Tanger, Fès et Agadir ou retrait direct en showroom.'
+      ],
+      commonHubLinks
+    );
+    writeStaticPage(`categorie/${c.slug}`, c.title, c.desc, null, catSemantic);
   }
 
   // 4. Use-Case Guide Pages
@@ -563,10 +666,47 @@ async function prerender() {
   ];
 
   for (const g of guideList) {
-    writeStaticPage(`guide/${g.slug}`, g.title, g.desc);
+    const guideSemantic = buildLandingSemantic(
+      g.title.split('|')[0].trim(),
+      [
+        g.desc,
+        'Nos experts GearShop Casablanca vous accompagnent dans le choix de votre matériel photo, vidéo, audio et éclairage adapté à vos productions au Maroc.'
+      ],
+      commonHubLinks
+    );
+    writeStaticPage(`guide/${g.slug}`, g.title, g.desc, null, guideSemantic);
   }
 
+  // Also prerender /livraison-maroc and /villes-maroc index pages
+  const citiesIndexLinks = moroccanCitiesList.map((c) => ({
+    href: `https://www.gearshop.ma/livraison-maroc/${c.slug}`,
+    label: `Livraison ${c.name}`,
+  }));
+  writeStaticPage(
+    'livraison-maroc',
+    'Livraison Matériel Photo & Vidéo Partout au Maroc | GearShop',
+    'Livraison express 24h-48h de votre matériel photo, vidéo et cinéma partout au Maroc : Casablanca, Rabat, Marrakech, Tanger, Fès, Agadir.',
+    null,
+    buildLandingSemantic(
+      'Livraison Matériel Photo & Vidéo Partout au Maroc',
+      ['Expédition le jour même depuis Casablanca vers les 12 régions du Maroc avec paiement à la livraison et garantie 1 an.'],
+      [...commonHubLinks, ...citiesIndexLinks]
+    )
+  );
+  writeStaticPage(
+    'villes-maroc',
+    'Villes Desservies au Maroc | Livraison 24h-48h | GearShop',
+    'Liste complète des villes marocaines desservies par GearShop Maroc pour vos commandes photo, vidéo et cinéma.',
+    null,
+    buildLandingSemantic(
+      'Villes Desservies par GearShop au Maroc',
+      ['Retrouvez toutes les villes du Maroc couvertes par notre service de livraison express 24h-48h.'],
+      [...commonHubLinks, ...citiesIndexLinks]
+    )
+  );
+
   // 5. Product Pages from Supabase
+  const prerenderedProductLinks = [];
   if (supabaseUrl && supabaseKey) {
     console.log('\n📡 Fetching products from Supabase for product pre-rendering...');
     try {
@@ -577,6 +717,10 @@ async function prerender() {
         if (!product.id || !product.name || product.id === 3001) continue;
         const slug = slugify(product.name);
         const productDir = path.join(distDir, 'product', `${product.id}-${slug}`);
+        prerenderedProductLinks.push({
+          href: `https://www.gearshop.ma/product/${product.id}-${slug}`,
+          label: product.name,
+        });
 
         try {
           fs.mkdirSync(productDir, { recursive: true });
@@ -593,6 +737,34 @@ async function prerender() {
       console.error('❌ Failed to fetch products from Supabase:', err.message);
     }
   }
+
+  // 6. Inject semantic hub into dist/index.html so root crawl sees all internal links (zero orphan pages)
+  const homeNavLinks = [
+    { href: 'https://www.gearshop.ma/camera-maroc', label: 'Caméra Maroc' },
+    { href: 'https://www.gearshop.ma/cameras-maroc', label: 'Caméras au Maroc' },
+    { href: 'https://www.gearshop.ma/cinema-lenses-maroc', label: 'Lentilles Cinéma Maroc' },
+    { href: 'https://www.gearshop.ma/magasin-casablanca', label: 'Magasin Casablanca' },
+    { href: 'https://www.gearshop.ma/a-propos', label: 'À Propos' },
+    { href: 'https://www.gearshop.ma/dji-osmo-pocket-4-pro', label: 'DJI Osmo Pocket 4 Pro' },
+    { href: 'https://www.gearshop.ma/livraison-maroc', label: 'Livraison Maroc' },
+    { href: 'https://www.gearshop.ma/villes-maroc', label: 'Villes Maroc' },
+    ...brandList.map((b) => ({ href: `https://www.gearshop.ma/marque/${b.slug}`, label: b.title.split('|')[0].trim() })),
+    ...categoryList.map((c) => ({ href: `https://www.gearshop.ma/categorie/${c.slug}`, label: c.title.split('|')[0].trim() })),
+    ...guideList.map((g) => ({ href: `https://www.gearshop.ma/guide/${g.slug}`, label: g.title.split('|')[0].trim() })),
+    ...citiesIndexLinks,
+    ...prerenderedProductLinks,
+  ];
+  const homeSemanticHtml = `
+  <section id="prerendered-home-seo" data-prerendered="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;">
+    <h1>GearShop Maroc — Objectifs, Caméras, Filtres &amp; Éclairage Professionnel à Casablanca</h1>
+    <p>Boutique spécialisée en matériel photo, vidéo et cinéma au Maroc. Distributeur officiel 7Artisans et K&amp;F Concept avec livraison 24h-48h partout au Maroc.</p>
+    <nav aria-label="Catalogue GearShop Maroc">
+      <ul>${homeNavLinks.map((l) => `<li><a href="${l.href}">${escapeHtml(l.label)}</a></li>`).join('')}</ul>
+    </nav>
+  </section>`;
+  const updatedHomeHtml = baseTemplate.replace('<div id="root"></div>', `<div id="root">${homeSemanticHtml}</div>`);
+  fs.writeFileSync(indexHtmlPath, updatedHomeHtml, 'utf-8');
+  console.log(`\n🏠 Pre-rendered homepage semantic hub with ${homeNavLinks.length} internal links.`);
 
   console.log(`\n🎉 Pre-rendering complete!`);
   console.log(`   ✅ ${successCount} total pages pre-rendered.`);

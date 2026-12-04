@@ -61,6 +61,41 @@ import { initAttributionTracker } from './src/services/attributionTracker';
 import { trackSearch } from './src/services/metaCapiService';
 import { initWhatsAppLeadTracking, trackPageView } from './src/services/googleAnalytics';
 
+/** Defers below-the-fold chunk fetching and hydration until near viewport to reduce initial TBT. */
+const DeferredSection: React.FC<{ children: React.ReactNode; minHeight?: string }> = ({
+  children,
+  minHeight = '120px',
+}) => {
+  const [visible, setVisible] = useState(false);
+  const ref = React.useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (visible) return;
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setVisible(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '400px 0px' }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [visible]);
+
+  return (
+    <div ref={ref} style={visible ? undefined : { minHeight }}>
+      {visible ? <React.Suspense fallback={<div style={{ minHeight }} />}>{children}</React.Suspense> : null}
+    </div>
+  );
+};
+
 export interface Product {
   id: number;
   name: string;
@@ -476,22 +511,34 @@ const AppContent: React.FC<{
                     onBrandConsumed={() => setSelectedBrand('all')}
                   />
 
-                  {/* Brand logos strip — positioned after Products */}
-                  <BrandLogos
-                    onBrandSelect={(brand) => {
-                      setSelectedBrand(brand);
-                      setTimeout(() => {
-                        const el = document.getElementById('products');
-                        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                      }, 100);
-                    }}
-                  />
+                  {/* Brand logos strip — deferred until near viewport */}
+                  <DeferredSection minHeight="180px">
+                    <BrandLogos
+                      onBrandSelect={(brand) => {
+                        setSelectedBrand(brand);
+                        setTimeout(() => {
+                          const el = document.getElementById('products');
+                          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        }, 100);
+                      }}
+                    />
+                  </DeferredSection>
 
-                  <VideoShowcase siteConfig={siteConfig} />
-                  <Testimonials />
-                  <FAQ />
-                  <SEOContentSection />
-                  <Newsletter />
+                  <DeferredSection minHeight="320px">
+                    <VideoShowcase siteConfig={siteConfig} />
+                  </DeferredSection>
+                  <DeferredSection minHeight="240px">
+                    <Testimonials />
+                  </DeferredSection>
+                  <DeferredSection minHeight="280px">
+                    <FAQ />
+                  </DeferredSection>
+                  <DeferredSection minHeight="240px">
+                    <SEOContentSection />
+                  </DeferredSection>
+                  <DeferredSection minHeight="160px">
+                    <Newsletter />
+                  </DeferredSection>
                 </React.Suspense>
               </>
             } />
