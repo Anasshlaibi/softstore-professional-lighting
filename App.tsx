@@ -47,6 +47,7 @@ const CityHubMaroc = React.lazy(() => import('./src/pages/CityHubMaroc'));
 const ProductDetailPage = React.lazy(() => import('./src/pages/ProductDetailPage'));
 const ClientOrderTrackingPage = React.lazy(() => import('./src/pages/ClientOrderTrackingPage'));
 const BlogPage = React.lazy(() => import('./src/pages/BlogPage'));
+const CompatibilityFinderPage = React.lazy(() => import('./src/pages/CompatibilityFinderPage'));
 
 const Newsletter = React.lazy(() => import('./src/components/Newsletter'));
 const CookieConsentBanner = React.lazy(() => import('./src/components/CookieConsentBanner'));
@@ -469,6 +470,16 @@ const AppContent: React.FC<{
                 <BlogPage onOpenQuote={() => setIsQuoteRequestOpen(true)} />
               </React.Suspense>
             } />
+            <Route path="/compatibilite" element={
+              <React.Suspense fallback={<LoadingSpinner />}>
+                <CompatibilityFinderPage
+                  products={products}
+                  onProductClick={openProductModal}
+                  onOpenQuote={() => setIsQuoteRequestOpen(true)}
+                  siteConfig={siteConfig}
+                />
+              </React.Suspense>
+            } />
             <Route path="/a-propos" element={
               <React.Suspense fallback={<LoadingSpinner />}>
                 <AboutAndPartners />
@@ -529,6 +540,35 @@ const AppContent: React.FC<{
                 
                 <React.Suspense fallback={<div className="bg-white py-12 min-h-[420px]" />}>
                   <TrustBadges />
+
+                  {/* Exclusive Camera & Filter Compatibility Finder Strip */}
+                  <div className="container mx-auto px-4 md:px-6 my-3">
+                    <div className="rounded-xl bg-slate-900 text-white px-4 py-3 sm:px-6 sm:py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border border-slate-800 shadow-sm">
+                      <div className="flex items-center gap-3">
+                        <span className="bg-red-600 text-white text-[10px] font-black px-2 py-0.5 rounded uppercase shrink-0">
+                          Exclusif
+                        </span>
+                        <p className="text-xs sm:text-sm font-semibold text-gray-100">
+                          Quel objectif ou filtre ⌀ va sur votre caméra ? Testez notre{' '}
+                          <span className="text-white font-black">Assistant Compatibilité Sony / Nikon Z / Canon RF / Lumix</span>.
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <Link
+                          to="/compatibilite"
+                          className="px-3.5 py-2 rounded-lg bg-white hover:bg-gray-100 text-slate-900 text-xs font-extrabold transition"
+                        >
+                          Trouver mes optiques →
+                        </Link>
+                        <Link
+                          to="/compatibilite?mode=filtres"
+                          className="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition hidden md:inline-block"
+                        >
+                          Filtres ⌀ mm
+                        </Link>
+                      </div>
+                    </div>
+                  </div>
 
                   {error && !loading && (
                     <div className="container mx-auto px-6 py-4">

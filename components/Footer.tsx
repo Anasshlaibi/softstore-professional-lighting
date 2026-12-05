@@ -176,6 +176,11 @@ const Footer: React.FC<FooterProps> = ({ siteConfig }) => {
             </h2>
             <ul className="space-y-2.5">
               <li>
+                <Link to="/compatibilite" className="hover:text-red-600 transition font-bold text-slate-900 dark:text-white">
+                  Assistant Compatibilité Caméra
+                </Link>
+              </li>
+              <li>
                 <Link to="/blog" className="hover:text-red-600 transition font-bold text-red-600 dark:text-red-400">
                   Blog &amp; Comparatifs Maroc
                 </Link>

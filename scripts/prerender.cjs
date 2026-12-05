@@ -832,6 +832,44 @@ async function prerender() {
     });
   }
 
+  // 4c. Interactive Camera & Filter Compatibility Finder
+  const compatSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: [
+      {
+        '@type': 'Question',
+        name: 'Comment savoir quel objectif est compatible avec mon appareil photo Sony, Canon ou Nikon ?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Vérifiez la monture de votre boîtier : Sony Alpha/FX utilise Sony E-Mount, Nikon Z/ZR utilise Nikon Z-Mount, Canon EOS R/C50 utilise Canon RF-Mount, et Panasonic Lumix S utilise L-Mount.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'Comment connaître le diamètre de filtre (ND variable, CPL, Black Mist) de mon objectif ?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Repérez le symbole ⌀ gravé à l’avant de votre objectif ou à l’intérieur du bouchon (ex: ⌀67mm, ⌀77mm, ⌀82mm).',
+        },
+      },
+    ],
+  };
+  writeStaticPage(
+    'compatibilite',
+    'Compatibilité Objectifs & Filtres Maroc | GearShop',
+    'Trouvez en 1 clic les objectifs, cages SmallRig et filtres K&F Concept compatibles avec votre caméra Sony, Nikon Z, Canon RF ou Lumix au Maroc.',
+    compatSchema,
+    buildLandingSemantic(
+      'Assistant Compatibilité Caméra, Objectifs & Filtres au Maroc',
+      [
+        'Sélectionnez votre monture caméra (Sony E, Nikon Z, Canon RF, Lumix L-Mount, Fujifilm X, Micro 4/3) ou le diamètre ⌀ de votre objectif (49mm à 82mm) pour afficher uniquement le matériel 100% compatible disponible chez GearShop Casablanca.',
+        'Besoin d’un pack complet prêt à tourner avec facture ICE ? Demandez un devis professionnel personnalisé ou contactez nos techniciens sur WhatsApp.'
+      ],
+      commonHubLinks
+    )
+  );
+
   // 5. Product Pages from Supabase
   const prerenderedProductLinks = [];
   if (supabaseUrl && supabaseKey) {
@@ -876,6 +914,7 @@ async function prerender() {
     { href: 'https://www.gearshop.ma/livraison-maroc', label: 'Livraison Maroc' },
     { href: 'https://www.gearshop.ma/villes-maroc', label: 'Villes Maroc' },
     { href: 'https://www.gearshop.ma/blog', label: 'Blog & Comparatifs Maroc' },
+    { href: 'https://www.gearshop.ma/compatibilite', label: 'Assistant Compatibilité Caméra & Filtres' },
     ...blogIndexLinks,
     ...brandList.map((b) => ({ href: `https://www.gearshop.ma/marque/${b.slug}`, label: b.title.split('|')[0].trim() })),
     ...categoryList.map((c) => ({ href: `https://www.gearshop.ma/categorie/${c.slug}`, label: c.title.split('|')[0].trim() })),

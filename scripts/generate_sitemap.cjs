@@ -133,6 +133,7 @@ async function generateSitemap() {
       imageTitle: 'DJI Osmo Pocket 4P (Pro) - GearShop Maroc'
     },
     { url: `${baseUrl}/magasin-casablanca`, priority: '0.85', changefreq: 'monthly' },
+    { url: `${baseUrl}/compatibilite`, priority: '0.92', changefreq: 'weekly' },
     { url: `${baseUrl}/a-propos`, priority: '0.8', changefreq: 'monthly' },
   ];
 
