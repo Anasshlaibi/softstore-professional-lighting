@@ -5,6 +5,7 @@ import sendEmailHandler from '../api/send-email';
 import metaCapiHandler from '../api/meta-capi';
 import clientOrdersHandler from '../api/client-orders';
 import aiDevisHandler from '../api/ai-devis';
+import hubspotLeadHandler, { normalizeMoroccoPhone, splitFullName } from '../api/hubspot-lead';
 import { calculateErpTotals, numberToFrenchWordsMAD } from '../src/utils/devisInvoiceGenerator';
 
 function createMockRes() {
@@ -125,5 +126,23 @@ describe('Phase 2 & ERP — Devis & TVA Calculations', () => {
 
   it('formats French MAD amount words cleanly', () => {
     expect(numberToFrenchWordsMAD(12000).toLowerCase()).toContain('douze mille');
+  });
+});
+
+describe('HubSpot CRM Integration', () => {
+  it('normalizes Moroccan phone numbers to +212 international format and splits names', () => {
+    expect(normalizeMoroccoPhone('07 24 66 46 56')).toBe('+212724664656');
+    expect(normalizeMoroccoPhone('0612345678')).toBe('+212612345678');
+    expect(normalizeMoroccoPhone('+212724664656')).toBe('+212724664656');
+    expect(splitFullName('Anass Hlaibi')).toEqual({ firstname: 'Anass', lastname: 'Hlaibi' });
+  });
+
+  it('rejects invalid email payloads on /api/hubspot-lead with 400', async () => {
+    const res = createMockRes();
+    await hubspotLeadHandler(
+      createMockReq({ body: { email: 'not-an-email', name: 'Test' } }),
+      res as unknown as VercelResponse
+    );
+    expect(res.statusCode).toBe(400);
   });
 });

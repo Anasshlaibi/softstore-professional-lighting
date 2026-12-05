@@ -2,6 +2,7 @@ import { supabase } from '../lib/supabase';
 import { getAttributionData } from './attributionTracker';
 import { calculateLeadScore } from './leadScoringEngine';
 import { trackLead, sendOfflinePurchaseEvent } from './metaCapiService';
+import { syncLeadToHubSpot } from './hubspotService';
 
 export interface Subscriber {
   id: number;
@@ -120,6 +121,7 @@ export async function subscribeNewsletter(email: string): Promise<{ success: boo
   }
 
   trackLead('Newsletter', cleanEmail);
+  syncLeadToHubSpot({ email: cleanEmail, source: 'Newsletter' });
   return { success: true, message: 'Inscription réussie!' };
 }
 
@@ -181,6 +183,11 @@ export async function createProductRequest(data: {
 
   if (error) throw new Error('Erreur lors de l\'envoi de la demande');
   trackLead('ProductRequest', data.email);
+  syncLeadToHubSpot({
+    email: data.email,
+    source: 'ProductRequest',
+    productName: data.productName,
+  });
   return true;
 }
 
@@ -240,6 +247,14 @@ export async function createQuoteRequest(data: {
 
   if (error) throw new Error('Erreur lors de la demande de devis');
   trackLead('QuoteRequest', data.email, data.phone);
+  syncLeadToHubSpot({
+    email: data.email,
+    name: data.name,
+    phone: data.phone,
+    company: data.company,
+    source: 'QuoteRequest',
+    productName: data.productName,
+  });
   return true;
 }
 
@@ -264,6 +279,11 @@ export async function createProductAlert(data: {
 
   if (error) throw new Error('Erreur lors de l\'inscription à l\'alerte');
   trackLead('StockAlert', data.email);
+  syncLeadToHubSpot({
+    email: data.email,
+    source: 'StockAlert',
+    productName: data.productName,
+  });
   return true;
 }
 
@@ -303,6 +323,12 @@ export async function createContactLead(data: {
 
   if (error) throw new Error('Erreur lors de l\'enregistrement du contact');
   trackLead('ContactForm', data.email, data.phone);
+  syncLeadToHubSpot({
+    email: data.email,
+    name: data.name,
+    phone: data.phone,
+    source: 'ContactForm',
+  });
   return true;
 }
 
@@ -495,6 +521,15 @@ export async function saveErpDocumentToSupabase(params: {
     console.error('Error saving ERP doc to Supabase:', error);
     return null;
   }
+  syncLeadToHubSpot({
+    email: cleanEmail,
+    name: params.clientName,
+    phone: params.clientPhone,
+    company: params.clientCompany,
+    source: 'CheckoutDevis',
+    productName: productTitle,
+    dealValue: Math.round(params.totalTtc),
+  });
   return inserted as QuoteRequestItem;
 }
 

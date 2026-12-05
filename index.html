@@ -321,6 +321,14 @@
         'https://connect.facebook.net/en_US/fbevents.js');
         fbq('init', '13684036354444670');
         fbq('track', 'PageView');
+
+        // HubSpot CRM EU1 Tracking (Portal 149930929)
+        var hs = document.createElement('script');
+        hs.id = 'hs-script-loader';
+        hs.async = true;
+        hs.defer = true;
+        hs.src = 'https://js-eu1.hs-scripts.com/149930929.js';
+        document.head.appendChild(hs);
       };
       if ('requestIdleCallback' in window) {
         requestIdleCallback(loadTrackers, { timeout: 2000 });
