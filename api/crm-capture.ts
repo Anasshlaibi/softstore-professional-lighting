@@ -1,6 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { createClient } from '@supabase/supabase-js';
 import { normalizeMoroccoPhone, splitFullName } from './hubspot-lead';
+import { sendProEmail } from './_lib/mailer';
 
 function getServerSupabase() {
   const url = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '';
@@ -15,26 +16,13 @@ async function sendAutoConfirmationEmail(params: {
   subject: string;
   bodyHtml: string;
 }) {
-  const apiKey = process.env.RESEND_API_KEY;
-  if (!apiKey || !params.to || !params.to.includes('@')) return false;
-  try {
-    const res = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({
-        from: 'GearShop Maroc <contact@gearshop.ma>',
-        to: [params.to],
-        subject: params.subject,
-        html: params.bodyHtml,
-      }),
-    });
-    return res.ok;
-  } catch {
-    return false;
-  }
+  const result = await sendProEmail({
+    from: 'GearShop Maroc <gearshop@verdanove.ma>',
+    to: params.to,
+    subject: params.subject,
+    html: params.bodyHtml,
+  });
+  return result.ok;
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {

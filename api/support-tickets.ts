@@ -1,6 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { createClient } from '@supabase/supabase-js';
 import { normalizeMoroccoPhone } from './hubspot-lead';
+import { sendProEmail } from './_lib/mailer';
 
 function getServerSupabase() {
   const url = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '';
@@ -139,34 +140,28 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       },
     ]);
 
-    // Automatic Resend confirmation email (if RESEND_API_KEY configured)
-    const resendKey = process.env.RESEND_API_KEY;
-    if (resendKey && email && email.includes('@')) {
-      try {
-        await fetch('https://api.resend.com/emails', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${resendKey}`,
-          },
-          body: JSON.stringify({
-            from: 'SAV GearShop Maroc <contact@gearshop.ma>',
-            to: [email],
-            subject: `Ticket SAV ${ticketRef} — Nous prenons en charge votre demande`,
-            html: `<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:24px;background:#0a0a0a;color:#fff;border-radius:16px;">
-              <h2 style="color:#dc2626;margin:0 0 10px;">SAV GearShop Maroc — ${ticketRef}</h2>
-              <p>Bonjour <strong>${name}</strong>,</p>
-              <p>Votre ticket support <strong>${ticketRef}</strong> (${category}) a bien été ouvert.</p>
-              <p style="background:#18181b;padding:12px;border-radius:8px;border:1px solid #27272a;"><strong>Sujet :</strong> ${subject}<br/>${description}</p>
-              <p>Notre équipe technique basée à Casablanca vous répondra sous 2h ouvrées (WhatsApp : +212 724 664 656).</p>
-              <a href="https://www.gearshop.ma/support" style="display:inline-block;margin-top:12px;background:#dc2626;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:bold;">Suivre mon ticket</a>
-            </div>`,
-          }),
-        });
-      } catch {
-        // Non-blocking
-      }
+    // Automatic confirmation email to client + instant alert to gearshop@verdanove.ma
+    if (email && email.includes('@')) {
+      await sendProEmail({
+        from: 'SAV GearShop Maroc <gearshop@verdanove.ma>',
+        to: email,
+        subject: `Ticket SAV ${ticketRef} — Nous prenons en charge votre demande`,
+        html: `<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:24px;background:#0a0a0a;color:#fff;border-radius:16px;">
+          <h2 style="color:#dc2626;margin:0 0 10px;">SAV GearShop Maroc — ${ticketRef}</h2>
+          <p>Bonjour <strong>${name}</strong>,</p>
+          <p>Votre ticket support <strong>${ticketRef}</strong> (${category}) a bien été ouvert.</p>
+          <p style="background:#18181b;padding:12px;border-radius:8px;border:1px solid #27272a;"><strong>Sujet :</strong> ${subject}<br/>${description}</p>
+          <p>Notre équipe technique basée à Casablanca vous répondra sous 2h ouvrées (WhatsApp : +212 724 664 656).</p>
+          <a href="https://www.gearshop.ma/support" style="display:inline-block;margin-top:12px;background:#dc2626;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:bold;">Suivre mon ticket</a>
+        </div>`,
+      });
     }
+    await sendProEmail({
+      from: 'GearShop Alertes SAV <gearshop@verdanove.ma>',
+      to: process.env.SMTP_USER || 'gearshop@verdanove.ma',
+      subject: `[NOUVEAU SAV ${ticketRef}] ${subject} — ${name}`,
+      html: `<p><strong>Ticket :</strong> ${ticketRef}</p><p><strong>Client :</strong> ${name} (${phone} / ${email || 'sans email'})</p><p><strong>Catégorie :</strong> ${category}</p><p><strong>Commande :</strong> ${body.orderRef || '-'}</p><p><strong>Description :</strong><br/>${description}</p>`,
+    });
 
     return res.status(200).json({ ok: true, ticketRef });
   }

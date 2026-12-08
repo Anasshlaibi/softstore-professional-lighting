@@ -1,5 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { verifyAdminRequest } from './_lib/auth';
+import { sendProEmail } from './_lib/mailer';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -36,30 +37,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(400).json({ error: 'HTML content exceeds 100 KB limit' });
   }
 
-  const apiKey = process.env.RESEND_API_KEY;
-  if (!apiKey) {
-    return res.status(500).json({ error: 'RESEND_API_KEY not configured on server' });
+  const result = await sendProEmail({
+    from: from || 'GearShop Maroc <gearshop@verdanove.ma>',
+    to: recipients,
+    subject: subject.trim(),
+    html,
+  });
+
+  if (!result.ok) {
+    return res.status(500).json({ error: result.error || 'Failed to send email', provider: result.provider });
   }
 
-  try {
-    const resendRes = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({
-        from: from || 'GearShop Maroc <contact@gearshop.ma>',
-        to: recipients,
-        subject: subject.trim(),
-        html,
-      }),
-    });
-
-    const data = await resendRes.json();
-    return res.status(resendRes.status).json(data);
-  } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Failed to send email';
-    return res.status(500).json({ error: message });
-  }
+  return res.status(200).json({ ok: true, id: result.messageId, provider: result.provider });
 }
