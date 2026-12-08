@@ -75,10 +75,11 @@ function detectBrand(product) {
   if (/^sony\b/i.test(nameRaw) || (name.includes('sony') && !name.includes('mount'))) return 'Sony';
   if (/^canon\b/i.test(nameRaw) || (name.includes('canon') && !name.includes('mount') && !name.includes('eos-r'))) return 'Canon';
   if (/^nikon\b/i.test(nameRaw) || (name.includes('nikon') && !name.includes('mount'))) return 'Nikon';
+  if (name.includes('instax') || name.includes('mini 12')) return 'Fujifilm';
   if (/^fuji/i.test(nameRaw) || (name.includes('fujifilm') && !name.includes('mount'))) return 'Fujifilm';
   if (name.includes('panasonic') || name.includes('lumix')) return 'Panasonic';
-  // DO NOT default to 7Artisans for unknown products
-  return '';
+  // House-brand / OEM studio lighting fallback so Google Merchant Center never sees an empty <g:brand>
+  return 'GearShop';
 }
 
 function getGoogleCategory(product) {
