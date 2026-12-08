@@ -188,9 +188,12 @@ export const CrmUnifiedPanel: React.FC = () => {
                         }`}
                       >
                         <div className="min-w-0">
-                          <div className="text-sm font-bold text-white truncate">{c.full_name}</div>
+                          <div className="text-sm font-bold text-white truncate">
+                            {c.full_name}
+                            {c.company && <span className="text-amber-400 font-semibold ml-1.5">({c.company})</span>}
+                          </div>
                           <div className="text-[11px] text-zinc-400 truncate">
-                            {c.phone || 'Sans tél'} {c.email ? `• ${c.email}` : ''} {c.city ? `• ${c.city}` : ''}
+                            {c.phone || 'Sans tél'} {c.email ? `• ${c.email}` : ''} {c.city ? `• ${c.city}` : ''} {c.ice_number ? `• ICE: ${c.ice_number}` : ''}
                           </div>
                         </div>
                         <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-zinc-800 text-zinc-300 shrink-0">
@@ -212,7 +215,13 @@ export const CrmUnifiedPanel: React.FC = () => {
                   <div className="space-y-4">
                     <div className="border-b border-zinc-800 pb-3">
                       <h3 className="text-base font-black text-white">{selectedCustomer.full_name}</h3>
-                      <p className="text-xs text-zinc-400">
+                      {selectedCustomer.company && (
+                        <p className="text-xs font-bold text-amber-400 mt-0.5">
+                          🏢 {selectedCustomer.company}
+                          {selectedCustomer.ice_number ? ` • ICE : ${selectedCustomer.ice_number}` : ''}
+                        </p>
+                      )}
+                      <p className="text-xs text-zinc-400 mt-0.5">
                         {selectedCustomer.phone || '—'} • {selectedCustomer.email || '—'}
                       </p>
                       <p className="text-[11px] text-zinc-500 mt-1">

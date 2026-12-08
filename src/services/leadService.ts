@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabase';
+import { captureCrmLead } from './crmService';
 import { getAttributionData } from './attributionTracker';
 import { calculateLeadScore } from './leadScoringEngine';
 import { trackLead, sendOfflinePurchaseEvent } from './metaCapiService';
@@ -255,6 +256,20 @@ export async function createQuoteRequest(data: {
     source: 'QuoteRequest',
     productName: data.productName,
   });
+  // Save company & contact directly into unified CRM client directory (crm_customers)
+  captureCrmLead({
+    name: data.name || data.company || 'Client Devis',
+    phone: data.phone,
+    email: data.email,
+    company: data.company,
+    channel: 'email',
+    source: 'quote_request',
+    subject: `Demande de Devis — ${data.productName}`,
+    message: data.message || `Quantité : ${data.quantity || 1}`,
+    productId: data.productId,
+    productName: data.productName,
+    sendAutoEmail: Boolean(data.email && data.email.includes('@')),
+  }).catch(() => {});
   return true;
 }
 
@@ -530,6 +545,31 @@ export async function saveErpDocumentToSupabase(params: {
     productName: productTitle,
     dealValue: Math.round(params.totalTtc),
   });
+  // Save company, ICE, city & contact directly into unified CRM client directory (crm_customers)
+  let parsedIce: string | undefined;
+  let parsedCity: string | undefined;
+  try {
+    const parsed = JSON.parse(params.fullPayloadJson || '{}');
+    parsedIce = parsed.clientIce || parsed.ice || undefined;
+    parsedCity = parsed.clientCity || parsed.city || undefined;
+  } catch {
+    // ignore JSON parse issues
+  }
+  captureCrmLead({
+    name: params.clientName || params.clientCompany || 'Client Devis',
+    phone: params.clientPhone,
+    email: params.clientEmail,
+    company: params.clientCompany,
+    iceNumber: parsedIce,
+    city: parsedCity,
+    channel: 'email',
+    source: 'devis_erp',
+    subject: `${params.docType} ${params.docNumber} — ${params.itemsSummary}`,
+    message: `Devis ${params.docNumber} (${params.totalQty} articles) — Total TTC : ${Math.round(params.totalTtc)} DH`,
+    productName: productTitle,
+    dealValue: Math.round(params.totalTtc),
+    sendAutoEmail: Boolean(params.clientEmail && params.clientEmail.includes('@')),
+  }).catch(() => {});
   return inserted as QuoteRequestItem;
 }
 

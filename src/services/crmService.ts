@@ -93,6 +93,7 @@ export async function captureCrmLead(params: {
   email?: string;
   city?: string;
   company?: string;
+  iceNumber?: string;
   channel?: CrmCommunication['channel'];
   source?: string;
   subject?: string;
