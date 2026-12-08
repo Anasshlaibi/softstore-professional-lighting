@@ -2,7 +2,7 @@
   "@context": "https://schema.org",
   "entity": {
     "name": "GearShop Maroc",
-    "legalName": "Soft Store Maroc",
+    "legalName": "GearShop Maroc",
     "url": "https://www.gearshop.ma",
     "logo": "https://www.gearshop.ma/logo.png",
     "telephone": "+212724664656",
@@ -14,13 +14,13 @@
       "ar-MA",
       "en"
     ],
-    "showroom": {
+    "onlineStore": {
       "city": "Casablanca",
       "country": "Maroc",
       "services": [
-        "Essais d'objectifs sur place",
-        "Conseils compatibilité",
-        "Retrait immédiat"
+        "Conseils compatibilité WhatsApp",
+        "Facturation ICE B2B",
+        "Livraison Express 24h-48h"
       ]
     },
     "deliveryNetwork": {
@@ -35,9 +35,9 @@
   },
   "catalogSummary": {
     "totalProducts": 299,
-    "categoriesCount": 7,
-    "brandsCount": 14,
-    "lastUpdated": "2026-12-05"
+    "categoriesCount": 8,
+    "brandsCount": 15,
+    "lastUpdated": "2026-12-08"
   },
   "endpoints": {
     "fullText": "https://www.gearshop.ma/llms-full.txt",
@@ -111,33 +111,13 @@
       ]
     },
     {
-      "name": "Objectifs Photo",
-      "count": 104,
+      "name": "Occasion Certifiée & Moniteurs Vidéo",
+      "count": 1,
       "sampleProducts": [
         {
           "name": "Atomos Ninja V 5\" 4K HDR + Pack Complet (SSD 500Go Lunchbox, Valise, Batterie, 2x HDMI) - Comme Neuf",
-          "price": 5500,
+          "price": 4900,
           "url": "https://www.gearshop.ma/product/15-atomos-ninja-v-5-4k-hdr-pack-complet-ssd-500go-lunchbox-valise-batterie-2x-hdmi-comme-neuf"
-        },
-        {
-          "name": "7Artisans AF 35mm F1.4 Fuji X (APS-C) - Black",
-          "price": 2100,
-          "url": "https://www.gearshop.ma/product/1008-7artisans-af-35mm-f1-4-fuji-x-aps-c-black"
-        },
-        {
-          "name": "7Artisans AF 35mm F1.8 Sony E (APS-C) - Black",
-          "price": 2300,
-          "url": "https://www.gearshop.ma/product/1009-7artisans-af-35mm-f1-8-sony-e-aps-c-black"
-        },
-        {
-          "name": "7Artisans AF 35mm F1.8 Fuji X (APS-C) - Black",
-          "price": 2300,
-          "url": "https://www.gearshop.ma/product/1010-7artisans-af-35mm-f1-8-fuji-x-aps-c-black"
-        },
-        {
-          "name": "7Artisans AF 35mm F1.8 Nikon Z (APS-C) - Black",
-          "price": 2300,
-          "url": "https://www.gearshop.ma/product/1011-7artisans-af-35mm-f1-8-nikon-z-aps-c-black"
         }
       ]
     },
@@ -173,8 +153,39 @@
       ]
     },
     {
+      "name": "Objectifs Photo",
+      "count": 98,
+      "sampleProducts": [
+        {
+          "name": "7Artisans AF 35mm F1.4 Fuji X (APS-C) - Black",
+          "price": 2100,
+          "url": "https://www.gearshop.ma/product/1008-7artisans-af-35mm-f1-4-fuji-x-aps-c-black"
+        },
+        {
+          "name": "7Artisans AF 35mm F1.8 Sony E (APS-C) - Black",
+          "price": 2300,
+          "url": "https://www.gearshop.ma/product/1009-7artisans-af-35mm-f1-8-sony-e-aps-c-black"
+        },
+        {
+          "name": "7Artisans AF 35mm F1.8 Fuji X (APS-C) - Black",
+          "price": 2300,
+          "url": "https://www.gearshop.ma/product/1010-7artisans-af-35mm-f1-8-fuji-x-aps-c-black"
+        },
+        {
+          "name": "7Artisans AF 35mm F1.8 Nikon Z (APS-C) - Black",
+          "price": 2300,
+          "url": "https://www.gearshop.ma/product/1011-7artisans-af-35mm-f1-8-nikon-z-aps-c-black"
+        },
+        {
+          "name": "7Artisans AF 50mm F1.8 Sony E (APS-C) - Black",
+          "price": 2300,
+          "url": "https://www.gearshop.ma/product/1012-7artisans-af-50mm-f1-8-sony-e-aps-c-black"
+        }
+      ]
+    },
+    {
       "name": "Accessoires Photo & Vidéo",
-      "count": 135,
+      "count": 140,
       "sampleProducts": [
         {
           "name": "7Artisans Adaptateur PL 4-en-1 Universel (PL vers Sony E / L / RF / Nikon Z)",

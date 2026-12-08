@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Product } from '../../../App';
 import { ProductFormData } from '../../services/productService';
+import { generateProductLocalSeoTitle } from '../../utils/seoGenerator';
 
 interface ProductEditorModalProps {
   isOpen: boolean;
@@ -45,9 +46,30 @@ export const ProductEditorModal: React.FC<ProductEditorModalProps> = ({
   // SEO Overrides State
   const [isPreorder, setIsPreorder] = useState(false);
   const [seoTitle, setSeoTitle] = useState('');
+  const [previewCity, setPreviewCity] = useState('Casablanca');
   const [metaDescription, setMetaDescription] = useState('');
   const [seoIntro, setSeoIntro] = useState('');
   const [searchAliasesInput, setSearchAliasesInput] = useState('');
+
+  const generatedTitlePreview = useMemo(() => {
+    const draftProduct: Product = {
+      id: product?.id || 0,
+      name: name || 'Modèle Produit',
+      brand: brand || undefined,
+      price: typeof price === 'number' ? price : 0,
+      oldPrice: typeof oldPrice === 'number' ? oldPrice : 0,
+      rentPrice: typeof rentPrice === 'number' ? rentPrice : 0,
+      category: category || 'studio',
+      image: image || '',
+      gallery: gallery,
+      video: '',
+      desc: desc || '',
+      stars: 5,
+      specs: [],
+      inStock,
+    };
+    return generateProductLocalSeoTitle(draftProduct, previewCity);
+  }, [product?.id, name, brand, price, oldPrice, rentPrice, category, image, gallery, desc, inStock, previewCity]);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -600,14 +622,33 @@ export const ProductEditorModal: React.FC<ProductEditorModalProps> = ({
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-zinc-300 mb-1">Titre SEO Personnalisé</label>
+                <div className="flex items-center justify-between gap-2 mb-1">
+                  <label className="block text-xs font-semibold text-zinc-300">Titre SEO Personnalisé</label>
+                  <select
+                    aria-label="Ville d'aperçu SEO"
+                    value={previewCity}
+                    onChange={(e) => setPreviewCity(e.target.value)}
+                    className="bg-zinc-900 border border-zinc-700 text-zinc-200 rounded-md px-1.5 py-0.5 text-[10px] outline-none"
+                  >
+                    {['Casablanca', 'Rabat', 'Marrakech', 'Tanger', 'Fès', 'Agadir'].map((c) => (
+                      <option key={c} value={c}>{c}</option>
+                    ))}
+                  </select>
+                </div>
                 <input
                   type="text"
                   value={seoTitle}
                   onChange={e => setSeoTitle(e.target.value)}
                   className="w-full bg-zinc-800 border border-zinc-700 text-white rounded-xl p-2.5 text-xs focus:border-purple-500 outline-none placeholder-zinc-500"
-                  placeholder="Laisser vide pour générer automatiquement"
+                  placeholder="Laisser vide pour utiliser le titre dynamique auto"
                 />
+                <div className="mt-1.5 text-[11px] text-zinc-400 bg-zinc-900/90 border border-zinc-800 rounded-lg px-2.5 py-1.5">
+                  <span className="text-purple-400 font-semibold">Aperçu Google :</span>{' '}
+                  <span className="text-zinc-200">{seoTitle.trim() || generatedTitlePreview}</span>
+                  <span className="ml-1.5 text-zinc-500">
+                    ({(seoTitle.trim() || generatedTitlePreview).length} car.)
+                  </span>
+                </div>
               </div>
 
               <div>

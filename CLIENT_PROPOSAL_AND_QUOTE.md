@@ -1,5 +1,5 @@
 # COMMERCIAL DEVELOPMENT PROPOSAL & ITEMIZED QUOTE
-**Project Name:** SoftStore / GearShop - High-Performance E-Commerce Engine  
+**Project Name:** GearShop - High-Performance E-Commerce Engine  
 **Prepared For:** Executive Client Team  
 **Prepared By:** Lead Senior Full-Stack Developer  
 **Document Type:** Formal Client Proposal & Commercial Scope of Work  

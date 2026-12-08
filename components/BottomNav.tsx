@@ -17,7 +17,7 @@ const BottomNav: React.FC<BottomNavProps> = ({
   onSearchClick,
   siteConfig,
 }) => {
-  const { totalCount } = useCart();
+  const { cartCount } = useCart();
 
   const handleHome = () => {
     if (onHomeClick) {
@@ -81,12 +81,12 @@ const BottomNav: React.FC<BottomNavProps> = ({
             type="button"
             onClick={onCartClick}
             className="w-13 h-13 rounded-full bg-gradient-to-tr from-red-600 via-red-700 to-red-800 text-white flex items-center justify-center shadow-lg shadow-red-600/40 hover:scale-105 active:scale-95 transition-all cursor-pointer focus:outline-none ring-4 ring-white dark:ring-gray-900"
-            aria-label={`Panier (${totalCount} articles)`}
+            aria-label={`Panier (${cartCount} articles)`}
           >
             <i className="fa-solid fa-bag-shopping text-xl" />
-            {totalCount > 0 && (
+            {cartCount > 0 && (
               <span className="absolute -top-1 -right-1 bg-black text-white text-[10px] font-black w-5 h-5 rounded-full flex items-center justify-center border-2 border-white dark:border-gray-900 animate-pulse">
-                {totalCount > 99 ? '99+' : totalCount}
+                {cartCount > 99 ? '99+' : cartCount}
               </span>
             )}
           </button>

@@ -368,7 +368,7 @@ export const CompatibilityFinderPage: React.FC<CompatibilityFinderPageProps> = (
               Aucune référence exacte affichée pour ce sous-filtre.
             </p>
             <p className="text-xs text-gray-500 mb-4">
-              Contactez notre showroom à Casablanca pour vérifier les arrivages ou commander sur mesure.
+              Contactez notre équipe basée à Casablanca sur WhatsApp pour vérifier les arrivages ou commander sur mesure.
             </p>
             <a
               href="https://wa.me/212724664656"

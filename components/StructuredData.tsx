@@ -35,6 +35,18 @@ export const faqSchemaData = [
   {
     question: "Comment choisir entre un filtre ND variable et un filtre Black Mist ?",
     answer: "Le filtre ND variable permet de contrôler la quantité de lumière pour conserver une vitesse d'obturation cinématographique (règle des 180°). Le filtre Black Mist adoucit les hautes lumières et réduit le contraste numérique pour un rendu organique et cinématographique."
+  },
+  {
+    question: "Fournissez-vous des devis officiels et factures avec ICE pour entreprises et marchés publics (INDH) ?",
+    answer: "Oui. GearShop Maroc (VERDANOVE SARL) édite instantanément des devis officiels cachetés et factures conformes avec ICE, RC et IF pour les sociétés de production, agences, hôtels, écoles et appels d'offres INDH partout au Maroc."
+  },
+  {
+    question: "Quelle puissance d'éclairage LED COB choisir pour un studio photo ou YouTube au Maroc ?",
+    answer: "Pour un studio YouTube ou podcast compact, un projecteur LED 100W à 150W bi-colore avec softbox 60-90cm suffit. Pour un plateau commercial, interview 2 caméras ou portrait mode avec grand modificateur, privilégiez un COB 300W à 350W (CRI 95+)."
+  },
+  {
+    question: "Puis-je vérifier le matériel avant de payer à la livraison ?",
+    answer: "Oui. Pour toute commande livrée à Casablanca et dans les principales villes du Maroc en paiement à la livraison (Cash on Delivery), vous inspectez le colis à réception, avec garantie constructeur locale de 1 an incluse."
   }
 ];
 
@@ -60,15 +72,18 @@ const StructuredData: React.FC<StructuredDataProps> = ({ product, allProducts })
     "inLanguage": ["fr-MA"]
   };
 
-  // ===== 2. Organization / Store / LocalBusiness Schema =====
+  // ===== 2. Organization / OnlineStore Schema =====
   const storeSchema = {
     "@context": "https://schema.org",
-    "@type": ["Store", "LocalBusiness"],
+    "@type": ["OnlineStore", "Organization"],
     "@id": `${baseUrl}/#business`,
     "name": "GearShop Maroc",
-    "alternateName": ["GearShop", "Soft Store Maroc", "GearShop Casablanca"],
-    "description": "GearShop est distributeur et revendeur au Maroc d'objectifs photo & cinéma 7Artisans, de filtres optiques K&F Concept, de matériel DJI et d'éclairage studio professionnel. Showroom à Casablanca et livraison partout au Maroc.",
+    "alternateName": ["GearShop", "GearShop Casablanca"],
+    "description": "GearShop est une boutique en ligne spécialisée au Maroc pour objectifs photo & cinéma 7Artisans, filtres optiques K&F Concept, matériel DJI et éclairage studio professionnel, avec livraison express partout au Maroc.",
+    "knowsLanguage": ["fr-MA", "ar-MA", "en"],
     "knowsAbout": [
+      "Éclairage Studio LED Maroc",
+      "Projecteurs COB Bi-Color & RGB",
       "Sony E-Mount Lenses",
       "Canon RF Lenses",
       "Nikon Z Lenses",
@@ -80,31 +95,27 @@ const StructuredData: React.FC<StructuredDataProps> = ({ product, allProducts })
       "Studio Lighting & LED Panels",
       "Cameras & Filmmaking Equipment Morocco"
     ],
+    "hasOfferCatalog": {
+      "@type": "OfferCatalog",
+      "name": "Catalogue GearShop Maroc — Éclairage, Optiques & Caméras",
+      "itemListElement": [
+        { "@type": "OfferCatalog", "name": "Éclairage Studio LED & Torches Portables", "url": `${baseUrl}/categorie/eclairage-studio` },
+        { "@type": "OfferCatalog", "name": "Objectifs Photo & Cinéma 7Artisans", "url": `${baseUrl}/categorie/objectifs` },
+        { "@type": "OfferCatalog", "name": "Filtres Optiques K&F Concept", "url": `${baseUrl}/categorie/filtres-optiques` },
+        { "@type": "OfferCatalog", "name": "Caméras, DJI Osmo & Stabilisateurs", "url": `${baseUrl}/camera-maroc` },
+        { "@type": "OfferCatalog", "name": "Comparatif Prix & Kits Studio Maroc", "url": `${baseUrl}/comparatif-maroc` }
+      ]
+    },
     "url": baseUrl,
     "telephone": "+212724664656",
     "email": "contact@gearshop.ma",
     "foundingDate": "2019",
     "address": {
       "@type": "PostalAddress",
-      "streetAddress": "Casablanca",
       "addressLocality": "Casablanca",
       "addressRegion": "Casablanca-Settat",
-      "addressCountry": "MA",
-      "postalCode": "20000"
+      "addressCountry": "MA"
     },
-    "geo": {
-      "@type": "GeoCoordinates",
-      "latitude": "33.5731",
-      "longitude": "-7.5898"
-    },
-    "openingHoursSpecification": [
-      {
-        "@type": "OpeningHoursSpecification",
-        "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],
-        "opens": "09:00",
-        "closes": "20:00"
-      }
-    ],
     "priceRange": "$$",
     "currenciesAccepted": "MAD",
     "paymentAccepted": "Cash, Virement Bancaire, Carte Bancaire",

@@ -3,6 +3,7 @@ import { trackWhatsAppLead, trackSelectItem } from '../src/services/googleAnalyt
 import { Link } from 'react-router-dom';
 import { Product } from '../App';
 import { slugify } from '../src/utils/catalogEngine';
+import { getProductGiftPromo } from '../src/data/yearEndPromos';
 
 interface ProductCardProps {
   product: Product;
@@ -185,10 +186,19 @@ const ProductCard: React.FC<ProductCardProps> = React.memo(
                 e.stopPropagation();
                 handleClick(product.id);
               }}
-              className="text-xs sm:text-sm font-bold text-gray-900 line-clamp-2 leading-snug mb-2 hover:text-red-600 transition-colors block"
+              className="text-xs sm:text-sm font-bold text-gray-900 line-clamp-2 leading-snug mb-1.5 hover:text-red-600 transition-colors block"
             >
               {product.name}
             </Link>
+            {(() => {
+              const giftPromo = getProductGiftPromo(product.id);
+              if (!giftPromo || !product.inStock) return null;
+              return (
+                <div className="mb-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-amber-900 text-[10px] font-extrabold leading-tight">
+                  <span className="truncate">{giftPromo.badgeShort}</span>
+                </div>
+              );
+            })()}
           </div>
 
           {/* Pricing & CTA Button */}

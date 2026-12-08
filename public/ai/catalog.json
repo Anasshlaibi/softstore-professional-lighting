@@ -2,7 +2,7 @@
   "@context": "https://schema.org",
   "entity": {
     "name": "GearShop Maroc",
-    "legalName": "Soft Store Maroc",
+    "legalName": "GearShop Maroc",
     "url": "https://www.gearshop.ma",
     "logo": "https://www.gearshop.ma/logo.png",
     "telephone": "+212724664656",
@@ -14,13 +14,13 @@
       "ar-MA",
       "en"
     ],
-    "showroom": {
+    "onlineStore": {
       "city": "Casablanca",
       "country": "Maroc",
       "services": [
-        "Essais d'objectifs sur place",
-        "Conseils compatibilité",
-        "Retrait immédiat"
+        "Conseils compatibilité WhatsApp",
+        "Facturation ICE B2B",
+        "Livraison Express 24h-48h"
       ]
     },
     "deliveryNetwork": {
@@ -35,9 +35,9 @@
   },
   "catalogSummary": {
     "totalProducts": 299,
-    "categoriesCount": 7,
-    "brandsCount": 14,
-    "lastUpdated": "2026-12-05"
+    "categoriesCount": 8,
+    "brandsCount": 15,
+    "lastUpdated": "2026-12-08"
   },
   "endpoints": {
     "fullText": "https://www.gearshop.ma/llms-full.txt",

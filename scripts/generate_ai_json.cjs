@@ -51,6 +51,7 @@ function detectBrand(p) {
   const nameLower = name.toLowerCase();
   const text = `${p.name || ''} ${p.category || ''} ${p.desc || ''}`.toLowerCase();
 
+  if (text.includes('atomos') || text.includes('ninja v')) return 'Atomos';
   if (text.includes('7artisans')) return '7Artisans';
   if (text.includes('k&f') || text.includes('kf concept') || text.includes('concept')) return 'K&F Concept';
   if (text.includes('tamron') || id === 6040 || id === 6041) return 'Tamron';
@@ -124,9 +125,11 @@ function getAvailability(p) {
 function detectCategory(p) {
   const cat = (p.category || '').toLowerCase();
   const name = (p.name || '').toLowerCase();
+  if (cat.includes('occasion') || name.includes('occasion') || name.includes('comme neuf')) return 'Occasion Certifiée & Moniteurs Vidéo';
+  if (name.includes('atomos') || name.includes('moniteur') || name.includes('ninja')) return 'Moniteurs & Enregistreurs Vidéo';
   if (cat.includes('filtre') || name.includes('filter') || name.includes('filtre') || name.includes('vnd') || name.includes('cpl') || name.includes('black mist')) return 'Filtres Optiques';
   if (cat.includes('cinelenses') || name.includes('t2.0') || name.includes('t2.1') || name.includes('cine')) return 'Lentilles Cinéma';
-  if (cat.includes('lenses') || name.includes('mm') || name.includes('af') || name.includes('objectif')) return 'Objectifs Photo';
+  if (cat.includes('lenses') || /\b\d+(?:\.\d+)?\s*mm\b/.test(name) || /\baf\d*/.test(name) || name.includes('objectif')) return 'Objectifs Photo';
   if (cat.includes('studio') || name.includes('spotlight') || name.includes('bkl') || name.includes('panel') || name.includes('ym 350')) return 'Éclairage Studio LED';
   if (cat.includes('portable') || name.includes('torche') || name.includes('rgb')) return 'Éclairage Portable & RGB';
   if (name.includes('osmo') || name.includes('pocket') || name.includes('dji') || name.includes('camera')) return 'Caméras & Stabilisateurs';
@@ -188,7 +191,9 @@ async function generate() {
       sensorCoverage: sensorCoverage,
       focalLength: focalLength,
       maxAperture: maxAperture,
-      condition: 'New (Neuf sous emballage d\'origine)',
+      condition: (p.category || '').toLowerCase().includes('occasion') || (p.name || '').toLowerCase().includes('comme neuf')
+        ? 'Used (Occasion Certifiée — Comme Neuf, testé à Casablanca)'
+        : 'New (Neuf sous emballage d\'origine)',
       price: Number(p.price) || 0,
       currency: 'MAD',
       availability: availability,
@@ -248,7 +253,7 @@ async function generate() {
     '@context': 'https://schema.org',
     entity: {
       name: 'GearShop Maroc',
-      legalName: 'Soft Store Maroc',
+      legalName: 'GearShop Maroc',
       url: baseUrl,
       logo: `${baseUrl}/logo.png`,
       telephone: '+212724664656',
@@ -256,10 +261,10 @@ async function generate() {
       country: 'MA',
       currency: 'MAD',
       languages: ['fr-MA', 'ar-MA', 'en'],
-      showroom: {
+      onlineStore: {
         city: 'Casablanca',
         country: 'Maroc',
-        services: ['Essais d\'objectifs sur place', 'Conseils compatibilité', 'Retrait immédiat']
+        services: ['Conseils compatibilité WhatsApp', 'Facturation ICE B2B', 'Livraison Express 24h-48h']
       },
       deliveryNetwork: {
         coverage: 'Toutes les villes et régions du Maroc',

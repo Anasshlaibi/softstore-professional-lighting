@@ -176,7 +176,7 @@ const Products: React.FC<ProductsProps> = ({
       filtered = filtered.filter((p) => {
         const attr = extractProductAttributes(p);
         if (attr.product_type === 'lens' || attr.product_type === 'adapter') {
-          return attr.mount === filters.mount || (filters.mount === 'Canon EF' && attr.mount.includes('Canon'));
+          return attr.mount === filters.mount || (filters.mount === 'Canon EF' && Boolean(attr.mount?.includes('Canon')));
         }
         return true;
       });
@@ -189,7 +189,7 @@ const Products: React.FC<ProductsProps> = ({
         if (attr.brand.toLowerCase() === bLower) return true;
         if (bLower === 'sony' && (attr.mount === 'Sony E' || p.name.toLowerCase().includes('sony'))) return true;
         if (bLower === 'nikon' && (attr.mount === 'Nikon Z' || p.name.toLowerCase().includes('nikon'))) return true;
-        if (bLower === 'canon' && (attr.mount.includes('Canon') || p.name.toLowerCase().includes('canon'))) return true;
+        if (bLower === 'canon' && (Boolean(attr.mount?.includes('Canon')) || p.name.toLowerCase().includes('canon'))) return true;
         if ((bLower === 'fuji' || bLower === 'fujifilm') && (attr.mount === 'Fuji FX' || p.name.toLowerCase().includes('fuji'))) return true;
         if (bLower === 'panasonic' && (attr.mount === 'L Mount' || attr.mount === 'M43' || p.name.toLowerCase().includes('panasonic'))) return true;
         return false;

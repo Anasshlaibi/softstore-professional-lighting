@@ -136,7 +136,7 @@ function generateFullHtml(bodyHtml) {
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <title>GearShop / SoftStore - Master Architecture Blueprint & Valuation</title>
+  <title>GearShop - Master Architecture Blueprint & Valuation</title>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
     
@@ -346,7 +346,7 @@ function generateFullHtml(bodyHtml) {
 <body>
   <div class="header-box">
     <div class="badge">Technical & Business Master Manual</div>
-    <h1>GearShop / SoftStore Master Blueprint</h1>
+    <h1>GearShop Master Blueprint</h1>
     <p>Complete Architecture, Strategy, CRO, SEO, Database, Product Engineering & Commercial Valuation</p>
   </div>
   ${bodyHtml}

@@ -30,7 +30,9 @@ const Products: React.FC<ProductsProps> = ({
         category: 'all',
         priceRange: [0, maxPrice],
         inStockOnly: false,
-        sortBy: 'name-asc'
+        sortBy: 'name-asc',
+        mount: 'all',
+        brand: 'all'
     });
 
     // Get unique categories
@@ -175,7 +177,9 @@ const Products: React.FC<ProductsProps> = ({
                                     category: 'all',
                                     priceRange: [0, maxPrice],
                                     inStockOnly: false,
-                                    sortBy: 'name-asc'
+                                    sortBy: 'name-asc',
+                                    mount: 'all',
+                                    brand: 'all'
                                 });
                             }}
                             className="px-6 py-3 bg-black text-white rounded-full hover:bg-gray-800 transition-colors"

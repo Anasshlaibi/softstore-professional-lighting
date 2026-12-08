@@ -19,10 +19,10 @@ export const moroccanCities: MoroccanCity[] = [
     nameAr: 'الدار البيضاء',
     region: 'Casablanca-Settat',
     deliveryTime: 'Le jour même / 24h Express',
-    isLocalShowroom: true,
+    isLocalShowroom: false,
     population: '3.7M',
     postalCode: '20000',
-    highlightText: 'Showroom physique & livraison express le jour même à Casablanca, Maârif, Gauthier, Anfa, Ain Diab, Sidi Maarouf et Bouskoura.',
+    highlightText: 'Boutique en ligne basée à Casablanca & livraison express le jour même / 24h à Maârif, Gauthier, Anfa, Ain Diab, Sidi Maarouf et Bouskoura.',
     districts: ['Maârif', 'Gauthier', 'Anfa', 'Bourgogne', 'Ain Diab', 'Sidi Maarouf', 'Californie', 'Ain Sebaa', 'Belvédère', 'Oasis', 'Polo']
   },
   {

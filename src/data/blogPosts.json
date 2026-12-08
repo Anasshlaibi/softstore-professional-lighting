@@ -11,7 +11,12 @@
     "readTime": "6 min",
     "author": "Équipe Technique GearShop Casablanca",
     "coverImage": "/images/hero/sony-fx3-hero.webp",
-    "keywords": ["camera cinema maroc", "sony fx3 maroc", "nikon zr maroc", "canon c50 maroc"],
+    "keywords": [
+      "camera cinema maroc",
+      "sony fx3 maroc",
+      "nikon zr maroc",
+      "canon c50 maroc"
+    ],
     "sections": [
       {
         "heading": "1. Sony FX3 vs Nikon ZR vs Canon EOS C50 : le match au Maroc",
@@ -29,10 +34,22 @@
       }
     ],
     "relatedLinks": [
-      { "label": "Voir les Caméras au Maroc", "to": "/camera-maroc" },
-      { "label": "Objectifs Sony E-Mount Maroc", "to": "/marque/sony" },
-      { "label": "Objectifs Nikon Z Maroc", "to": "/marque/nikon" },
-      { "label": "Filtres K&F Concept Maroc", "to": "/marque/kf-concept" }
+      {
+        "label": "Voir les Caméras au Maroc",
+        "to": "/camera-maroc"
+      },
+      {
+        "label": "Objectifs Sony E-Mount Maroc",
+        "to": "/marque/sony"
+      },
+      {
+        "label": "Objectifs Nikon Z Maroc",
+        "to": "/marque/nikon"
+      },
+      {
+        "label": "Filtres K&F Concept Maroc",
+        "to": "/marque/kf-concept"
+      }
     ]
   },
   {
@@ -47,7 +64,11 @@
     "readTime": "5 min",
     "author": "Équipe Technique GearShop Casablanca",
     "coverImage": "/photo_lens.jpg",
-    "keywords": ["filtre nd variable maroc", "filtre black mist maroc", "kf concept maroc"],
+    "keywords": [
+      "filtre nd variable maroc",
+      "filtre black mist maroc",
+      "kf concept maroc"
+    ],
     "sections": [
       {
         "heading": "Pourquoi un filtre ND variable est indispensable au Maroc",
@@ -65,9 +86,18 @@
       }
     ],
     "relatedLinks": [
-      { "label": "Tous les Filtres K&F Concept", "to": "/categorie/filtres" },
-      { "label": "Marque K&F Concept Maroc", "to": "/marque/kf-concept" },
-      { "label": "Objectifs Photo & Cinéma", "to": "/categorie/objectifs" }
+      {
+        "label": "Tous les Filtres K&F Concept",
+        "to": "/categorie/filtres"
+      },
+      {
+        "label": "Marque K&F Concept Maroc",
+        "to": "/marque/kf-concept"
+      },
+      {
+        "label": "Objectifs Photo & Cinéma",
+        "to": "/categorie/objectifs"
+      }
     ]
   },
   {
@@ -82,7 +112,11 @@
     "readTime": "5 min",
     "author": "Équipe Technique GearShop Casablanca",
     "coverImage": "/images/hero/banner-nikon-hero.webp",
-    "keywords": ["eclairage studio maroc", "godox maroc", "lumiere youtube casablanca"],
+    "keywords": [
+      "eclairage studio maroc",
+      "godox maroc",
+      "lumiere youtube casablanca"
+    ],
     "sections": [
       {
         "heading": "Construire un éclairage 3 points propre sans se ruiner",
@@ -99,10 +133,22 @@
       }
     ],
     "relatedLinks": [
-      { "label": "Éclairage Studio Maroc", "to": "/categorie/eclairage-studio" },
-      { "label": "Éclairage Portable LED", "to": "/categorie/eclairage-portable" },
-      { "label": "Matériel Godox Maroc", "to": "/marque/godox" },
-      { "label": "Guide Interviews & Podcasts", "to": "/guide/interviews" }
+      {
+        "label": "Éclairage Studio Maroc",
+        "to": "/categorie/eclairage-studio"
+      },
+      {
+        "label": "Éclairage Portable LED",
+        "to": "/categorie/eclairage-portable"
+      },
+      {
+        "label": "Matériel Godox Maroc",
+        "to": "/marque/godox"
+      },
+      {
+        "label": "Guide Interviews & Podcasts",
+        "to": "/guide/interviews"
+      }
     ]
   },
   {
@@ -117,7 +163,11 @@
     "readTime": "4 min",
     "author": "Équipe Technique GearShop Casablanca",
     "coverImage": "/images/hero/dji-pocket3-hero.webp",
-    "keywords": ["dji osmo pocket 3 maroc", "dji osmo pocket 4 pro maroc", "dji maroc"],
+    "keywords": [
+      "dji osmo pocket 3 maroc",
+      "dji osmo pocket 4 pro maroc",
+      "dji maroc"
+    ],
     "sections": [
       {
         "heading": "DJI Osmo Pocket 3 Creator Combo : le best-seller immédiat",
@@ -133,9 +183,18 @@
       }
     ],
     "relatedLinks": [
-      { "label": "Page DJI Osmo Pocket 4 Pro", "to": "/dji-osmo-pocket-4-pro" },
-      { "label": "Tout le matériel DJI Maroc", "to": "/marque/dji" },
-      { "label": "Guide Créateurs de Contenu", "to": "/guide/content-creators" }
+      {
+        "label": "Page DJI Osmo Pocket 4 Pro",
+        "to": "/dji-osmo-pocket-4-pro"
+      },
+      {
+        "label": "Tout le matériel DJI Maroc",
+        "to": "/marque/dji"
+      },
+      {
+        "label": "Guide Créateurs de Contenu",
+        "to": "/guide/content-creators"
+      }
     ]
   },
   {
@@ -150,7 +209,11 @@
     "readTime": "5 min",
     "author": "Équipe Technique GearShop Casablanca",
     "coverImage": "/cine_lens.jpg",
-    "keywords": ["lentilles cinema maroc", "7artisans maroc", "objectif cine t2.0"],
+    "keywords": [
+      "lentilles cinema maroc",
+      "7artisans maroc",
+      "objectif cine t2.0"
+    ],
     "sections": [
       {
         "heading": "Pourquoi choisir des optiques cinéma T2.0 dédiées ?",
@@ -161,14 +224,23 @@
       {
         "heading": "Disponibilité officielle à Casablanca avec garantie 1 an",
         "paragraphs": [
-          "En tant que distributeur officiel 7Artisans au Maroc, GearShop propose la gamme Spectrum plein format et Hope Super35 avec essai possible en showroom à Casablanca."
+          "En tant que distributeur officiel 7Artisans au Maroc, GearShop propose la gamme Spectrum plein format et Hope Super35 avec livraison express depuis Casablanca et garantie 1 an."
         ]
       }
     ],
     "relatedLinks": [
-      { "label": "Lentilles Cinéma Maroc", "to": "/cinema-lenses-maroc" },
-      { "label": "Marque 7Artisans Maroc", "to": "/marque/7artisans" },
-      { "label": "Guide Cinéastes & Réalisateurs", "to": "/guide/filmmakers" }
+      {
+        "label": "Lentilles Cinéma Maroc",
+        "to": "/cinema-lenses-maroc"
+      },
+      {
+        "label": "Marque 7Artisans Maroc",
+        "to": "/marque/7artisans"
+      },
+      {
+        "label": "Guide Cinéastes & Réalisateurs",
+        "to": "/guide/filmmakers"
+      }
     ]
   },
   {
@@ -183,7 +255,11 @@
     "readTime": "6 min",
     "author": "Équipe Technique GearShop Casablanca",
     "coverImage": "/images/hero/canon-r5m2-hero.webp",
-    "keywords": ["materiel mariage maroc", "photographe mariage casablanca", "objectif portrait maroc"],
+    "keywords": [
+      "materiel mariage maroc",
+      "photographe mariage casablanca",
+      "objectif portrait maroc"
+    ],
     "sections": [
       {
         "heading": "1. Optiques lumineuses et polyvalentes pour les salles sombres",
@@ -199,9 +275,255 @@
       }
     ],
     "relatedLinks": [
-      { "label": "Guide Mariage GearShop", "to": "/guide/weddings" },
-      { "label": "Objectifs Tamron Maroc", "to": "/marque/tamron" },
-      { "label": "Showroom Casablanca", "to": "/magasin-casablanca" }
+      {
+        "label": "Guide Mariage GearShop",
+        "to": "/guide/weddings"
+      },
+      {
+        "label": "Objectifs Tamron Maroc",
+        "to": "/marque/tamron"
+      },
+      {
+        "label": "Boutique Casablanca & Offre -10%",
+        "to": "/magasin-casablanca"
+      }
+    ]
+  },
+  {
+    "slug": "prix-eclairage-studio-led-maroc-comparatif-cob",
+    "title": "Prix Éclairage Studio LED au Maroc (2026) : Comparatif 150W, 300W & 350W COB",
+    "seoTitle": "Prix Éclairage Studio LED Maroc : Comparatif COB | GearShop",
+    "metaDescription": "Comparez les prix des projecteurs LED COB 150W, 300W et 350W au Maroc (CRI 95+, bi-color, monture Bowens) pour studio photo, pub et YouTube.",
+    "excerpt": "Comment choisir la bonne puissance LED COB (150W vs 300W vs 350W) et comparer les prix réels en MAD au Maroc avec garantie locale à Casablanca.",
+    "category": "Éclairage Studio",
+    "publishedAt": "2026-12-05",
+    "updatedAt": "2026-12-05",
+    "readTime": "6 min",
+    "author": "Équipe Technique GearShop Casablanca",
+    "coverImage": "/images/hero/banner-nikon-hero.webp",
+    "keywords": [
+      "prix eclairage studio maroc",
+      "projecteur led cob 350w maroc",
+      "softbox bowens casablanca",
+      "eclairage video maroc"
+    ],
+    "sections": [
+      {
+        "heading": "1. Quelle puissance LED COB choisir selon votre plateau ?",
+        "paragraphs": [
+          "Pour une pièce de 12 à 20 m² dédiée à YouTube, aux podcasts ou aux portraits serrés, un projecteur COB 150W à 200W associé à une softbox octogonale 65-90 cm offre déjà une réserve confortable sans pousser les ISO.",
+          "Dès que vous filmez des interviews 2 caméras, du packshot e-commerce exigeant ou que vous utilisez une grande softbox parabolique 120 cm en journée, passez directement sur un COB 300W à 350W bi-colore (2700K-6500K, CRI ≥ 95) comme le YM 350."
+        ]
+      },
+      {
+        "heading": "2. Ce qui fait la différence sur le terrain : CRI, bruit ventilateur et monture Bowens",
+        "paragraphs": [
+          "Un projecteur bon marché sans CRI certifié provoque des dérives vertes difficiles à corriger sur les tons chair. Exigez toujours un CRI ≥ 95, un niveau sonore inférieur à 30 dB pour ne pas polluer vos micros cravates, et une monture Bowens universelle compatible avec tous vos modeleurs."
+        ]
+      }
+    ],
+    "relatedLinks": [
+      {
+        "label": "Voir l'Éclairage Studio LED",
+        "to": "/categorie/eclairage-studio"
+      },
+      {
+        "label": "Torches LED Portables & RGB",
+        "to": "/categorie/eclairage-portable"
+      },
+      {
+        "label": "Comparatif Prix & Garantie Maroc",
+        "to": "/comparatif-maroc"
+      }
+    ]
+  },
+  {
+    "slug": "ou-acheter-materiel-photo-video-maroc-garantie-casablanca",
+    "title": "Où Acheter son Matériel Photo & Vidéo au Maroc ? Guide Prix & Garantie",
+    "seoTitle": "Où Acheter Matériel Photo & Vidéo au Maroc ? | GearShop",
+    "metaDescription": "Comment éviter les pièges sur les marketplaces au Maroc : vérifiez la garantie locale Casablanca, la facture ICE et le paiement à la livraison.",
+    "excerpt": "Boutique spécialisée, importateur direct ou petites annonces ? Les 5 critères essentiels pour acheter votre caméra, objectif ou éclairage sans risque au Maroc.",
+    "category": "Comparatifs Maroc",
+    "publishedAt": "2026-12-05",
+    "updatedAt": "2026-12-05",
+    "readTime": "5 min",
+    "author": "Équipe Technique GearShop Casablanca",
+    "coverImage": "/photo_lens.jpg",
+    "keywords": [
+      "meilleur site materiel photo maroc",
+      "boutique camera casablanca",
+      "garantie materiel photo maroc",
+      "acheter camera maroc"
+    ],
+    "sections": [
+      {
+        "heading": "1. Vérifier l'existence d'un stock réel et d'un SAV à Casablanca",
+        "paragraphs": [
+          "Beaucoup d'annonces en ligne affichent des prix attractifs sans stock réel ni garantie locale. Un distributeur établi à Casablanca vous permet de confirmer la disponibilité immédiate, d'inspecter votre matériel à la livraison et de bénéficier d'une garantie de 1 an sur place."
+        ]
+      },
+      {
+        "heading": "2. Exiger la transparence sur les montures, accessoires inclus et facturation",
+        "paragraphs": [
+          "Avant de commander, assurez-vous que la monture (Sony E, Canon RF, Nikon Z, Lumix L, Fuji X) et le diamètre de filtre correspondent exactement à votre boîtier. Pour les pros et sociétés, exigez un devis officiel cacheté avec ICE."
+        ]
+      }
+    ],
+    "relatedLinks": [
+      {
+        "label": "Voir le Comparatif Complet Maroc",
+        "to": "/comparatif-maroc"
+      },
+      {
+        "label": "Assistant Compatibilité Caméra",
+        "to": "/compatibilite"
+      },
+      {
+        "label": "Magasin Photo Casablanca",
+        "to": "/magasin-casablanca"
+      }
+    ]
+  },
+  {
+    "slug": "equipement-podcast-youtube-maroc-budget-dh",
+    "title": "Équipement Podcast & YouTube au Maroc : Budget Complet en DH (2026)",
+    "seoTitle": "Équipement Podcast & YouTube au Maroc : Budget DH | GearShop",
+    "metaDescription": "Quel budget en dirhams prévoir pour un studio YouTube ou podcast pro au Maroc ? Pack démarrage, pack intermédiaire et studio commercial clé en main.",
+    "excerpt": "De 3 500 DH à 25 000 DH : comment répartir intelligemment votre budget entre éclairage LED, optique lumineuse, audio et caméra au Maroc.",
+    "category": "Guides Métier",
+    "publishedAt": "2026-12-05",
+    "updatedAt": "2026-12-05",
+    "readTime": "6 min",
+    "author": "Équipe Technique GearShop Casablanca",
+    "coverImage": "/images/hero/sony-fx3-hero.webp",
+    "keywords": [
+      "materiel youtube maroc",
+      "equipement podcast casablanca",
+      "eclairage youtube maroc prix",
+      "kit createur contenu maroc"
+    ],
+    "sections": [
+      {
+        "heading": "1. La règle d'or des créateurs : Lumière + Audio avant le boîtier le plus cher",
+        "paragraphs": [
+          "Un hybride abordable équipé d'un objectif fixe F1.8, d'une lumière principale COB bi-colore avec softbox et d'une touche LED RGB en arrière-plan surclasse systématiquement une caméra haut de gamme mal éclairée."
+        ]
+      },
+      {
+        "heading": "2. Configurer votre kit en stock à Casablanca",
+        "paragraphs": [
+          "Utilisez notre configurateur sur la page Comparatif Maroc pour composer un kit YouTube & Podcast complet avec total immédiat en dirhams et livraison express 24h-48h dans tout le Royaume."
+        ]
+      }
+    ],
+    "relatedLinks": [
+      {
+        "label": "Configurer mon Kit Studio",
+        "to": "/comparatif-maroc"
+      },
+      {
+        "label": "Guide Créateurs & Vlogs",
+        "to": "/guide/content-creators"
+      },
+      {
+        "label": "Éclairage Portable & RGB",
+        "to": "/categorie/eclairage-portable"
+      }
+    ]
+  },
+  {
+    "slug": "devis-facture-materiel-audiovisuel-maroc-entreprises-indh",
+    "title": "Devis & Facture Matériel Audiovisuel au Maroc (Entreprises, Agences & INDH)",
+    "seoTitle": "Devis Matériel Audiovisuel Maroc (B2B & INDH) | GearShop",
+    "metaDescription": "Obtenez un devis officiel cacheté avec ICE, RC et IF pour vos achats de caméras, objectifs et éclairage studio au Maroc (sociétés, écoles, INDH).",
+    "excerpt": "Comment constituer rapidement un dossier conforme (Devis Proforma, Facture SARL + ICE, livraison nationale) pour vos projets entreprises et INDH au Maroc.",
+    "category": "B2B & Entreprises",
+    "publishedAt": "2026-12-05",
+    "updatedAt": "2026-12-05",
+    "readTime": "4 min",
+    "author": "Service B2B VERDANOVE / GearShop",
+    "coverImage": "/cine_lens.jpg",
+    "keywords": [
+      "devis materiel audiovisuel maroc",
+      "facture camera ice maroc",
+      "fournisseur materiel photo indh",
+      "marche public audiovisuel casablanca"
+    ],
+    "sections": [
+      {
+        "heading": "1. Devis officiel cacheté en quelques minutes",
+        "paragraphs": [
+          "Les agences digitales, sociétés de production, hôtels, établissements privés et porteurs de projets INDH ont besoin de devis conformes mentionnant les références exactes, prix HT/TTC, TVA 20%, ICE, RC et délais de livraison.",
+          "Sur GearShop Maroc, ajoutez simplement vos équipements au panier et générez instantanément votre devis officiel VERDANOVE SARL avec suivi en ligne sur /suivi-commande."
+        ]
+      },
+      {
+        "heading": "2. Accompagnement technique sur vos cahiers des charges",
+        "paragraphs": [
+          "Notre équipe à Casablanca vous aide à sélectionner des modèles professionnels disponibles en stock local avec garantie officielle 1 an et livraison assurée dans toutes les régions du Maroc."
+        ]
+      }
+    ],
+    "relatedLinks": [
+      {
+        "label": "Suivi Commande & Devis Client",
+        "to": "/suivi-commande"
+      },
+      {
+        "label": "Comparatif & Kit B2B Maroc",
+        "to": "/comparatif-maroc"
+      },
+      {
+        "label": "GearShop Casablanca",
+        "to": "/magasin-casablanca"
+      }
+    ]
+  },
+  {
+    "slug": "compatibilite-monture-objectif-diametre-filtre-guide",
+    "title": "Comment Vérifier la Compatibilité Monture Objectif & Diamètre Filtre (⌀ mm)",
+    "seoTitle": "Compatibilité Monture Objectif & Filtre mm | GearShop Maroc",
+    "metaDescription": "Ne vous trompez plus de monture (Sony E, Canon RF, Nikon Z, Lumix L, Fuji X) ni de diamètre de filtre (49mm à 82mm) avant d'acheter au Maroc.",
+    "excerpt": "Guide pratique pour identifier la monture de votre caméra et le symbole ⌀ mm de votre objectif, avec notre outil interactif gratuit.",
+    "category": "Filtres & Optiques",
+    "publishedAt": "2026-12-05",
+    "updatedAt": "2026-12-05",
+    "readTime": "4 min",
+    "author": "Équipe Technique GearShop Casablanca",
+    "coverImage": "/photo_lens.jpg",
+    "keywords": [
+      "compatibilite objectif camera maroc",
+      "diametre filtre objectif mm",
+      "monture sony e canon rf nikon z",
+      "bague step up maroc"
+    ],
+    "sections": [
+      {
+        "heading": "1. Identifier votre monture optique en 10 secondes",
+        "paragraphs": [
+          "Chaque marque d'hybride utilise une monture spécifique : Sony Alpha et FX utilisent la monture E, Canon EOS R utilise la monture RF, Nikon Z utilise la monture Z, Panasonic Lumix S utilise le L-Mount et Fujifilm X utilise le X-Mount (FX)."
+        ]
+      },
+      {
+        "heading": "2. Lire le diamètre de filtre (symbole ⌀) sur la face avant de l'objectif",
+        "paragraphs": [
+          "Cherchez le symbole ⌀ suivi d'un nombre en millimètres (ex : ⌀67mm, ⌀77mm, ⌀82mm) autour de la lentille frontale. En cas de parc mixte, achetez votre filtre ND variable ou Black Mist dans le plus grand diamètre (82mm) et ajoutez un kit de bagues Step-Up."
+        ]
+      }
+    ],
+    "relatedLinks": [
+      {
+        "label": "Ouvrir l'Assistant Compatibilité",
+        "to": "/compatibilite"
+      },
+      {
+        "label": "Filtres ND & Black Mist",
+        "to": "/categorie/filtres"
+      },
+      {
+        "label": "Objectifs Photo & Cinéma",
+        "to": "/categorie/objectifs"
+      }
     ]
   }
 ]

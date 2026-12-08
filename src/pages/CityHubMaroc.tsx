@@ -191,7 +191,7 @@ export const CityHubMaroc: React.FC<CityHubMarocProps> = ({
     },
     {
       q: `Comment précommander le DJI Osmo Pocket 4 Pro à ${city.name} ?`,
-      a: `Vous pouvez vérifier le prix catalogue actuel et précommander le DJI Osmo Pocket 4 Pro via notre page dédiée ou directement sur WhatsApp (+212 673 011 873). La disponibilité et le délai vers ${city.name} sont confirmés avant la commande.`
+      a: `Vous pouvez vérifier le prix catalogue actuel et précommander le DJI Osmo Pocket 4 Pro via notre page dédiée ou directement sur WhatsApp (+212 724 664 656). La disponibilité et le délai vers ${city.name} sont confirmés avant la commande.`
     },
     {
       q: `Quels sont les modes de paiement acceptés pour ${city.name} ?`,

@@ -191,7 +191,7 @@ export const BlogPage: React.FC<BlogPageProps> = ({ onOpenQuote }) => {
             <div>
               <h2 className="text-lg font-black mb-1">Besoin d&apos;un devis ou d&apos;un conseil technique au Maroc ?</h2>
               <p className="text-xs text-gray-300">
-                Showroom à Casablanca · Facture ICE B2B · Livraison 24h-48h partout au Maroc.
+                Boutique en ligne basée à Casablanca · Facture ICE B2B · Livraison 24h-48h partout au Maroc.
               </p>
             </div>
             <div className="flex flex-wrap gap-2 shrink-0">

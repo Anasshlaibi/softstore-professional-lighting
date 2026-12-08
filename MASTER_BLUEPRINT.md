@@ -1,5 +1,5 @@
 # MASTER BLUEPRINT: ARCHITECTURE, STRATEGY, CRO, SEO & COMMERCIAL VALUATION
-**Project Name:** GearShop / SoftStore - Professional Lighting & Cinema Optics  
+**Project Name:** GearShop - Professional Lighting & Cinema Optics  
 **Document Type:** Technical & Business Master Manual (Team Training & Strategic Blueprint)  
 **Author:** Lead Engineering & Architectural Team  
 
@@ -179,7 +179,7 @@ Standard React SPAs return a blank index file (`<div id="root"></div>`) when req
 Located in `components/StructuredData.tsx`, this component outputs 4 distinct schema types:
 
 1. **`Store` / `LocalBusiness` Schema (`https://schema.org`):**
-   * Declares `name`: "GearShop Maroc" / "Soft Store Maroc".
+   * Declares `name`: "GearShop Maroc".
    * Declares `knowsAbout` array covering 28 photography and videography brands (Canon, Sony, Nikon, 7Artisans, TTArtisan, Godox, SmallRig, DJI, Aputure, Nanlite, etc.).
    * Specifies exact geographic coordinates (`latitude: 33.5731`, `longitude: -7.5898`), opening hours, currencies accepted (`MAD`), and payment methods (`Cash`, `Virement Bancaire`, `Carte Bancaire`).
    * Embeds `aggregateRating` (4.9 stars across 87 verified reviews) and customer review items.
@@ -317,7 +317,7 @@ When checkout completes, the website fires tracking events for ad attribution:
 ### Folder-by-Folder Structural Breakdown
 
 ```text
-softstore---professional-lighting/
+gearshop/
 ├── App.tsx                      # Main React Root Component, Routing, Supabase Initialization
 ├── index.html                   # HTML Master Shell with Meta Preloads & Fonts
 ├── index.css                    # Tailwind CSS Base Definitions & Dark Mode Rules

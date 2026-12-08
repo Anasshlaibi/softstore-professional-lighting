@@ -1,5 +1,5 @@
 # THE MEGA MASTER DOSSIER: E-COMMERCE ARCHITECTURE, CASE STUDY, SEO DOMINANCE & COMMERCIAL VALUATION MANUAL
-**Project Name:** SoftStore / GearShop - Professional Lighting & Cinema Optics  
+**Project Name:** GearShop - Professional Lighting & Cinema Optics  
 **Document Type:** 360-Degree Comprehensive Master Presentation & Commercial Dossier  
 **Author:** Lead Engineering & Architectural Team  
 
@@ -64,7 +64,7 @@ GOOGLE SEARCH RESULTS PAGE (SERP) BENCHMARK AFTER 14 DAYS OF DEPLOYMENT
 Keyword: "Lens Camera Maroc" / "Objectifs 7Artisans Casablanca"
 
 Position #1: Official Global Manufacturer Site
-Position #2: 🏆 GearShop / SoftStore Maroc (THIS PLATFORM) [https://gearshop.ma]
+Position #2: 🏆 GearShop Maroc (THIS PLATFORM) [https://gearshop.ma]
 Position #3: General Classifieds / Avito
 Position #4: Generic WooCommerce Retailer (Slow load: 4.2s)
 ========================================================================================
@@ -564,7 +564,7 @@ Assuming 50,000 monthly visitors and an average order value of **1,000 MAD (~$10
 ### Folder-by-Folder Structural Directory
 
 ```text
-softstore---professional-lighting/
+gearshop/
 ├── App.tsx                      # React Root Component, Router, Supabase Initialization
 ├── index.html                   # Master HTML Shell with GTM, GA4, Meta Pixel & Meta Tags
 ├── index.css                    # Tailwind CSS Base Styling & Custom Dark Mode Variables

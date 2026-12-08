@@ -669,7 +669,7 @@ const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                   </div>
                   <div className="bg-gray-50 p-6 rounded-xl border border-gray-100">
                     <h3 className="font-bold text-lg text-gray-900 mb-2">Puis-je tester ce produit avant l'achat ?</h3>
-                    <p className="text-gray-600">Oui, vous pouvez passer à notre magasin physique à Casablanca pour tester ce matériel avec votre propre boîtier avant de vous décider.</p>
+                    <p className="text-gray-600">Oui, contactez notre équipe sur WhatsApp pour obtenir des photos/vidéos réelles du produit, vérifier sa compatibilité exacte avec votre boîtier et confirmer la commande avec paiement à la livraison.</p>
                   </div>
                 </div>
               )}

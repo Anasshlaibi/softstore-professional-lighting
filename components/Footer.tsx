@@ -16,7 +16,7 @@ const Footer: React.FC<FooterProps> = ({ siteConfig }) => {
       id="contact"
       className="bg-white dark:bg-gray-950 py-16 text-xs border-t border-gray-100 dark:border-gray-850 transition-colors"
       itemScope
-      itemType="https://schema.org/LocalBusiness"
+      itemType="https://schema.org/OnlineStore"
     >
       {/* Hidden schema metadata for Google */}
       <meta itemProp="name" content="GearShop Maroc" />
@@ -28,11 +28,6 @@ const Footer: React.FC<FooterProps> = ({ siteConfig }) => {
       <span itemProp="address" itemScope itemType="https://schema.org/PostalAddress" className="hidden">
         <meta itemProp="addressLocality" content="Casablanca" />
         <meta itemProp="addressCountry" content="MA" />
-        <meta itemProp="postalCode" content="20000" />
-      </span>
-      <span itemProp="geo" itemScope itemType="https://schema.org/GeoCoordinates" className="hidden">
-        <meta itemProp="latitude" content="33.5731" />
-        <meta itemProp="longitude" content="-7.5898" />
       </span>
 
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
@@ -50,7 +45,7 @@ const Footer: React.FC<FooterProps> = ({ siteConfig }) => {
               <strong className="text-black dark:text-white font-bold">DJI</strong> et l'éclairage studio professionnel.
             </p>
             <div className="pt-2 text-xs text-gray-400 dark:text-gray-500 flex flex-col gap-1">
-              <span>📍 Showroom à Casablanca · Livraison express dans tout le Maroc</span>
+              <span>🚚 Boutique en ligne basée à Casablanca · Livraison express dans tout le Maroc</span>
               <span>🔒 Matériel 100% original · Garantie constructeur 1 an</span>
             </div>
 
@@ -175,6 +170,11 @@ const Footer: React.FC<FooterProps> = ({ siteConfig }) => {
               Guides d'Achat
             </h2>
             <ul className="space-y-2.5">
+              <li>
+                <Link to="/comparatif-maroc" className="hover:text-red-600 transition font-bold text-slate-900 dark:text-white">
+                  Comparatif Prix &amp; Kits Studio
+                </Link>
+              </li>
               <li>
                 <Link to="/compatibilite" className="hover:text-red-600 transition font-bold text-slate-900 dark:text-white">
                   Assistant Compatibilité Caméra

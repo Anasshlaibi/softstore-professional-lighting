@@ -1,11 +1,13 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { useParams, useNavigate, Link, Navigate } from 'react-router-dom';
+import { useParams, useSearchParams, useNavigate, Link, Navigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { Product } from '../../App';
 import { useCart } from '../context/CartContext';
 import { extractProductAttributes } from '../utils/productMetadata';
 import { findCompatibleAccessories, findCompatibleLensesForCamera, getProductPriorityScore, slugify } from '../utils/catalogEngine';
-import { generateProductSEOPackage } from '../utils/seoGenerator';
+import { generateProductSEOPackage, generateProductLocalSeoTitle, resolveSeoCity } from '../utils/seoGenerator';
+import { moroccanCities } from '../data/moroccanCities';
+import { getProductGiftPromo } from '../data/yearEndPromos';
 import ProductCard from '../../components/ProductCard';
 import { trackWhatsAppLead, trackViewItem } from '../services/googleAnalytics';
 import { trackViewContent } from '../services/metaCapiService';
@@ -31,9 +33,28 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
   siteConfig,
   onProductClick
 }) => {
-  const { slug } = useParams<{ slug: string }>();
+  const { slug, citySlug: routeCitySlug } = useParams<{ slug: string; citySlug?: string }>();
+  const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const { addToCart, updateCartQty } = useCart();
+
+  const urlCityParam = routeCitySlug || searchParams.get('ville') || '';
+  const activeCity = useMemo(() => resolveSeoCity(urlCityParam), [urlCityParam]);
+
+  const handleCityChange = (newCitySlug: string) => {
+    const resolved = resolveSeoCity(newCitySlug);
+    if (routeCitySlug && slug) {
+      navigate(resolved.slug === 'casablanca' ? `/product/${slug}` : `/product/${slug}/${resolved.slug}`, { replace: true });
+      return;
+    }
+    const nextParams = new URLSearchParams(searchParams);
+    if (resolved.slug === 'casablanca') {
+      nextParams.delete('ville');
+    } else {
+      nextParams.set('ville', resolved.slug);
+    }
+    setSearchParams(nextParams, { replace: true });
+  };
 
   // Find product by slug or ID
   const product = useMemo(() => {
@@ -51,15 +72,35 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
     return products.find(p => slugify(p.name) === slug || p.name.toLowerCase().includes(slug.toLowerCase())) || null;
   }, [slug, products]);
 
-  // Gallery State
+  // Gallery State (includes multi-angle + certified used / free-gift bundle photos)
   const galleryImages = useMemo(() => {
     if (!product) return [];
     const imgs: string[] = [];
-    if (product.image) imgs.push(product.image);
+    const addUnique = (url?: string) => {
+      if (url && !imgs.includes(url)) imgs.push(url);
+    };
+    addUnique(product.image);
     if (Array.isArray(product.gallery)) {
-      product.gallery.forEach(img => {
-        if (img && !imgs.includes(img)) imgs.push(img);
-      });
+      product.gallery.forEach(addUnique);
+    }
+    if (product.id === 15) {
+      addUnique('/images/products/atomos-ninja-v-occasion-kit.jpg');
+      addUnique('/images/products/atomos-ninja-v-occasion-camera.jpg');
+      addUnique('/images/products/atomos-ninja-v-occasion-lunchbox.jpg');
+      addUnique('/images/products/atomos-ninja-v-occasion-ssd.jpg');
+    }
+    if (product.id === 6005) {
+      addUnique('/images/products/canon-eos-r5-mark-ii-2.webp');
+      addUnique('/images/products/canon-eos-r5-mark-ii-3.webp');
+      addUnique('/images/products/canon-eos-r5-mark-ii-4.webp');
+    }
+    const giftPromo = getProductGiftPromo(product.id);
+    if (giftPromo && product.inStock) {
+      if (Array.isArray(giftPromo.giftGallery)) {
+        giftPromo.giftGallery.forEach(addUnique);
+      } else if (giftPromo.giftImage) {
+        addUnique(giftPromo.giftImage);
+      }
     }
     return imgs.length > 0 ? imgs : ['/images/products/nikon-zr.webp'];
   }, [product]);
@@ -131,8 +172,8 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
   // signal. This applies French/Morocco copy, canonical URLs, schema and FAQs
   // consistently to the entire catalog rather than hand-tuning one product.
   const seoPackage = useMemo(
-    () => product ? generateProductSEOPackage(product, products) : null,
-    [product, products]
+    () => product ? generateProductSEOPackage(product, products, { city: activeCity.name }) : null,
+    [product, products, activeCity.name]
   );
 
   // Dynamic price with real selected lens
@@ -151,7 +192,8 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
     if (meta.brand) list.push(`Marque : ${meta.brand}`);
     if (meta.mount) list.push(`Monture : ${meta.mount}`);
     if (meta.lens_type) list.push(`Type : ${meta.lens_type.toUpperCase()}`);
-    if (meta.filter_size) list.push(`Diamètre Filtre : ${meta.filter_size}`);
+    const filterSize = 'filter_size' in meta ? meta.filter_size : meta.filter_diameter ? `${meta.filter_diameter}mm` : '';
+    if (filterSize) list.push(`Diamètre Filtre : ${filterSize}`);
     list.push('Consultez la fiche technique pour confirmer la compatibilité avec votre équipement.');
     return list;
   }, [product, meta]);
@@ -276,8 +318,8 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
 
   const rawRichDesc = sanitizeSupplierHtml(richDesc || product.desc || '');
   const canonicalUrl = seoPackage?.canonicalUrl || `https://www.gearshop.ma/product/${product.id}-${slugify(product.name)}`;
-  const productSeoTitle = seoPackage?.seoTitle || `${product.name} | Prix Maroc | GearShop`;
-  const productSeoDescription = seoPackage?.metaDescription || `Découvrez ${product.name} chez GearShop Maroc.`;
+  const productSeoTitle = seoPackage?.seoTitle || generateProductLocalSeoTitle(product, activeCity.name);
+  const productSeoDescription = seoPackage?.metaDescription || `Achetez ${product.name} à ${activeCity.name} chez GearShop Maroc.`;
   const hasServerProductSchema = typeof document !== 'undefined' && Boolean(document.querySelector('script[data-gearshop-schema="product"]'));
 
   return (
@@ -462,40 +504,147 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
               )}
             </div>
 
+            {/* B&H-Style "Dans la Boîte" (In the Box) */}
+            {(() => {
+              const giftPromo = getProductGiftPromo(product.id);
+              const isAtomosUsed = product.id === 15;
+              const isUsedItem =
+                (product.category || '').toLowerCase().includes('occasion') ||
+                (product.name || '').toLowerCase().includes('comme neuf') ||
+                (product.name || '').toLowerCase().includes('occasion');
+              const boxItems: { label: string; highlight?: boolean }[] = isAtomosUsed
+                ? [
+                    { label: 'Moniteur-Enregistreur Atomos Ninja V 5" 4K HDR (État 9.5/10 — Comme Neuf)' },
+                    { label: 'Disque SSD 500Go + Boîtier Lunchbox inclus', highlight: true },
+                    { label: 'Valise rigide de transport + Batterie + 2x Câbles HDMI', highlight: true },
+                    { label: 'Certificat de test technique GearShop Casablanca & Facture officielle' },
+                  ]
+                : [
+                    { label: `${product.name} (${isUsedItem ? 'Occasion Certifiée' : 'Neuf sous emballage officiel'})` },
+                    ...(giftPromo && product.inStock
+                      ? [{ label: `🎁 CADEAU OFFERT : ${giftPromo.giftTitle} (jusqu'au ${giftPromo.validUntil})`, highlight: true }]
+                      : []),
+                    { label: 'Accessoires d’origine constructeur inclus dans la boîte' },
+                    { label: 'Garantie officielle 1 an SAV Casablanca + Facture conforme avec ICE' },
+                  ];
+
+              return (
+                <div className="mt-4 pt-4 border-t border-gray-100">
+                  <h2 className="text-sm font-extrabold text-gray-900 mb-2.5 flex items-center gap-2">
+                    <i className="fa-solid fa-box-open text-gray-700" />
+                    <span>Dans la Boîte (In the Box)</span>
+                  </h2>
+                  <ul className="space-y-1.5 text-xs text-gray-700">
+                    {boxItems.map((item, idx) => (
+                      <li
+                        key={idx}
+                        className={`flex items-start gap-2 ${
+                          item.highlight ? 'font-bold text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5' : ''
+                        }`}
+                      >
+                        <i className={`fa-solid fa-check mt-0.5 shrink-0 ${item.highlight ? 'text-amber-600' : 'text-green-600'}`} />
+                        <span className="leading-snug">{item.label}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })()}
+
           </div>
 
           {/* ── RIGHT COLUMN: B&H BUY BOX (6 Cols) ─────────────────────────── */}
           <div className="lg:col-span-6 flex flex-col justify-between">
             <div className="flex flex-col gap-5">
               
-              {/* Availability is derived from the actual catalogue status. */}
-              <div className={`flex items-center gap-2 text-xs font-bold px-3 py-1.5 rounded-lg border w-fit ${
-                product.inStock
-                  ? 'text-green-700 bg-green-50 border-green-200'
-                  : 'text-amber-800 bg-amber-50 border-amber-200'
-              }`}>
-                <i className={`fa-solid ${product.inStock ? 'fa-circle-check text-green-600' : 'fa-clock text-amber-600'}`} />
-                <span>{product.inStock ? 'En stock - délai confirmé avant expédition' : 'Sur commande - délai à confirmer avant paiement'}</span>
+              {/* Availability + B&H Used Department Certified Condition Grade */}
+              <div className="flex flex-wrap items-center gap-2">
+                <div className={`flex items-center gap-2 text-xs font-bold px-3 py-1.5 rounded-lg border w-fit ${
+                  product.inStock
+                    ? 'text-green-700 bg-green-50 border-green-200'
+                    : 'text-amber-800 bg-amber-50 border-amber-200'
+                }`}>
+                  <i className={`fa-solid ${product.inStock ? 'fa-circle-check text-green-600' : 'fa-clock text-amber-600'}`} />
+                  <span>{product.inStock ? 'En stock — Expédition 24h-48h Maroc' : 'Sur commande — délai confirmé avant paiement'}</span>
+                </div>
+                {((product.category || '').toLowerCase().includes('occasion') ||
+                  (product.name || '').toLowerCase().includes('comme neuf') ||
+                  (product.name || '').toLowerCase().includes('occasion')) && (
+                  <div className="flex items-center gap-1.5 text-xs font-extrabold px-3 py-1.5 rounded-lg bg-emerald-950 text-emerald-300 border border-emerald-700">
+                    <i className="fa-solid fa-award text-emerald-400" />
+                    <span>Occasion Certifiée • État 9.5/10 (Comme Neuf)</span>
+                  </div>
+                )}
               </div>
 
-              {/* Price & Savings */}
+              {/* B&H-Style Price & Instant Savings Breakdown */}
               <div className="border-b border-gray-100 pb-4">
+                {product.oldPrice && product.oldPrice > calculatedPrice && (
+                  <div className="flex flex-wrap items-center gap-2 mb-1.5 text-xs">
+                    <span className="text-gray-500">
+                      Prix Public :{' '}
+                      <span className="line-through font-semibold text-gray-400">
+                        {product.oldPrice.toLocaleString('fr-FR')} {siteConfig.currency}
+                      </span>
+                    </span>
+                    <span className="inline-flex items-center gap-1 bg-green-600 text-white font-black px-2 py-0.5 rounded-md">
+                      Économie Immédiate : -{(product.oldPrice - calculatedPrice).toLocaleString('fr-FR')} {siteConfig.currency} (
+                      -{Math.round(((product.oldPrice - calculatedPrice) / product.oldPrice) * 100)}%)
+                    </span>
+                  </div>
+                )}
                 <div className="flex items-baseline gap-3">
                   <span className="text-3xl sm:text-4xl font-black text-gray-900 tracking-tight">
                     {calculatedPrice.toLocaleString('fr-FR')} {siteConfig.currency}
                   </span>
-                  {product.oldPrice && product.oldPrice > calculatedPrice && (
-                    <span className="text-base text-gray-400 line-through font-medium">
-                      {product.oldPrice.toLocaleString('fr-FR')} {siteConfig.currency}
-                    </span>
-                  )}
+                  <span className="text-xs font-semibold text-gray-500">TTC • Facture ICE disponible</span>
                 </div>
-                {product.oldPrice && product.oldPrice > calculatedPrice && (
-                  <span className="text-xs font-bold text-green-700 mt-1 inline-block">
-                    Économisez {(product.oldPrice - calculatedPrice).toLocaleString('fr-FR')} {siteConfig.currency}
-                  </span>
+                {product.inStock && (
+                  <div className="mt-2.5 flex items-center gap-2 text-xs text-slate-700 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
+                    <i className="fa-solid fa-truck-fast text-red-600 shrink-0" />
+                    <span>
+                      <strong>Commandez avant 16h</strong> → Expédié aujourd&apos;hui depuis Casablanca •{' '}
+                      <strong className="text-green-700">Paiement à la livraison (COD)</strong>
+                    </span>
+                  </div>
                 )}
               </div>
+
+              {/* Year-End Official Gift / Certified Used Deal Callout */}
+              {(() => {
+                const giftPromo = getProductGiftPromo(product.id);
+                if (!giftPromo || !product.inStock) return null;
+                return (
+                  <div className="rounded-2xl bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 p-4 shadow-2xs">
+                    <div className="flex items-start gap-3">
+                      {giftPromo.giftImage && (
+                        <img
+                          src={giftPromo.giftImage}
+                          alt={giftPromo.giftTitle}
+                          loading="lazy"
+                          className="w-14 h-14 rounded-xl object-cover bg-white border border-amber-200 shrink-0 p-1"
+                        />
+                      )}
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2 mb-1">
+                          <span className="text-[10px] font-black uppercase tracking-wider bg-amber-500 text-white px-2 py-0.5 rounded-full">
+                            {giftPromo.badgeShort}
+                          </span>
+                          <span className="text-[11px] font-bold text-amber-800">
+                            ⏰ {giftPromo.validUntil}
+                          </span>
+                        </div>
+                        <p className="text-sm font-extrabold text-gray-900 leading-snug">
+                          {giftPromo.giftTitle}
+                        </p>
+                        <p className="text-xs text-gray-700 mt-0.5 leading-relaxed">
+                          {giftPromo.giftDetails}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })()}
 
               {/* Real Compatible Lenses from Catalog */}
               {compatibleLenses.length > 0 && (
@@ -636,27 +785,57 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                 </Link>
               </div>
 
-              {/* Shipping & Delivery Guarantee */}
-              <div className="bg-gray-50 rounded-xl p-3.5 border border-gray-200 text-xs text-gray-700 space-y-2">
+              {/* Shipping & Delivery Guarantee + Local City Selector */}
+              <div className="bg-gray-50 rounded-xl p-3.5 border border-gray-200 text-xs text-gray-700 space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-semibold flex items-center gap-1.5">
+                    <i className="fa-solid fa-location-dot text-red-600" />
+                    Ville de livraison :
+                  </span>
+                  <select
+                    aria-label="Choisir la ville de livraison au Maroc"
+                    value={activeCity.slug}
+                    onChange={(e) => handleCityChange(e.target.value)}
+                    className="bg-white border border-gray-300 rounded-lg px-2.5 py-1 text-xs font-bold text-gray-900 focus:border-red-600 focus:outline-none cursor-pointer"
+                  >
+                    {moroccanCities.map((c) => (
+                      <option key={c.slug} value={c.slug}>
+                        {c.name}{c.isLocalShowroom ? ' (Showroom)' : ''}
+                      </option>
+                    ))}
+                  </select>
+                </div>
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-semibold flex items-center gap-1.5">
                     <i className="fa-solid fa-truck-fast text-red-600" />
-                    Livraison Partout au Maroc :
+                    Livraison à {activeCity.name} :
                   </span>
                   {calculatedPrice > 2000 ? (
-                    <span className="font-bold text-green-700">GRATUITE (&gt; 2 000 DH)</span>
+                    <span className="font-bold text-green-700">GRATUITE ({activeCity.deliveryTime})</span>
                   ) : (
-                    <span className="font-bold text-gray-900">30 DH Casa / 45 DH Maroc (Gratuite &gt; 2 000 DH)</span>
+                    <span className="font-bold text-gray-900">
+                      {activeCity.slug === 'casablanca' ? '30 DH' : '45 DH'} • {activeCity.deliveryTime}
+                    </span>
                   )}
                 </div>
                 <div className="text-[11px] text-gray-500">
                   {product.inStock
-                    ? 'Le délai de livraison est confirmé avant l’expédition.'
-                    : 'Le délai et la disponibilité fournisseur sont confirmés sur WhatsApp avant paiement.'}
+                    ? activeCity.isLocalShowroom
+                      ? `Disponible au showroom de ${activeCity.name} ou livré express (${activeCity.deliveryTime}).`
+                      : `Expédié depuis Casablanca vers ${activeCity.name} (${activeCity.deliveryTime}), paiement à la réception.`
+                    : `Sur commande pour ${activeCity.name} — délai confirmé sur WhatsApp avant paiement.`}
                 </div>
-                <div className="pt-1.5 border-t border-gray-200 flex items-center gap-2 text-emerald-800 text-[11px] font-medium">
-                  <i className="fa-solid fa-box-open text-emerald-600 text-xs shrink-0" />
-                  <span><strong>Besoin d’aide ?</strong> Demandez la compatibilité, le délai et les conditions de garantie avant commande.</span>
+                <div className="pt-1.5 border-t border-gray-200 flex items-center justify-between gap-2 text-emerald-800 text-[11px] font-medium">
+                  <span className="flex items-center gap-1.5">
+                    <i className="fa-solid fa-box-open text-emerald-600 text-xs shrink-0" />
+                    <span><strong>Paiement à la livraison</strong> &amp; vérification à réception.</span>
+                  </span>
+                  <Link
+                    to={`/livraison-maroc/${activeCity.slug}`}
+                    className="text-red-600 hover:text-red-700 font-bold underline shrink-0"
+                  >
+                    Guide {activeCity.name} →
+                  </Link>
                 </div>
               </div>
 
@@ -835,10 +1014,10 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                       <td className="py-3 px-4 text-gray-700">{meta.mount}</td>
                     </tr>
                   )}
-                  {meta.filter_size && (
+                  {('filter_size' in meta ? meta.filter_size : meta.filter_diameter ? `${meta.filter_diameter}mm` : '') && (
                     <tr className="border-b border-gray-200 bg-gray-50">
                       <th className="py-3 px-4 font-bold text-gray-900">Diamètre Filtre</th>
-                      <td className="py-3 px-4 text-gray-700">{meta.filter_size}</td>
+                      <td className="py-3 px-4 text-gray-700">{'filter_size' in meta ? meta.filter_size : `${meta.filter_diameter}mm`}</td>
                     </tr>
                   )}
                   <tr className="border-b border-gray-200">
@@ -902,7 +1081,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                   onSelect={(id) => {
                     navigate(`/product/${id}-${slugify(rel.name)}`);
                   }}
-                  onAddToCart={(p) => addToCart(p, 1)}
+                  onAddToCart={(p) => addToCart(p.id)}
                   onDirectOrder={(p) => {
                     navigate(`/product/${p.id}-${slugify(p.name)}`);
                   }}

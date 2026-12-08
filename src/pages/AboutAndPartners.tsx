@@ -189,19 +189,19 @@ const AboutAndPartners: React.FC = () => {
           </div>
         </div>
 
-        {/* Contact & Casablanca Showroom */}
+        {/* Contact & Online Service */}
         <div className="bg-gray-900 text-white rounded-3xl p-8 md:p-12 flex flex-col md:flex-row items-center justify-between gap-6">
           <div>
             <span className="text-[10px] font-black uppercase tracking-widest text-red-400 block mb-2">
-              DISPONIBLE À CASABLANCA &amp; LIVRAISON PARTOUT AU MAROC
+              BOUTIQUE EN LIGNE À CASABLANCA &amp; LIVRAISON PARTOUT AU MAROC
             </span>
             <h2 className="text-xl md:text-3xl font-black">Besoin d'un conseil technique ou d'un devis ?</h2>
             <p className="text-xs md:text-sm text-gray-300 mt-1 max-w-xl">
-              Notre équipe d'experts audiovisuels est à votre disposition par WhatsApp ou directement à notre magasin de Casablanca.
+              Notre équipe d'experts audiovisuels est à votre disposition sur WhatsApp pour vous conseiller et expédier votre commande partout au Maroc.
             </p>
           </div>
           <a
-            href="https://wa.me/212600000000"
+            href="https://wa.me/212724664656"
             target="_blank"
             rel="noopener noreferrer"
             className="px-6 py-3.5 bg-[#25D366] text-white font-bold rounded-2xl text-xs uppercase tracking-wider hover:brightness-110 transition-all shrink-0 flex items-center gap-2"

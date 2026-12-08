@@ -265,7 +265,7 @@ function generateFullHtml(bodyHtml) {
 <body>
   <div class="header-box">
     <div class="badge">Master Commercial Dossier & Technical Blueprint</div>
-    <h1>SoftStore / GearShop Mega Master Dossier</h1>
+    <h1>GearShop Mega Master Dossier</h1>
     <p>360-Degree Comprehensive Master Presentation, SEO Case Study, Architecture & Valuation Playbook</p>
   </div>
   ${bodyHtml}

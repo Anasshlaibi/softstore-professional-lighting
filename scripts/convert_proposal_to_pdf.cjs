@@ -252,7 +252,7 @@ function generateFullHtml(bodyHtml) {
 <body>
   <div class="header-box">
     <div class="badge">Commercial Development Proposal</div>
-    <h1>SoftStore / GearShop E-Commerce Project Proposal</h1>
+    <h1>GearShop E-Commerce Project Proposal</h1>
     <p>Itemized Scope of Work, Deliverable Timelines & Cost Estimate</p>
   </div>
   ${bodyHtml}

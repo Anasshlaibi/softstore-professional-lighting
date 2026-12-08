@@ -46,7 +46,7 @@ export default async function handler(req: Request) {
       '@context': 'https://schema.org',
       store: {
         name: 'GearShop Maroc',
-        alternate_names: ['Soft Store Maroc', 'GearShop Casablanca'],
+        alternate_names: ['GearShop', 'GearShop Casablanca'],
         url: baseUrl,
         description: 'Distributeur officiel et détaillant agréé au Maroc pour appareils photo et caméras Sony, Canon, Nikon, Fujifilm, DJI, Insta360, objectifs 7Artisans & Tamron, filtres K&F Concept, audio Hollyland et éclairage studio Godox.',
         location: {

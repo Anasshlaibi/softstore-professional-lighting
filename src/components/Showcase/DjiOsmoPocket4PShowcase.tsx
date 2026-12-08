@@ -478,7 +478,7 @@ export const DjiOsmoPocket4PShowcase: React.FC<DjiShowcaseProps> = ({
                 className="px-10 py-5 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 text-white font-black rounded-2xl shadow-2xl shadow-red-600/30 transition-transform transform hover:-translate-y-1 text-lg flex items-center gap-3"
               >
                 <i className="fa-solid fa-cart-shopping" />
-                Précommander - {price.toLocaleString()} {currency}
+                Précommander - {(price ?? 0).toLocaleString()} {currency}
               </button>
             </div>
           </div>

@@ -470,7 +470,7 @@ function buildRecommendations(
           }
           if (pNameLower.includes('trépied') || pNameLower.includes('stabilisateur') || pNameLower.includes('osmo') || pNameLower.includes('vanguard')) return true;
           if (theirAttrs.product_type === 'light') return true;
-          if (theirAttrs.product_type === 'lens' && (theirAttrs.mount === myAttrs.mount || (myAttrs.brand === 'Sony' && theirAttrs.mount === 'Sony E') || (myAttrs.brand === 'Canon' && theirAttrs.mount.includes('Canon')) || (myAttrs.brand === 'Nikon' && theirAttrs.mount === 'Nikon Z'))) return true;
+          if (theirAttrs.product_type === 'lens' && (theirAttrs.mount === myAttrs.mount || (myAttrs.brand === 'Sony' && theirAttrs.mount === 'Sony E') || (myAttrs.brand === 'Canon' && Boolean(theirAttrs.mount?.includes('Canon'))) || (myAttrs.brand === 'Nikon' && theirAttrs.mount === 'Nikon Z'))) return true;
         }
 
         // 2. If Lens: suggest Filters, Lens Support, Bags, Adapters
@@ -823,9 +823,9 @@ export function findCompatibleLensesForCamera(products: Product[], cameraProduct
       }
 
       // Canon RF cameras
-      if (camBrandLower === 'canon' || camNameLower.includes('canon') || cameraAttrs.mount.includes('Canon')) {
+      if (camBrandLower === 'canon' || camNameLower.includes('canon') || Boolean(cameraAttrs.mount?.includes('Canon'))) {
         return (
-          attr.mount.includes('Canon') ||
+          Boolean(attr.mount?.includes('Canon')) ||
           pNameLower.includes('canon rf') ||
           pNameLower.includes('rf ') ||
           pNameLower.includes('ef-s')

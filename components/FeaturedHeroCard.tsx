@@ -48,7 +48,7 @@ const FeaturedHeroCard: React.FC<FeaturedHeroCardProps> = ({
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.stopPropagation();
-    addToCart(currentProduct);
+    addToCart(currentProduct.id);
   };
 
   return (

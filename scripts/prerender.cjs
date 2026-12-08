@@ -428,14 +428,14 @@ async function prerender() {
   );
   writeStaticPage(
     'magasin-casablanca',
-    'Magasin Photo & Vidéo Casablanca | Showroom GearShop Maroc',
-    'Visitez notre magasin photo et vidéo à Casablanca. Essais d\'objectifs, conseils d\'experts et stock disponible immédiatement au Maroc.',
+    'Boutique Photo & Vidéo Casablanca — Livraison Express | GearShop',
+    'GearShop Maroc, boutique en ligne spécialisée photo et vidéo basée à Casablanca. Livraison express 24h à Casablanca et 24h-48h partout au Maroc, garantie 1 an.',
     null,
     buildLandingSemantic(
-      'Magasin Photo & Vidéo à Casablanca — Showroom GearShop Maroc',
+      'Boutique en Ligne Photo & Vidéo Casablanca — GearShop Maroc',
       [
-        'Rendez-vous dans notre showroom GearShop à Casablanca pour tester nos objectifs photo, lentilles cinéma, filtres K&F Concept, caméras et éclairages studio.',
-        'Retrait en magasin le jour même à Casablanca et expédition 24h-48h dans toutes les villes du Maroc avec paiement à la livraison.'
+        'GearShop Maroc est une boutique en ligne spécialisée basée à Casablanca dédiée aux objectifs photo, lentilles cinéma, filtres K&F Concept, caméras et éclairages studio.',
+        'Expédition 24h à Casablanca et 24h-48h dans toutes les villes du Maroc avec paiement à la livraison, support WhatsApp et offre bienvenue -10%.'
       ],
       commonHubLinks
     )
@@ -720,7 +720,7 @@ async function prerender() {
       catName,
       [
         c.desc,
-        'Commandez en ligne avec livraison express à Casablanca, Rabat, Marrakech, Tanger, Fès et Agadir ou retrait direct en showroom.'
+        'Commandez en ligne avec livraison express 24h-48h à Casablanca, Rabat, Marrakech, Tanger, Fès, Agadir et partout au Maroc.'
       ],
       commonHubLinks
     );
@@ -869,6 +869,20 @@ async function prerender() {
       commonHubLinks
     )
   );
+  writeStaticPage(
+    'comparatif-maroc',
+    'Comparatif Prix & Kits Studio Photo Vidéo Maroc | GearShop',
+    'Comparez les prix et kits studio LED, cinéma, mariage, e-commerce et vlog au Maroc avec garantie locale 1 an, paiement à la livraison et facture ICE.',
+    undefined,
+    buildLandingSemantic(
+      'Comparatif Prix & Kits Studio Photo / Vidéo au Maroc',
+      [
+        'Comparez nos kits prêts à tourner (YouTube & Podcast, Cinéma & Clip, Mariage & Portrait, E-commerce Produit, Vlog Mobile) au meilleur prix direct importateur au Maroc.',
+        'Livraison 24h-48h partout au Maroc, paiement à la livraison (COD) et facturation officielle avec ICE pour entreprises, agences et marchés INDH.'
+      ],
+      commonHubLinks
+    )
+  );
 
   // 5. Product Pages from Supabase
   const prerenderedProductLinks = [];
@@ -915,6 +929,7 @@ async function prerender() {
     { href: 'https://www.gearshop.ma/villes-maroc', label: 'Villes Maroc' },
     { href: 'https://www.gearshop.ma/blog', label: 'Blog & Comparatifs Maroc' },
     { href: 'https://www.gearshop.ma/compatibilite', label: 'Assistant Compatibilité Caméra & Filtres' },
+    { href: 'https://www.gearshop.ma/comparatif-maroc', label: 'Comparatif Prix & Kits Studio Maroc' },
     ...blogIndexLinks,
     ...brandList.map((b) => ({ href: `https://www.gearshop.ma/marque/${b.slug}`, label: b.title.split('|')[0].trim() })),
     ...categoryList.map((c) => ({ href: `https://www.gearshop.ma/categorie/${c.slug}`, label: c.title.split('|')[0].trim() })),

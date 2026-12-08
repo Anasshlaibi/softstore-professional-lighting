@@ -97,7 +97,7 @@ const CATEGORY_EDITORIALS: Record<string, CategoryEditorial> = {
     description: 'Accédez au meilleur du matériel professionnel à prix réduit grâce à notre sélection d\'occasion scrupuleusement inspectée.',
     buyingTips: [
       'Tous nos produits d\'occasion sont testés sur banc optique avant mise en vente.',
-      'Possibilité d\'inspection et d\'essai sur place à notre showroom de Casablanca.'
+      'Photos détaillées et vidéo de test envoyées sur WhatsApp avant expédition depuis Casablanca.'
     ]
   }
 };

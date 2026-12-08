@@ -94,10 +94,10 @@ const CameraMarocPage: React.FC<CameraMarocPageProps> = ({
       },
       {
         "@type": "Question",
-        "name": "Puis-je tester la caméra ou les optiques dans votre showroom à Casablanca ?",
+        "name": "Comment vérifier la compatibilité de la caméra ou des optiques avant de commander ?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Oui, GearShop dispose d'un showroom à Casablanca où vous pouvez tester le matériel avec votre propre boîtier et bénéficier des conseils de nos techniciens avant de commander."
+          "text": "GearShop met à votre disposition notre Assistant Compatibilité en ligne ainsi qu'un accompagnement direct sur WhatsApp avec nos spécialistes basés à Casablanca avant expédition."
         }
       },
       {
@@ -165,7 +165,7 @@ const CameraMarocPage: React.FC<CameraMarocPageProps> = ({
               <i className="fa-solid fa-shield-halved text-red-400"></i> Garantie 1 an officielle
             </span>
             <span className="flex items-center gap-2 bg-white/10 backdrop-blur-sm px-3 py-1.5 rounded-lg">
-              <i className="fa-solid fa-store text-red-400"></i> Showroom &amp; Tests à Casablanca
+              <i className="fa-solid fa-headset text-red-400"></i> Conseil Expert WhatsApp &amp; Paiement à la livraison
             </span>
           </div>
         </div>

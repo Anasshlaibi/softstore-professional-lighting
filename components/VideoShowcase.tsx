@@ -92,7 +92,7 @@ const VideoShowcase: React.FC<VideoShowcaseProps> = ({ siteConfig }) => {
             <div className="p-4 bg-white dark:bg-gray-800">
               <h3 className="text-sm font-black text-gray-900 dark:text-white flex items-center gap-2">
                 <i className="fa-solid fa-lightbulb text-amber-500" />
-                Éclairage &amp; Softstore Professional
+                Éclairage &amp; GearShop Professional
               </h3>
               <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 font-medium">
                 Installation et démonstration des kits d'éclairage studio pro.

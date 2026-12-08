@@ -2,7 +2,7 @@
   "@context": "https://schema.org",
   "entity": {
     "name": "GearShop Maroc",
-    "legalName": "Soft Store Maroc",
+    "legalName": "GearShop Maroc",
     "url": "https://www.gearshop.ma",
     "logo": "https://www.gearshop.ma/logo.png",
     "telephone": "+212724664656",
@@ -14,13 +14,13 @@
       "ar-MA",
       "en"
     ],
-    "showroom": {
+    "onlineStore": {
       "city": "Casablanca",
       "country": "Maroc",
       "services": [
-        "Essais d'objectifs sur place",
-        "Conseils compatibilité",
-        "Retrait immédiat"
+        "Conseils compatibilité WhatsApp",
+        "Facturation ICE B2B",
+        "Livraison Express 24h-48h"
       ]
     },
     "deliveryNetwork": {
@@ -35,9 +35,9 @@
   },
   "catalogSummary": {
     "totalProducts": 299,
-    "categoriesCount": 7,
-    "brandsCount": 14,
-    "lastUpdated": "2026-12-05"
+    "categoriesCount": 8,
+    "brandsCount": 15,
+    "lastUpdated": "2026-12-08"
   },
   "endpoints": {
     "fullText": "https://www.gearshop.ma/llms-full.txt",
@@ -50,7 +50,7 @@
   "brands": [
     {
       "name": "7Artisans",
-      "count": 102,
+      "count": 101,
       "mountsAvailable": [
         "Sony E",
         "L-Mount",
@@ -84,6 +84,20 @@
           "name": "YB-100R",
           "price": 1900,
           "url": "https://www.gearshop.ma/product/6-yb-100r"
+        }
+      ]
+    },
+    {
+      "name": "Atomos",
+      "count": 1,
+      "mountsAvailable": [
+        "L-Mount"
+      ],
+      "sampleProducts": [
+        {
+          "name": "Atomos Ninja V 5\" 4K HDR + Pack Complet (SSD 500Go Lunchbox, Valise, Batterie, 2x HDMI) - Comme Neuf",
+          "price": 4900,
+          "url": "https://www.gearshop.ma/product/15-atomos-ninja-v-5-4k-hdr-pack-complet-ssd-500go-lunchbox-valise-batterie-2x-hdmi-comme-neuf"
         }
       ]
     },
@@ -160,22 +174,22 @@
         },
         {
           "name": "Canon EOS R8 + RF24-50",
-          "price": 21090,
+          "price": 15799,
           "url": "https://www.gearshop.ma/product/5012-canon-eos-r8-rf24-50"
         },
         {
           "name": "Canon EOS R6 MARK II",
-          "price": 22190,
+          "price": 20199,
           "url": "https://www.gearshop.ma/product/5013-canon-eos-r6-mark-ii"
         },
         {
           "name": "Canon EOS R50 + Objectif RF-S 18-45mm IS STM",
-          "price": 8590,
+          "price": 7999,
           "url": "https://www.gearshop.ma/product/6001-canon-eos-r50-objectif-rf-s-18-45mm-is-stm"
         },
         {
           "name": "Canon Cinema EOS C50",
-          "price": 48640,
+          "price": 48299,
           "url": "https://www.gearshop.ma/product/6002-canon-cinema-eos-c50"
         }
       ]
@@ -194,22 +208,22 @@
         },
         {
           "name": "Fujifilm Instax Mini 12 Blanc",
-          "price": 990,
+          "price": 949,
           "url": "https://www.gearshop.ma/product/5015-fujifilm-instax-mini-12-blanc"
         },
         {
           "name": "Fujifilm Instax Mini 12 Vert",
-          "price": 990,
+          "price": 949,
           "url": "https://www.gearshop.ma/product/5016-fujifilm-instax-mini-12-vert"
         },
         {
           "name": "Fujifilm Instax Mini 12 Violet",
-          "price": 990,
+          "price": 949,
           "url": "https://www.gearshop.ma/product/5017-fujifilm-instax-mini-12-violet"
         },
         {
           "name": "Fujifilm Instax Mini 12 Bleu",
-          "price": 990,
+          "price": 949,
           "url": "https://www.gearshop.ma/product/5018-fujifilm-instax-mini-12-bleu"
         }
       ]
@@ -319,7 +333,7 @@
         },
         {
           "name": "Nikon Z50 II Kit + Objectif Nikkor Z DX 16-50mm VR",
-          "price": 11290,
+          "price": 10499,
           "url": "https://www.gearshop.ma/product/5095-nikon-z50-ii-kit-objectif-nikkor-z-dx-16-50mm-vr"
         },
         {
@@ -365,7 +379,7 @@
         },
         {
           "name": "Sony ZV-E10 Mark II Kit + Objectif 16-50mm",
-          "price": 13890,
+          "price": 12999,
           "url": "https://www.gearshop.ma/product/5111-sony-zv-e10-mark-ii-kit-objectif-16-50mm"
         },
         {
@@ -375,7 +389,7 @@
         },
         {
           "name": "Sony Alpha 7 V / ILCE-7M5",
-          "price": 35090,
+          "price": 32299,
           "url": "https://www.gearshop.ma/product/5113-sony-alpha-7-v-ilce-7m5"
         },
         {
