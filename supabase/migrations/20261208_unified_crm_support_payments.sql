@@ -158,44 +158,53 @@ CREATE POLICY "payment_tx_admin_all" ON public.payment_transactions
 -- 6. SAFE ZERO-DATA-LOSS BACKFILL FROM EXISTING TABLES
 -- Imports existing quote_requests, contact_leads & newsletter_subscribers
 -- ============================================================================
-INSERT INTO public.crm_customers (full_name, phone, email, company, segment, source, total_orders, total_spent_mad, created_at, last_contacted_at)
-SELECT
-  COALESCE(NULLIF(TRIM(name), ''), 'Client Devis'),
-  NULLIF(TRIM(phone), ''),
-  NULLIF(LOWER(TRIM(email)), ''),
-  NULLIF(TRIM(company), ''),
-  CASE WHEN COALESCE(TRIM(company), '') <> '' THEN 'B2B_Pro' ELSE 'B2C' END,
-  'backfill_quote_requests',
-  1,
-  COALESCE(deal_value, 0),
-  COALESCE(created_at, NOW()),
-  COALESCE(created_at, NOW())
-FROM public.quote_requests
-WHERE (phone IS NOT NULL AND TRIM(phone) <> '') OR (email IS NOT NULL AND TRIM(email) <> '')
-ON CONFLICT DO NOTHING;
+DO $$
+BEGIN
+  IF to_regclass('public.quote_requests') IS NOT NULL THEN
+    INSERT INTO public.crm_customers (full_name, phone, email, company, segment, source, total_orders, total_spent_mad, created_at, last_contacted_at)
+    SELECT
+      COALESCE(NULLIF(TRIM(name), ''), 'Client Devis'),
+      NULLIF(TRIM(phone), ''),
+      NULLIF(LOWER(TRIM(email)), ''),
+      NULLIF(TRIM(company), ''),
+      CASE WHEN COALESCE(TRIM(company), '') <> '' THEN 'B2B_Pro' ELSE 'B2C' END,
+      'backfill_quote_requests',
+      1,
+      0,
+      COALESCE(created_at, NOW()),
+      COALESCE(created_at, NOW())
+    FROM public.quote_requests
+    WHERE (phone IS NOT NULL AND TRIM(phone) <> '') OR (email IS NOT NULL AND TRIM(email) <> '')
+    ON CONFLICT DO NOTHING;
+  END IF;
 
-INSERT INTO public.crm_customers (full_name, phone, email, source, created_at, last_contacted_at)
-SELECT
-  COALESCE(NULLIF(TRIM(name), ''), 'Contact Web'),
-  NULLIF(TRIM(phone), ''),
-  NULLIF(LOWER(TRIM(email)), ''),
-  'backfill_contact_leads',
-  COALESCE(created_at, NOW()),
-  COALESCE(created_at, NOW())
-FROM public.contact_leads
-WHERE (phone IS NOT NULL AND TRIM(phone) <> '') OR (email IS NOT NULL AND TRIM(email) <> '')
-ON CONFLICT DO NOTHING;
+  IF to_regclass('public.contact_leads') IS NOT NULL THEN
+    INSERT INTO public.crm_customers (full_name, phone, email, source, created_at, last_contacted_at)
+    SELECT
+      COALESCE(NULLIF(TRIM(name), ''), 'Contact Web'),
+      NULLIF(TRIM(phone), ''),
+      NULLIF(LOWER(TRIM(email)), ''),
+      'backfill_contact_leads',
+      COALESCE(created_at, NOW()),
+      COALESCE(created_at, NOW())
+    FROM public.contact_leads
+    WHERE (phone IS NOT NULL AND TRIM(phone) <> '') OR (email IS NOT NULL AND TRIM(email) <> '')
+    ON CONFLICT DO NOTHING;
+  END IF;
 
-INSERT INTO public.crm_customers (full_name, email, source, tags, created_at, last_contacted_at)
-SELECT
-  'Abonné Newsletter',
-  LOWER(TRIM(email)),
-  'backfill_newsletter',
-  ARRAY['newsletter']::TEXT[],
-  COALESCE(created_at, NOW()),
-  COALESCE(created_at, NOW())
-FROM public.newsletter_subscribers
-WHERE email IS NOT NULL AND TRIM(email) <> ''
-ON CONFLICT DO NOTHING;
+  IF to_regclass('public.newsletter_subscribers') IS NOT NULL THEN
+    INSERT INTO public.crm_customers (full_name, email, source, tags, created_at, last_contacted_at)
+    SELECT
+      'Abonné Newsletter',
+      LOWER(TRIM(email)),
+      'backfill_newsletter',
+      ARRAY['newsletter']::TEXT[],
+      COALESCE(created_at, NOW()),
+      COALESCE(created_at, NOW())
+    FROM public.newsletter_subscribers
+    WHERE email IS NOT NULL AND TRIM(email) <> ''
+    ON CONFLICT DO NOTHING;
+  END IF;
+END $$;
 
 COMMIT;
