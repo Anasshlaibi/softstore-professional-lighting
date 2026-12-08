@@ -66,6 +66,51 @@ import { initAttributionTracker } from './src/services/attributionTracker';
 import { trackSearch } from './src/services/metaCapiService';
 import { initWhatsAppLeadTracking, trackPageView } from './src/services/googleAnalytics';
 
+const NotFoundView: React.FC<{ onGoHome: () => void; onGoSupport: () => void }> = ({ onGoHome, onGoSupport }) => {
+  React.useEffect(() => {
+    const prevTitle = document.title;
+    document.title = 'Page introuvable (404) | GearShop Maroc';
+    let robotsMeta = document.querySelector('meta[name="robots"]') as HTMLMetaElement | null;
+    const prevRobots = robotsMeta?.getAttribute('content') || 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
+    if (!robotsMeta) {
+      robotsMeta = document.createElement('meta');
+      robotsMeta.name = 'robots';
+      document.head.appendChild(robotsMeta);
+    }
+    robotsMeta.setAttribute('content', 'noindex, follow');
+    return () => {
+      document.title = prevTitle;
+      if (robotsMeta) robotsMeta.setAttribute('content', prevRobots);
+    };
+  }, []);
+
+  return (
+    <section className="max-w-2xl mx-auto px-4 py-20 text-center">
+      <p className="text-xs font-bold uppercase tracking-widest text-rose-600 mb-3">Erreur 404</p>
+      <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 mb-4">Page introuvable</h1>
+      <p className="text-slate-600 mb-8">
+        Cette page n’existe plus ou l’adresse est incorrecte. Retournez au catalogue GearShop Maroc ou contactez notre support.
+      </p>
+      <div className="flex flex-wrap items-center justify-center gap-3">
+        <button
+          type="button"
+          onClick={onGoHome}
+          className="px-6 py-3 rounded-xl bg-slate-900 text-white font-semibold hover:bg-slate-800 transition"
+        >
+          Retour au catalogue
+        </button>
+        <button
+          type="button"
+          onClick={onGoSupport}
+          className="px-6 py-3 rounded-xl border border-slate-300 text-slate-800 font-semibold hover:bg-slate-50 transition"
+        >
+          Contacter le support
+        </button>
+      </div>
+    </section>
+  );
+};
+
 /** Defers below-the-fold chunk fetching and hydration until near viewport to reduce initial TBT. */
 const DeferredSection: React.FC<{ children: React.ReactNode; minHeight?: string }> = ({
   children,
@@ -550,7 +595,7 @@ const AppContent: React.FC<{
                 <ProductDetailPage products={products} siteConfig={siteConfig} onProductClick={openProductModal} />
               </React.Suspense>
             } />
-            <Route path="*" element={
+            <Route path="/" element={
               <>
                 <Hero
                   siteConfig={siteConfig}
@@ -654,6 +699,12 @@ const AppContent: React.FC<{
                   </DeferredSection>
                 </React.Suspense>
               </>
+            } />
+            <Route path="*" element={
+              <NotFoundView
+                onGoHome={() => navigate('/')}
+                onGoSupport={() => navigate('/support')}
+              />
             } />
           </Routes>
         </main>

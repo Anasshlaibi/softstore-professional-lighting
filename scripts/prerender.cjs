@@ -93,6 +93,10 @@ async function fetchProducts(supabaseUrl, supabaseKey) {
   return response.json();
 }
 
+function stripHomeOnlySchemas(html) {
+  return html.replace(/<script\s+type="application\/ld\+json"\s+data-home-only="[^"]+">[\s\S]*?<\/script>\s*/gi, '');
+}
+
 function generateProductHTML(product, baseTemplate) {
   const fullJsonStr = JSON.stringify(product).toLowerCase();
   const isPreorder = product.isPreorder === true ||
@@ -118,6 +122,8 @@ function generateProductHTML(product, baseTemplate) {
       else if (nameLower.includes('tamron') || fullJsonStr.includes('tamron') || productId === 6040 || productId === 6041) brand = 'Tamron';
       else if (nameLower.includes('k&f') || nameLower.includes('kf concept') || nameLower.includes('concept')) brand = 'K&F Concept';
       else if (nameLower.includes('7artisans')) brand = '7Artisans';
+      else if (nameLower.includes('atomos')) brand = 'Atomos';
+      else if (nameLower.includes('instax')) brand = 'Fujifilm';
       else if (nameLower.includes('smallrig')) brand = 'SmallRig';
       else if (nameLower.includes('vanguard')) brand = 'Vanguard';
       else if (nameLower.includes('hollyland')) brand = 'Hollyland';
@@ -156,7 +162,14 @@ function generateProductHTML(product, baseTemplate) {
     availability = 'https://schema.org/OutOfStock';
   }
 
-  let html = baseTemplate;
+  const isUsedCondition = /\b(occasion|comme neuf|used|seconde main|reconditionn[ée])\b/i.test(
+    `${product.name || ''} ${product.category || ''} ${product.condition || ''}`
+  );
+  const itemCondition = isUsedCondition
+    ? 'https://schema.org/UsedCondition'
+    : 'https://schema.org/NewCondition';
+
+  let html = stripHomeOnlySchemas(baseTemplate);
 
   // Replace <title> tag
   html = html.replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`);
@@ -237,6 +250,7 @@ function generateProductHTML(product, baseTemplate) {
       "priceCurrency": "MAD",
       ...(hasRealPrice ? { "price": product.price.toString() } : {}),
       "availability": availability,
+      "itemCondition": itemCondition,
       "shippingDetails": {
         "@type": "OfferShippingDetails",
         "shippingDestination": { "@type": "DefinedRegion", "addressCountry": "MA" },
@@ -328,7 +342,7 @@ async function prerender() {
     const pageDir = path.join(distDir, subPath);
     try {
       fs.mkdirSync(pageDir, { recursive: true });
-      let html = baseTemplate;
+      let html = stripHomeOnlySchemas(baseTemplate);
       html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${title}</title>`);
       html = html.replace(/<meta\s+name="description"[\s\S]*?>/i, `<meta name="description" content="${desc.replace(/"/g, '&quot;')}">`);
       const canonicalUrl = options.canonicalUrl || `https://www.gearshop.ma/${subPath}`;
@@ -619,7 +633,7 @@ async function prerender() {
       ]
     };
     const citySemanticBody = `
-    <div id="prerendered-city-seo" style="display:none;" aria-hidden="true">
+    <section id="prerendered-city-seo" data-prerendered="true" style="max-width:72rem;margin:2rem auto;padding:1.5rem;font-family:system-ui,sans-serif;color:#111;background:#fff;">
       <nav aria-label="Fil d’Ariane"><a href="https://www.gearshop.ma/">Accueil</a> / <a href="https://www.gearshop.ma/livraison-maroc">Livraison Maroc</a> / ${escapeHtml(c.name)}</nav>
       <h1>Matériel Photo, Vidéo et Caméras DJI à ${c.name}</h1>
       <p>${cityDesc}</p>
@@ -627,7 +641,7 @@ async function prerender() {
       <h2>Where can I buy professional camera gear in ${c.name}, Morocco?</h2>
       <p>GearShop delivers professional photo and video equipment to ${c.name}. Check the current catalog price and availability before ordering. Estimated delivery: ${c.time}.</p>
       <nav aria-label="Rayons"><a href="https://www.gearshop.ma/categorie/objectifs">Objectifs</a> · <a href="https://www.gearshop.ma/categorie/filtres">Filtres</a> · <a href="https://www.gearshop.ma/marque/dji">DJI Maroc</a> · <a href="https://www.gearshop.ma/magasin-casablanca">Magasin Casablanca</a></nav>
-    </div>`;
+    </section>`;
 
     writeStaticPage(`livraison-maroc/${c.slug}`, cityTitle, cityDesc, cityJsonLd, citySemanticBody);
   }
@@ -883,6 +897,33 @@ async function prerender() {
       commonHubLinks
     )
   );
+  const supportSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'ContactPage',
+    name: 'Support Client & SAV GearShop Maroc',
+    url: 'https://www.gearshop.ma/support',
+    mainEntity: {
+      '@type': 'Organization',
+      '@id': 'https://www.gearshop.ma/#business',
+      name: 'GearShop Maroc',
+      telephone: '+212724664656',
+      email: 'gearshop@verdanove.ma',
+    },
+  };
+  writeStaticPage(
+    'support',
+    'Support Client, Garantie 1 An & SAV Maroc | GearShop',
+    'Ouvrez un ticket support, activez votre garantie 1 an, suivez un retour SAV ou contactez notre équipe technique photo & vidéo au Maroc.',
+    supportSchema,
+    buildLandingSemantic(
+      'Support Client, SAV & Garantie 1 An — GearShop Maroc',
+      [
+        'Besoin d’assistance pour une commande, une garantie constructeur 1 an, une facture ICE ou un conseil technique ? Ouvrez un ticket support suivi en temps réel.',
+        'Notre équipe basée à Casablanca répond rapidement par email (gearshop@verdanove.ma) et WhatsApp (+212 724 664 656) pour tous les clients au Maroc.'
+      ],
+      commonHubLinks
+    )
+  );
 
   // 5. Product Pages from Supabase
   const prerenderedProductLinks = [];
@@ -930,6 +971,7 @@ async function prerender() {
     { href: 'https://www.gearshop.ma/blog', label: 'Blog & Comparatifs Maroc' },
     { href: 'https://www.gearshop.ma/compatibilite', label: 'Assistant Compatibilité Caméra & Filtres' },
     { href: 'https://www.gearshop.ma/comparatif-maroc', label: 'Comparatif Prix & Kits Studio Maroc' },
+    { href: 'https://www.gearshop.ma/support', label: 'Support Client & SAV GearShop Maroc' },
     ...blogIndexLinks,
     ...brandList.map((b) => ({ href: `https://www.gearshop.ma/marque/${b.slug}`, label: b.title.split('|')[0].trim() })),
     ...categoryList.map((c) => ({ href: `https://www.gearshop.ma/categorie/${c.slug}`, label: c.title.split('|')[0].trim() })),
