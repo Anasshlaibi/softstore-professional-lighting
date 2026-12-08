@@ -135,6 +135,39 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
     return findCompatibleLensesForCamera(products, product).slice(0, 4);
   }, [products, product]);
 
+  // Visual Color / Edition Variants (e.g., Instax Mini 12 Blanc/Bleu/Vert/Violet, Insta360 Flow 2 Gray/White, Vanguard Navy/Chocolate)
+  const colorVariants = useMemo(() => {
+    if (!product || !Array.isArray(products)) return [];
+    const COLOR_WORDS = [
+      'Summit White', 'Stone Gray', 'Arctic White', 'Graphite Black', 'Lilac Purple',
+      'Cosmic Noir', 'Midnight Noir', 'Titanium Gray', 'Chocolate', 'Navy',
+      'Blanc', 'Bleu', 'Vert', 'Violet', 'Rose', 'Rouge', 'Noir', 'Silver', 'Gris', 'Orange', 'Maron',
+    ];
+    const extractColorAndBase = (name: string) => {
+      for (const color of COLOR_WORDS) {
+        const regex = new RegExp(`(?:\\s*[/\\-–(]+\\s*|\\s+)${color}(?:\\s*\\))?`, 'i');
+        if (regex.test(name)) {
+          const base = name.replace(regex, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+          return { base, color };
+        }
+      }
+      return null;
+    };
+
+    const currentParsed = extractColorAndBase(product.name || '');
+    if (!currentParsed) return [];
+
+    const matches = products
+      .map((p) => {
+        const parsed = extractColorAndBase(p.name || '');
+        if (!parsed || parsed.base !== currentParsed.base) return null;
+        return { product: p, colorLabel: parsed.color };
+      })
+      .filter((x): x is { product: Product; colorLabel: string } => Boolean(x));
+
+    return matches.length >= 2 ? matches : [];
+  }, [product, products]);
+
   const selectedLens = useMemo(() => {
     return compatibleLenses.find(l => l.id === selectedLensId) || null;
   }, [compatibleLenses, selectedLensId]);
@@ -642,6 +675,49 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                   </div>
                 );
               })()}
+
+              {/* Visual Color / Variant Swatch Picker (Instax Mini 12, Flow 2 Pro, Vanguard, etc.) */}
+              {colorVariants.length >= 2 && (
+                <div className="pt-1">
+                  <div className="text-xs font-extrabold text-gray-800 mb-2 flex items-center gap-1.5">
+                    <span>Couleur :</span>
+                    <span className="text-red-600">
+                      {colorVariants.find((v) => v.product.id === product.id)?.colorLabel || ''}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap gap-2.5">
+                    {colorVariants.map(({ product: variant, colorLabel }) => {
+                      const isCurrent = variant.id === product.id;
+                      return (
+                        <Link
+                          key={variant.id}
+                          to={`/product/${variant.id}-${slugify(variant.name)}`}
+                          className={`group flex flex-col items-center p-1.5 rounded-xl border-2 transition min-w-[66px] ${
+                            isCurrent
+                              ? 'border-red-600 bg-red-50/40 shadow-sm'
+                              : 'border-gray-200 bg-white hover:border-gray-400'
+                          } ${variant.inStock === false ? 'opacity-60' : ''}`}
+                        >
+                          <div className="w-12 h-12 rounded-lg bg-gray-50 flex items-center justify-center p-1 overflow-hidden">
+                            <img
+                              src={variant.image}
+                              alt={`${variant.name} - ${colorLabel}`}
+                              loading="lazy"
+                              className="max-w-full max-h-full object-contain group-hover:scale-105 transition"
+                            />
+                          </div>
+                          <span className={`text-[11px] mt-1 font-bold ${isCurrent ? 'text-red-700' : 'text-gray-700'}`}>
+                            {colorLabel}
+                          </span>
+                          {variant.inStock === false && (
+                            <span className="text-[9px] text-amber-700 font-semibold">Épuisé</span>
+                          )}
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
 
               {/* Real Compatible Lenses from Catalog */}
               {compatibleLenses.length > 0 && (

@@ -30,42 +30,50 @@ const YearEndPromoBanner: React.FC<YearEndPromoBannerProps> = ({
       className="relative overflow-hidden bg-gradient-to-br from-zinc-950 via-neutral-900 to-red-950/80 text-white py-10 md:py-14 border-y border-white/10"
     >
       <div className="container mx-auto px-4 md:px-6 max-w-7xl">
-        {/* Top Urgency Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
-          <div>
+        {/* Luxury Visual Hero Showcase with Crisp HTML/CSS Text Overlay on Dark Left 45% */}
+        <div className="relative rounded-3xl overflow-hidden border border-white/15 bg-black shadow-2xl mb-8 min-h-[280px] md:min-h-[340px] flex items-center">
+          <img
+            src="/images/promos/hero-fin-annee-2026.jpg"
+            alt="Offres Fin d'Année 2026 GearShop Maroc — Canon EOS C50, Sony Alpha 7, Valise et Trépied Vanguard"
+            loading="lazy"
+            className="absolute inset-0 w-full h-full object-cover object-right opacity-90"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-black/95 via-black/80 to-transparent md:via-black/65" />
+
+          <div className="relative z-10 p-6 sm:p-8 md:p-10 max-w-xl">
             <div className="inline-flex flex-wrap items-center gap-2 mb-3">
-              <span className="bg-red-600 text-white text-[11px] font-black px-3 py-1 rounded-full uppercase tracking-wider shadow-lg shadow-red-600/30">
+              <span className="bg-red-600 text-white text-[11px] font-black px-3 py-1 rounded-full uppercase tracking-wider shadow-lg shadow-red-600/40">
                 🎁 Offres Fin d&apos;Année 2026
               </span>
-              <span className="bg-amber-400/15 text-amber-300 border border-amber-400/30 text-[11px] font-bold px-3 py-1 rounded-full">
+              <span className="bg-amber-400/15 text-amber-300 border border-amber-400/35 text-[11px] font-bold px-3 py-1 rounded-full backdrop-blur-sm">
                 {daysLeft > 0
                   ? `⏰ Plus que ${daysLeft} jour${daysLeft > 1 ? 's' : ''} — Jusqu'au 31 Décembre`
                   : '⏰ Derniers jours — Stock Limité'}
               </span>
             </div>
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-black tracking-tight leading-tight">
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-black tracking-tight leading-tight text-white">
               Cadeaux Officiels Offerts &amp; Derniers Stocks 2026
             </h2>
-            <p className="text-sm sm:text-base text-zinc-300 mt-2 max-w-2xl">
-              Profitez des baisses de prix direct importateur (jusqu&apos;à <strong className="text-white">-17 000 DH</strong>), des{' '}
-              <strong className="text-amber-300">accessoires offerts</strong> Canon, Sony &amp; Nikon, et de notre{' '}
-              <strong className="text-emerald-400">Atomos Ninja V Occasion Certifiée à 4 900 DH</strong>.
+            <p className="text-sm sm:text-base text-zinc-200 mt-2.5 leading-relaxed">
+              Baisses de prix direct importateur jusqu&apos;à <strong className="text-white">-17 000 DH</strong>,{' '}
+              <strong className="text-amber-300">accessoires officiels offerts</strong> (Canon, Sony, Nikon), et{' '}
+              <strong className="text-emerald-400">Atomos Ninja V Occasion à 4 900 DH</strong>.
             </p>
-          </div>
-          <div className="flex flex-wrap gap-2.5">
-            <button
-              type="button"
-              onClick={onScrollToCatalog}
-              className="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-sm font-bold transition shadow-lg shadow-red-600/30 cursor-pointer"
-            >
-              Voir les Promos &amp; Cadeaux →
-            </button>
-            <Link
-              to="/comparatif-maroc"
-              className="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-semibold border border-white/15 transition"
-            >
-              Comparer les Kits Studio
-            </Link>
+            <div className="flex flex-wrap gap-2.5 mt-5">
+              <button
+                type="button"
+                onClick={onScrollToCatalog}
+                className="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-sm font-extrabold transition shadow-lg shadow-red-600/30 cursor-pointer"
+              >
+                Voir les Promos &amp; Cadeaux →
+              </button>
+              <Link
+                to="/comparatif-maroc"
+                className="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-semibold border border-white/20 backdrop-blur-sm transition"
+              >
+                Comparer les Kits Studio
+              </Link>
+            </div>
           </div>
         </div>
 

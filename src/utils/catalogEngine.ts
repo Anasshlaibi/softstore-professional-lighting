@@ -444,63 +444,168 @@ function buildRecommendations(
       .slice(0, 4)
       .map(p => p.id);
 
-    // Find compatible accessories
+    // Find smart, realistic compatible accessories (strict price guardrail + real-world pairing)
+    const myPrice = Number(product.price) || 0;
+    const myNameLower = (product.name || '').toLowerCase();
+    const isInstax = myNameLower.includes('instax');
+    const isInsta360 = myNameLower.includes('insta360');
+    const isAtomos = myNameLower.includes('atomos') || myNameLower.includes('ninja');
+    const isFixedLensCamera =
+      isInstax ||
+      isInsta360 ||
+      myNameLower.includes('coolpix') ||
+      myNameLower.includes('powershot') ||
+      myNameLower.includes('osmo') ||
+      myNameLower.includes('xa60') ||
+      myNameLower.includes('xa65') ||
+      myNameLower.includes('xa70') ||
+      myNameLower.includes('xa75');
+
+    // Upsells must be affordable add-ons relative to the main product (never 5x-20x higher!)
+    const maxUpsellPrice = myPrice > 0
+      ? (myPrice < 500 ? Math.min(myPrice * 1.5, 650) : Math.max(myPrice * 0.6, 400))
+      : 5000;
+
     const compatibleAccessories = products
       .filter(p => {
         if (p.id === product.id) return false;
+        if (p.inStock === false) return false;
+        const pPrice = Number(p.price) || 0;
+        if (pPrice <= 0 || pPrice > maxUpsellPrice) return false;
+
         const theirAttrs = attrs.get(p.id);
         if (!theirAttrs) return false;
+        const pNameLower = (p.name || '').toLowerCase();
 
-        const pNameLower = p.name.toLowerCase();
+        // Never upsell another full camera body as an "accessory"
+        if (theirAttrs.product_type === 'camera' && !pNameLower.includes('film') && !pNameLower.includes('case')) {
+          return false;
+        }
 
-        // 1. If Camera: suggest Cage, Memory Card, Battery, Audio Mic, Stabilizer, Lens
-        if (myAttrs.product_type === 'camera') {
-          if (pNameLower.includes('cage') || pNameLower.includes('matte box') || pNameLower.includes('rig')) {
-            if (myAttrs.brand === 'Sony' && pNameLower.includes('sony')) return true;
-            if (myAttrs.brand === 'Canon' && pNameLower.includes('canon')) return true;
-            if (myAttrs.brand === 'Nikon' && pNameLower.includes('nikon')) return true;
-            return true;
+        // A. Fujifilm Instax cameras -> Instax film, pouches, cleaning kit ONLY
+        if (isInstax) {
+          return (
+            pNameLower.includes('film instax') ||
+            (pNameLower.includes('instax') && (pNameLower.includes('sac') || pNameLower.includes('case') || pNameLower.includes('film'))) ||
+            pNameLower.includes('nettoyage')
+          );
+        }
+
+        // B. Insta360 cameras -> Insta360 accessories + SD cards + card reader
+        if (isInsta360) {
+          return (
+            (pNameLower.includes('insta360') && (
+              pNameLower.includes('perche') ||
+              pNameLower.includes('stick') ||
+              pNameLower.includes('adaptateur') ||
+              pNameLower.includes('chargeur') ||
+              pNameLower.includes('case') ||
+              pNameLower.includes('frame') ||
+              pNameLower.includes('support') ||
+              pNameLower.includes('cold shoe') ||
+              pNameLower.includes('lecteur') ||
+              pNameLower.includes('ecran')
+            )) ||
+            pNameLower.includes('carte mémoire') ||
+            pNameLower.includes('carte memoire') ||
+            pNameLower.includes('nettoyage')
+          );
+        }
+
+        // C. Atomos / Video Monitors -> Supports, compact bags, cleaning kit
+        if (isAtomos) {
+          return (
+            pNameLower.includes('support camera') ||
+            pNameLower.includes('sac') ||
+            pNameLower.includes('nettoyage') ||
+            pNameLower.includes('trépied') ||
+            pNameLower.includes('trepied')
+          );
+        }
+
+        // D. Mirrorless / Cinema / Camcorder Cameras
+        if (myAttrs.product_type === 'camera' && !isFixedLensCamera) {
+          // Model-specific cages ONLY
+          if (pNameLower.includes('cage')) {
+            if (myNameLower.includes('c50') && pNameLower.includes('c50')) return true;
+            if (myNameLower.includes('zr') && pNameLower.includes('zr')) return true;
+            return false;
           }
-          if (theirAttrs.product_type === 'audio' || pNameLower.includes('lark') || pNameLower.includes('mic')) return true;
-          if (pNameLower.includes('carte') || pNameLower.includes('sd') || pNameLower.includes('cfexpress') || pNameLower.includes('pny')) return true;
+          // Brand-specific batteries & chargers ONLY
           if (pNameLower.includes('batterie') || pNameLower.includes('chargeur')) {
             if (myAttrs.brand === 'Sony' && pNameLower.includes('sony')) return true;
             if (myAttrs.brand === 'Canon' && pNameLower.includes('canon')) return true;
+            if (myAttrs.brand === 'Nikon' && pNameLower.includes('nikon')) return true;
+            return false;
+          }
+          // Storage, card readers, cleaning, audio, bags, tripods, matte box
+          if (
+            pNameLower.includes('carte mémoire') ||
+            pNameLower.includes('carte memoire') ||
+            pNameLower.includes('lecteur') ||
+            pNameLower.includes('nettoyage') ||
+            pNameLower.includes('matte box') ||
+            pNameLower.includes('vanguard') ||
+            pNameLower.includes('trépied') ||
+            pNameLower.includes('trepied') ||
+            pNameLower.includes('sac') ||
+            theirAttrs.product_type === 'audio'
+          ) {
             return true;
           }
-          if (pNameLower.includes('trépied') || pNameLower.includes('stabilisateur') || pNameLower.includes('osmo') || pNameLower.includes('vanguard')) return true;
-          if (theirAttrs.product_type === 'light') return true;
-          if (theirAttrs.product_type === 'lens' && (theirAttrs.mount === myAttrs.mount || (myAttrs.brand === 'Sony' && theirAttrs.mount === 'Sony E') || (myAttrs.brand === 'Canon' && Boolean(theirAttrs.mount?.includes('Canon'))) || (myAttrs.brand === 'Nikon' && theirAttrs.mount === 'Nikon Z'))) return true;
+          return false;
         }
 
-        // 2. If Lens: suggest Filters, Lens Support, Bags, Adapters
+        // E. Fixed-lens pro/vlog cameras (PowerShot, Coolpix, Osmo, Camcorders)
+        if (myAttrs.product_type === 'camera' && isFixedLensCamera) {
+          return (
+            pNameLower.includes('carte mémoire') ||
+            pNameLower.includes('carte memoire') ||
+            pNameLower.includes('lecteur') ||
+            pNameLower.includes('nettoyage') ||
+            pNameLower.includes('sac') ||
+            pNameLower.includes('trépied') ||
+            pNameLower.includes('trepied')
+          );
+        }
+
+        // F. Lenses -> Matching diameter filters, step-up rings, cleaning kit, lens support, bags
         if (myAttrs.product_type === 'lens') {
           if (theirAttrs.product_type === 'filter') {
             if (myAttrs.filter_diameter && theirAttrs.filter_diameter) {
               return myAttrs.filter_diameter === theirAttrs.filter_diameter;
             }
+            return pNameLower.includes('step up') || pNameLower.includes('bague');
+          }
+          if (pNameLower.includes('nettoyage') || pNameLower.includes('step up') || pNameLower.includes('lws') || pNameLower.includes('sac')) {
             return true;
           }
-          if (pNameLower.includes('support') || pNameLower.includes('lws') || pNameLower.includes('bague') || theirAttrs.product_type === 'adapter') return true;
-          if (pNameLower.includes('sac') || pNameLower.includes('vesta') || pNameLower.includes('veo')) return true;
+          return false;
         }
 
-        // 3. If Light: suggest Softboxes, Stands, Batteries
+        // G. Lights -> Softboxes, stands, tripods, bags
         if (myAttrs.product_type === 'light') {
-          if (pNameLower.includes('softbox') || pNameLower.includes('boite') || pNameLower.includes('support') || pNameLower.includes('pied') || pNameLower.includes('trépied')) return true;
-          if (pNameLower.includes('batterie') || pNameLower.includes('chargeur')) return true;
+          return (
+            pNameLower.includes('softbox') ||
+            pNameLower.includes('pied') ||
+            pNameLower.includes('trépied') ||
+            pNameLower.includes('trepied') ||
+            pNameLower.includes('sac')
+          );
         }
 
-        // 4. If Audio: suggest Accessories, Adapters, Wind muffs, Cables
+        // H. Audio -> Cold shoe, adapters, bags
         if (myAttrs.product_type === 'audio') {
-          if (pNameLower.includes('cold shoe') || pNameLower.includes('support') || pNameLower.includes('câble') || pNameLower.includes('adaptateur')) return true;
+          return pNameLower.includes('cold shoe') || pNameLower.includes('adaptateur') || pNameLower.includes('sac');
         }
 
-        // Generic accessories
-        if (theirAttrs.product_type === 'accessory' && !pNameLower.includes('appareil')) return true;
+        // I. Filters / Accessories -> Cleaning kit, step-up rings, pouches
+        if (pNameLower.includes('nettoyage') || pNameLower.includes('step up')) return true;
 
         return false;
       })
+      // Sort by practical add-on price (affordable high-utility add-ons first!)
+      .sort((a, b) => (Number(a.price) || 0) - (Number(b.price) || 0))
       .slice(0, 6)
       .map(p => p.id);
 
@@ -774,6 +879,20 @@ export function findCompatibleLensesForCamera(products: Product[], cameraProduct
   const camNameLower = (cameraProduct.name || '').toLowerCase();
   const camBrandLower = (cameraAttrs.brand || '').toLowerCase();
 
+  // Fixed-lens cameras (Instax, Coolpix, PowerShot, Osmo, Insta360, Camcorders) cannot mount interchangeable lenses
+  const isFixedLens =
+    camNameLower.includes('instax') ||
+    camNameLower.includes('coolpix') ||
+    camNameLower.includes('powershot') ||
+    camNameLower.includes('osmo') ||
+    camNameLower.includes('insta360') ||
+    camNameLower.includes('xa60') ||
+    camNameLower.includes('xa65') ||
+    camNameLower.includes('xa70') ||
+    camNameLower.includes('xa75');
+
+  if (isFixedLens) return [];
+
   const isCamera =
     cameraAttrs.product_type === 'camera' ||
     (cameraProduct.category || '').toLowerCase().includes('appareil') ||
@@ -787,9 +906,14 @@ export function findCompatibleLensesForCamera(products: Product[], cameraProduct
 
   if (!isCamera) return [];
 
+  const camPrice = Number(cameraProduct.price) || 0;
+  const maxLensPrice = camPrice > 0 ? camPrice * 1.4 : Infinity;
+
   return products
     .filter((p) => {
       if (p.id === cameraProduct.id) return false;
+      if (p.inStock === false) return false;
+      if ((Number(p.price) || 0) > maxLensPrice) return false;
       const attr = extractProductAttributes(p);
       const pNameLower = (p.name || '').toLowerCase();
       const isLens =
@@ -844,5 +968,5 @@ export function findCompatibleLensesForCamera(products: Product[], cameraProduct
 
       return false;
     })
-    .sort((a, b) => (b.price || 0) - (a.price || 0));
+    .sort((a, b) => (Number(a.price) || 0) - (Number(b.price) || 0));
 }
