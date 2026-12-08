@@ -51,9 +51,6 @@ const CompatibilityFinderPage = React.lazy(() => import('./src/pages/Compatibili
 const CompetitorComparisonPage = React.lazy(() => import('./src/pages/CompetitorComparisonPage'));
 
 const Newsletter = React.lazy(() => import('./src/components/Newsletter'));
-const HubSpotFormEmbed = React.lazy(() => import('./src/components/HubSpotFormEmbed'));
-const YearEndPromoBanner = React.lazy(() => import('./components/YearEndPromoBanner'));
-const UniverseCategoryBar = React.lazy(() => import('./components/UniverseCategoryBar'));
 const GearShopPacks = React.lazy(() => import('./components/GearShopPacks'));
 const CookieConsentBanner = React.lazy(() => import('./src/components/CookieConsentBanner'));
 const LeadPopup = React.lazy(() => import('./src/components/LeadPopup'));
@@ -564,24 +561,16 @@ const AppContent: React.FC<{
                 />
                 
                 <React.Suspense fallback={<div className="bg-white py-12 min-h-[420px]" />}>
-                  <UniverseCategoryBar
-                    onSelectCategory={(cat) => {
-                      setSelectedCategory(cat);
-                      const el = document.getElementById('products');
-                      if (el) el.scrollIntoView({ behavior: 'smooth' });
-                    }}
-                    onScrollToPacks={() => {
-                      const el = document.getElementById('gearshop-packs');
-                      if (el) el.scrollIntoView({ behavior: 'smooth' });
-                    }}
-                    onOpenNewArrivals={() => setIsNewArrivalsOpen(true)}
-                  />
-                  <YearEndPromoBanner
-                    onOpenProduct={openProductModal}
-                    onScrollToCatalog={() => {
-                      const el = document.getElementById('products');
-                      if (el) el.scrollIntoView({ behavior: 'smooth' });
-                    }}
+                  <Products
+                    products={products}
+                    onProductClick={openProductModal}
+                    siteConfig={siteConfig}
+                    globalSearchQuery={globalSearchQuery}
+                    setGlobalSearchQuery={setGlobalSearchQuery}
+                    initialCategory={selectedCategory}
+                    onCategoryConsumed={() => setSelectedCategory('all')}
+                    initialBrand={selectedBrand}
+                    onBrandConsumed={() => setSelectedBrand('all')}
                   />
                   <GearShopPacks
                     products={products}
@@ -629,18 +618,6 @@ const AppContent: React.FC<{
                     </div>
                   )}
 
-                  <Products
-                    products={products}
-                    onProductClick={openProductModal}
-                    siteConfig={siteConfig}
-                    globalSearchQuery={globalSearchQuery}
-                    setGlobalSearchQuery={setGlobalSearchQuery}
-                    initialCategory={selectedCategory}
-                    onCategoryConsumed={() => setSelectedCategory('all')}
-                    initialBrand={selectedBrand}
-                    onBrandConsumed={() => setSelectedBrand('all')}
-                  />
-
                   {/* Brand logos strip — deferred until near viewport */}
                   <DeferredSection minHeight="180px">
                     <BrandLogos
@@ -665,27 +642,6 @@ const AppContent: React.FC<{
                   </DeferredSection>
                   <DeferredSection minHeight="240px">
                     <SEOContentSection />
-                  </DeferredSection>
-                  {/* HubSpot -10% Welcome CTA Section */}
-                  <DeferredSection minHeight="520px">
-                    <section id="offre-bienvenue" className="py-14 bg-gray-50 border-t border-gray-100">
-                      <div className="container mx-auto px-4 md:px-6 max-w-4xl">
-                        <div className="bg-white rounded-3xl p-6 sm:p-10 border border-gray-200 shadow-sm">
-                          <div className="text-center max-w-2xl mx-auto mb-6">
-                            <span className="inline-flex items-center gap-2 bg-red-600 text-white text-[11px] font-black px-3 py-1 rounded-full uppercase tracking-wider mb-3">
-                              Offre Bienvenue -10%
-                            </span>
-                            <h2 className="text-2xl sm:text-3xl font-black text-gray-900 mb-2">
-                              Débloquez -10% sur votre première commande GearShop !
-                            </h2>
-                            <p className="text-sm text-gray-600">
-                              Laissez vos coordonnées pour recevoir votre code promo immédiatement et accéder à nos arrivages en avant-première.
-                            </p>
-                          </div>
-                          <HubSpotFormEmbed minHeight={480} />
-                        </div>
-                      </div>
-                    </section>
                   </DeferredSection>
                   <DeferredSection minHeight="160px">
                     <Newsletter />

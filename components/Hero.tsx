@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { YEAR_END_PROMO_DEADLINE_ISO } from '../src/data/yearEndPromos';
 
 interface HeroProps {
   siteConfig?: {
@@ -14,84 +15,131 @@ interface HeroProps {
   onSelectBrand?: (brand: string) => void;
 }
 
-const bhSlides = [
+interface HeroSlide {
+  id: string;
+  tag: string;
+  brandLogo: string;
+  title: string;
+  subtitle: string;
+  desc: string;
+  fullBleedBg?: string;
+  cardImg?: string;
+  priceBadge?: string;
+  learnMoreLink: string;
+  orderLink: string;
+  ctaLabel: string;
+  badgeColor: string;
+}
+
+const bhSlides: HeroSlide[] = [
   {
-    id: 'nikon-zr',
-    tag: 'JUST ANNOUNCED',
-    brandLogo: 'NIKON',
-    title: 'Nikon ZR & Série Z',
-    subtitle: 'High-end, full-frame performance in an easy-carry hybrid camera',
-    desc: 'Capteur plein format ultra-sensible, vidéo 4K/60p 10-bit & monture Z professionnelle.',
-    bgImg: '/images/hero/banner-nikon-hero.webp',
-    cameraImg: '/images/hero/nikon-zr-hero.webp',
-    learnMoreLink: '/product/5099-nikon-zr',
-    orderLink: '/product/5099-nikon-zr',
+    id: 'fin-annee-2026',
+    tag: '🎁 OFFRES FIN D’ANNÉE 2026',
+    brandLogo: 'JUSQU’AU 31 DÉCEMBRE',
+    title: 'Cadeaux Officiels Offerts & Baisses jusqu’à -17 000 DH',
+    subtitle: 'Canon, Sony, Nikon & DJI en stock à Casablanca avec accessoires officiels offerts.',
+    desc: 'Livraison express 24h-48h partout au Maroc, paiement à la livraison (COD) et facture ICE.',
+    fullBleedBg: '/images/promos/hero-fin-annee-2026.webp',
+    learnMoreLink: '/comparatif-maroc',
+    orderLink: '#products',
+    ctaLabel: 'Voir les Offres',
     badgeColor: 'bg-red-600',
-    accent: '#ff0000'
   },
   {
-    id: 'sony-fx3',
-    tag: 'JUST ANNOUNCED',
-    brandLogo: 'SONY',
-    title: 'Sony Cinema FX3 & FX30 / A7 IV',
-    subtitle: 'Full-frame 4K 10-Bit video reference with S-Cinetone & dual native ISO',
-    desc: 'La caméra de cinéma compacte référence des directeurs photo et créateurs pro au Maroc.',
-    bgImg: '/images/hero/banner-nikon-hero.webp',
-    cameraImg: '/images/hero/sony-fx3-hero.webp',
-    learnMoreLink: '/product/5120-sony-cinema-line-fx3',
-    orderLink: '/product/5120-sony-cinema-line-fx3',
-    badgeColor: 'bg-blue-600',
-    accent: '#0066cc'
-  },
-  {
-    id: 'canon-r5m2',
-    tag: 'JUST ANNOUNCED',
-    brandLogo: 'CANON',
-    title: 'Canon EOS R5 Mark II & Gamme RF',
-    subtitle: 'High-speed 45MP back-illuminated sensor with 8K RAW & Eye Control AF',
-    desc: 'Performance hybride ultime avec stabilisation intégrée 8.5 stops et monture RF.',
-    bgImg: '/images/hero/banner-nikon-hero.webp',
-    cameraImg: '/images/hero/canon-r5m2-hero.webp',
-    learnMoreLink: '/product/6004-canon-eos-r5-mark-ii',
+    id: 'canon-gifts-2026',
+    tag: '🎁 CADEAUX CANON OFFERTS',
+    brandLogo: 'CANON PRO MAROC',
+    title: 'Canon EOS C50, R5 Mark II, R5 C & R6 III',
+    subtitle: 'Valise Vanguard + Trépied National (+ Carte Lexar 256Go sur C50) offerts jusqu’au 31/12.',
+    desc: 'Baisses de prix direct importateur jusqu’à -17 221 DH avec garantie locale 1 an.',
+    cardImg: '/images/promos/promo-canon-gifts.webp',
+    priceBadge: 'Dès 20 199 DH',
+    learnMoreLink: '/product/6002-canon-cinema-eos-c50',
     orderLink: '/product/6004-canon-eos-r5-mark-ii',
+    ctaLabel: 'Découvrir Canon',
     badgeColor: 'bg-red-600',
-    accent: '#cc0000'
   },
   {
-    id: 'dji-godox',
-    tag: 'PRO CREATOR SETUP',
-    brandLogo: 'DJI & GODOX',
-    title: 'DJI Osmo Pocket 3 & Godox Studio',
-    subtitle: 'Complete 4K 120p gimbal stabilization & continuous studio LED lighting',
-    desc: 'Tout le matériel professionnel pour équiper vos tournages, podcasts et studios au Maroc.',
-    bgImg: '/images/hero/banner-nikon-hero.webp',
-    cameraImg: '/images/hero/dji-pocket3-hero.webp',
-    learnMoreLink: '/product/6024-dji-osmo-pocket-3-creator-combo',
-    orderLink: '/product/6024-dji-osmo-pocket-3-creator-combo',
+    id: 'sony-creators-2026',
+    tag: '🎁 CADEAUX SONY OFFERTS',
+    brandLogo: 'SONY ALPHA MAROC',
+    title: 'Sony Alpha 7 V & ZV-E10 Mark II',
+    subtitle: 'Poignée GP-VPT3 offerte sur ZV-E10 II • Carte Tough 128Go + Sac LCS-U21 offerts sur A7 V.',
+    desc: 'La référence hybride & vlog 4K 10-bit des créateurs et sociétés de production au Maroc.',
+    cardImg: '/images/promos/promo-sony-creators.webp',
+    priceBadge: 'Dès 12 999 DH',
+    learnMoreLink: '/product/5111-sony-zv-e10-mark-ii-kit-objectif-16-50mm',
+    orderLink: '/product/5113-sony-alpha-7-v-ilce-7m5',
+    ctaLabel: 'Découvrir Sony',
+    badgeColor: 'bg-red-600',
+  },
+  {
+    id: 'atomos-ninja-v-used',
+    tag: '🔥 OCCASION CERTIFIÉE • -42%',
+    brandLogo: 'PIÈCE UNIQUE • CASABLANCA',
+    title: 'Atomos Ninja V 5" 4K HDR (Moniteur Seul)',
+    subtitle: '4 900 DH au lieu de 8 500 DH — État 9.5/10 comme neuf, testé par nos techniciens.',
+    desc: 'Moniteur-enregistreur 1000 nits HDR ProRes RAW (vendu en moniteur seul, sans SSD ni pack).',
+    cardImg: '/images/promos/promo-atomos-ninja-v-4900.webp',
+    priceBadge: '4 900 DH',
+    learnMoreLink: '/product/15-atomos-ninja-v-5-4k-hdr-moniteur-seul-occasion-certifiee-comme-neuf',
+    orderLink: '/product/15-atomos-ninja-v-5-4k-hdr-moniteur-seul-occasion-certifiee-comme-neuf',
+    ctaLabel: 'Réserver à 4 900 DH',
     badgeColor: 'bg-emerald-600',
-    accent: '#059669'
-  }
+  },
+  {
+    id: 'instax-mini-12-promo',
+    tag: '🎄 IDÉE CADEAU • PROMO 949 DH',
+    brandLogo: 'FUJIFILM INSTAX',
+    title: 'Fujifilm Instax Mini 12 — 4 Couleurs en Stock',
+    subtitle: '949 DH au lieu de 1 099 DH (Blanc, Bleu, Vert & Violet) jusqu’au 31 Décembre.',
+    desc: 'Le cadeau photo instantané N°1 au Maroc avec films Instax Mini disponibles en stock.',
+    cardImg: '/images/promos/promo-instax-gifts.webp',
+    priceBadge: '949 DH',
+    learnMoreLink: '/product/5018-fujifilm-instax-mini-12-bleu',
+    orderLink: '/product/5018-fujifilm-instax-mini-12-bleu',
+    ctaLabel: 'Choisir ma Couleur',
+    badgeColor: 'bg-red-600',
+  },
+  {
+    id: 'nikon-z50ii-gift',
+    tag: '🎁 SAC GASTON LUGA OFFERT',
+    brandLogo: 'NIKON Z MAROC',
+    title: 'Nikon Z50 II Kit 16-50mm VR',
+    subtitle: 'Sac premium Nikon Gaston Luga offert pour toute commande avant le 31 Décembre.',
+    desc: 'Autofocus EXPEED 7 ultra-rapide, vidéo 4K 10-bit et livraison express 24h-48h au Maroc.',
+    cardImg: '/images/promos/promo-nikon-z50ii-gift.webp',
+    priceBadge: '10 499 DH',
+    learnMoreLink: '/product/5095-nikon-z50-ii-kit-objectif-nikkor-z-dx-16-50mm-vr',
+    orderLink: '/product/5095-nikon-z50-ii-kit-objectif-nikkor-z-dx-16-50mm-vr',
+    ctaLabel: 'Voir le Pack Nikon',
+    badgeColor: 'bg-red-600',
+  },
 ];
 
 const categoryIcons = [
-  { id: 'Appareils Photo', name: 'Appareils Photo', icon: 'fa-camera', sub: 'Hybrides & Reflex', img: '/images/hero/nikon-zr-hero.webp' },
-  { id: 'Objectifs Photo', name: 'Objectifs Photo', icon: 'fa-circle-dot', sub: 'Sony, Canon, Nikon', img: '/images/products/nikon-nikkor-z-50mm-f-1-8-s.webp' },
-  { id: 'cinema', name: 'Caméras Cinéma', icon: 'fa-film', sub: 'Sony FX, Canon EOS C', link: '/cinema-lenses-maroc', img: '/images/products/canon-cinema-eos-c50.webp' },
-  { id: 'Éclairage', name: 'Éclairage Studio', icon: 'fa-lightbulb', sub: 'Godox, Softbox, LED', img: '/images/products/ym-350.webp' },
-  { id: 'Audio', name: 'Audio Pro', icon: 'fa-microphone', sub: 'Hollyland, Røde, Sans fil', img: '/images/products/hollyland-microphone-sans-fil-lark-a1-combo-usb-c-rx-lightning-rx-charging-case.webp' },
-  { id: 'Stabilisateurs', name: 'Drones & Gimbals', icon: 'fa-arrows-to-dot', sub: 'DJI Osmo, RS4 Pro', img: '/images/products/dji-osmo-pocket-3-creator-combo.webp' },
-  { id: 'Cages & Rigging', name: 'Rigging & Cages', icon: 'fa-wrench', sub: 'SmallRig, Matte Box', img: '/images/products/smallrig-mini-matte-box-lite.webp' },
-  { id: 'Trépieds & Sacs', name: 'Trépieds & Sacs', icon: 'fa-suitcase', sub: 'Vanguard, Filtres K&F', img: '/images/products/vanguard-sac-a-dos-photo-veo-go-42m-noir.webp' },
+  { id: 'packs', name: 'GearShop Packs', icon: 'fa-boxes-stacked', sub: 'Kits prêts à tourner', scrollTo: 'gearshop-packs', img: '/images/promos/promo-canon-gifts.webp' },
+  { id: 'occasion', name: 'Occasion (-42%)', icon: 'fa-award', sub: 'Atomos 4 900 DH', img: '/images/promos/promo-atomos-ninja-v-4900.webp' },
+  { id: 'Appareils Photo', name: 'Appareils Photo', icon: 'fa-camera', sub: 'Sony, Canon, Nikon', img: '/images/products/canon-eos-r5-mark-ii.webp' },
+  { id: 'Objectifs Photo', name: 'Objectifs Photo', icon: 'fa-circle-dot', sub: '7Artisans, Tamron', img: '/images/products/nikon-nikkor-z-50mm-f-1-8-s.webp' },
+  { id: 'cinema', name: 'Caméras Cinéma', icon: 'fa-film', sub: 'Sony FX, Canon C50', link: '/cinema-lenses-maroc', img: '/images/products/canon-cinema-eos-c50.webp' },
+  { id: 'Éclairage', name: 'Éclairage Studio', icon: 'fa-lightbulb', sub: 'LED COB, Softbox', img: '/images/products/ym-350.webp' },
+  { id: 'Filtres', name: 'Filtres & Audio', icon: 'fa-sliders', sub: 'K&F Concept, Røde', link: '/categorie/filtres-optiques', img: '/images/products/hollyland-microphone-sans-fil-lark-a1-combo-usb-c-rx-lightning-rx-charging-case.webp' },
+  { id: 'Stabilisateurs', name: 'DJI & Instax', icon: 'fa-wand-magic-sparkles', sub: 'Osmo, Instax 949 DH', img: '/images/products/fujifilm-instax-mini-12-bleu.webp' },
 ];
 
-const Hero: React.FC<HeroProps> = ({ siteConfig, onSelectCategory, onSelectBrand }) => {
+const Hero: React.FC<HeroProps> = ({ siteConfig, onSelectCategory }) => {
   const [activeSlide, setActiveSlide] = useState(0);
+  const [daysLeft] = useState<number>(() => {
+    const diff = new Date(YEAR_END_PROMO_DEADLINE_ISO).getTime() - Date.now();
+    return Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24)));
+  });
   const whatsappPhone = (siteConfig?.phone || '212724664656').replace(/[^0-9]/g, '');
 
   useEffect(() => {
     const timer = window.setInterval(() => {
       setActiveSlide((prev) => (prev + 1) % bhSlides.length);
-    }, 6000);
+    }, 6500);
     return () => window.clearInterval(timer);
   }, [activeSlide]);
 
@@ -103,7 +151,12 @@ const Hero: React.FC<HeroProps> = ({ siteConfig, onSelectCategory, onSelectBrand
     setActiveSlide((prev) => (prev + 1) % bhSlides.length);
   };
 
-  const handleCategoryClick = (cat: typeof categoryIcons[0]) => {
+  const handleCategoryClick = (cat: (typeof categoryIcons)[0]) => {
+    if (cat.scrollTo) {
+      const el = document.getElementById(cat.scrollTo);
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+      return;
+    }
     if (cat.link) {
       window.location.href = cat.link;
     } else if (onSelectCategory) {
@@ -113,139 +166,147 @@ const Hero: React.FC<HeroProps> = ({ siteConfig, onSelectCategory, onSelectBrand
     }
   };
 
+  const handleSlideCta = (e: React.MouseEvent, target: string) => {
+    if (target.startsWith('#')) {
+      e.preventDefault();
+      const el = document.getElementById(target.slice(1));
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
   return (
-    <section className="bg-white text-gray-900 pt-3 pb-6" aria-label="B&H Style Megastore Photo & Vidéo Maroc">
+    <section className="bg-white text-gray-900 pt-3 pb-5" aria-label="Boutique Photo & Vidéo Pro GearShop Maroc">
       <div className="container mx-auto px-4 md:px-6">
-        
-        {/* ── 1. B&H Style Framed Notice & Announcement Bar (Desktop Only) ── */}
-        <div className="hidden md:block mb-4">
-          <div className="bg-amber-50/90 border border-amber-300 rounded-lg px-3.5 py-2 flex items-center justify-between text-xs text-amber-900 shadow-2xs">
-            <div className="flex items-center gap-2">
-              <span className="w-4 h-4 rounded-full bg-amber-500 text-white flex items-center justify-center font-bold text-[10px] shrink-0">
-                i
+
+        {/* ── 1. Single Clean Announcement Bar (Desktop) ── */}
+        <div className="hidden md:block mb-3.5">
+          <div className="bg-zinc-950 border border-zinc-800 rounded-lg px-4 py-2 flex items-center justify-between text-xs text-zinc-200 shadow-2xs">
+            <div className="flex items-center gap-2.5">
+              <span className="bg-red-600 text-white text-[10px] font-black px-2 py-0.5 rounded uppercase tracking-wider shrink-0">
+                Fin d&apos;Année • J-{daysLeft}
               </span>
               <span>
-                <strong>BOUTIQUE EN LIGNE • LIVRAISON 24h-48h PARTOUT AU MAROC :</strong> Livraison offerte au-dessus de 2 000 DH. Expédition rapide le jour même avec paiement sécurisé à la livraison (Cash on Delivery).
+                <strong>Cadeaux Officiels Offerts jusqu&apos;au 31 Décembre</strong> • Livraison 24h-48h partout au Maroc • Paiement à la livraison (COD) &amp; Facture ICE.
               </span>
             </div>
             <a
               href={`https://wa.me/${whatsappPhone}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden sm:inline-flex items-center gap-1 font-bold text-amber-800 hover:text-amber-950 underline shrink-0 ml-2"
+              className="hidden lg:inline-flex items-center gap-1.5 font-bold text-emerald-400 hover:text-emerald-300 shrink-0 ml-3"
             >
-              <span>Conseil WhatsApp 07 24 66 46 56</span>
-              <i className="fa-brands fa-whatsapp text-emerald-600" />
+              <i className="fa-brands fa-whatsapp text-sm" />
+              <span>07 24 66 46 56</span>
             </a>
           </div>
         </div>
 
-        {/* ── 2. Full-Width Panoramic Widescreen Hero Banner Slider ───────── */}
-        <div className="rounded-2xl overflow-hidden shadow-xl border border-gray-200 relative bg-[#090d16] mb-5">
+        {/* ── 2. ONE Flagship Panoramic Hero Slider (Unified GearShop 2026 Visuals) ── */}
+        <div className="rounded-2xl overflow-hidden shadow-xl border border-zinc-800 relative bg-[#0a0a0a] mb-5">
           {(() => {
             const slide = bhSlides[activeSlide];
             const idx = activeSlide;
+            const isFullBleed = Boolean(slide.fullBleedBg);
+
             return (
               <div
                 key={slide.id}
                 role="region"
                 aria-roledescription="carousel"
-                aria-label="Nouveautés et offres phares"
-                className="w-full min-h-[360px] sm:min-h-[400px] md:min-h-[460px] relative flex items-center overflow-hidden"
+                aria-label="Offres phares GearShop Maroc"
+                className="w-full min-h-[360px] sm:min-h-[410px] md:min-h-[450px] relative flex items-center overflow-hidden bg-[#0a0a0a]"
               >
-                {/* Background Panoramic Image */}
-                <img
-                  src={slide.bgImg}
-                  alt=""
-                  aria-hidden="true"
-                  width={1280}
-                  height={480}
-                  className="absolute inset-0 w-full h-full object-cover object-center opacity-40 mix-blend-screen scale-105"
-                  loading={idx === 0 ? 'eager' : 'lazy'}
-                  fetchPriority={idx === 0 ? 'high' : 'auto'}
-                  decoding={idx === 0 ? 'sync' : 'async'}
-                />
+                {/* Full-Bleed Hero Background for Slide 1 */}
+                {isFullBleed && (
+                  <>
+                    <img
+                      src={slide.fullBleedBg}
+                      alt={slide.title}
+                      width={1280}
+                      height={480}
+                      className="absolute inset-0 w-full h-full object-cover object-right opacity-95"
+                      loading="eager"
+                      fetchPriority="high"
+                      decoding="sync"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-r from-black/95 via-black/75 to-transparent md:via-black/55 z-0" />
+                  </>
+                )}
 
-                {/* Gradient Overlay for Text Readability */}
-                <div className="absolute inset-0 bg-gradient-to-r from-black via-black/80 to-transparent z-0" />
+                {/* Subtle GearShop Crimson Glow for Card Slides */}
+                {!isFullBleed && (
+                  <div className="absolute inset-0 bg-gradient-to-r from-[#0a0a0a] via-[#12090a] to-[#0a0a0a] z-0" />
+                )}
 
                 {/* Slide Content Grid */}
                 <div className="relative z-10 w-full max-w-7xl mx-auto px-6 sm:px-12 py-8 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
-
-                  {/* Left Column: Typography & CTAs */}
-                  <div className="md:col-span-7 flex flex-col items-start text-white">
-
-                    {/* Tag & Brand */}
-                    <div className="flex items-center gap-2.5 mb-3">
+                  {/* Left Column: Crisp Typography & CTAs */}
+                  <div className={`${isFullBleed ? 'md:col-span-7' : 'md:col-span-7'} flex flex-col items-start text-white`}>
+                    <div className="flex flex-wrap items-center gap-2 mb-3">
                       <span className={`${slide.badgeColor} text-white text-[11px] font-black px-2.5 py-1 rounded tracking-wider uppercase shadow-md`}>
                         {slide.tag}
                       </span>
-                      <span className="text-white font-black tracking-widest text-xs uppercase opacity-90 border-l border-white/20 pl-2.5">
+                      <span className="text-zinc-300 font-bold tracking-widest text-[11px] uppercase border-l border-white/20 pl-2.5">
                         {slide.brandLogo}
                       </span>
                     </div>
 
-                    {/* Main Title */}
                     {idx === 0 ? (
-                      <h1 className="text-2xl sm:text-4xl md:text-5xl font-black tracking-tight mb-2 text-white leading-tight">
+                      <h1 className="text-2xl sm:text-4xl md:text-[42px] font-black tracking-tight mb-2.5 text-white leading-[1.12]">
                         {slide.title}
                       </h1>
                     ) : (
-                      <h2 className="text-2xl sm:text-4xl md:text-5xl font-black tracking-tight mb-2 text-white leading-tight">
+                      <h2 className="text-2xl sm:text-4xl md:text-[42px] font-black tracking-tight mb-2.5 text-white leading-[1.12]">
                         {slide.title}
                       </h2>
                     )}
 
-                    {/* Subtitle */}
-                    <p className="text-sm sm:text-base md:text-lg font-medium text-gray-200 mb-3 max-w-xl leading-snug">
+                    <p className="text-sm sm:text-base md:text-lg font-medium text-zinc-200 mb-2.5 max-w-xl leading-snug">
                       {slide.subtitle}
                     </p>
 
-                    <p className="text-xs sm:text-sm text-gray-300 mb-6 max-w-lg hidden sm:block">
+                    <p className="text-xs sm:text-sm text-zinc-400 mb-6 max-w-lg hidden sm:block">
                       {slide.desc}
                     </p>
 
-                    {/* B&H Action Buttons */}
                     <div className="flex flex-wrap items-center gap-3">
                       <Link
+                        to={slide.orderLink.startsWith('#') ? '/' : slide.orderLink}
+                        onClick={(e) => handleSlideCta(e, slide.orderLink)}
+                        className="px-6 py-2.5 bg-red-600 hover:bg-red-500 text-white font-extrabold text-xs uppercase tracking-wide rounded-xl transition shadow-lg shadow-red-600/30 flex items-center gap-2 min-h-[44px]"
+                      >
+                        <span>{slide.ctaLabel}</span>
+                        <i className="fa-solid fa-arrow-right text-xs" />
+                      </Link>
+                      <Link
                         to={slide.learnMoreLink}
-                        className="px-6 py-2.5 bg-black hover:bg-gray-800 text-white font-bold text-xs rounded-lg border border-white/30 transition shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-white min-h-[44px] flex items-center"
+                        className="px-5 py-2.5 bg-white/10 hover:bg-white/20 text-white font-bold text-xs rounded-xl border border-white/20 backdrop-blur-sm transition min-h-[44px] flex items-center"
                       >
                         En Savoir Plus
                       </Link>
-                      <Link
-                        to={slide.orderLink}
-                        className="px-6 py-2.5 bg-red-600 hover:bg-red-700 text-white font-bold text-xs rounded-lg transition shadow-lg flex items-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400 min-h-[44px]"
-                      >
-                        <span>Commander</span>
-                        <i className="fa-solid fa-arrow-right text-xs" />
-                      </Link>
-                    </div>
-
-                  </div>
-
-                  {/* Right Column: Studio Camera Showcase */}
-                  <div className="md:col-span-5 flex items-center justify-center">
-                    <div className="w-56 h-56 sm:w-64 sm:h-64 md:w-72 md:h-72 rounded-2xl bg-white/95 p-5 shadow-2xl flex items-center justify-center border border-white/20 relative group">
-                      <img
-                        src={slide.cameraImg}
-                        alt={slide.title}
-                        width={288}
-                        height={288}
-                        className="max-w-full max-h-full object-contain transition-transform duration-500 group-hover:scale-105"
-                        loading={idx === 0 ? 'eager' : 'lazy'}
-                        fetchPriority={idx === 0 ? 'high' : 'auto'}
-                        decoding={idx === 0 ? 'sync' : 'async'}
-                        onError={(e) => {
-                          (e.target as HTMLImageElement).src = '/images/hero/nikon-zr-hero.webp';
-                        }}
-                      />
-                      <span className="absolute bottom-2.5 right-2.5 bg-slate-900 text-white text-[9px] font-black px-2 py-0.5 rounded shadow">
-                        EN STOCK
-                      </span>
                     </div>
                   </div>
 
+                  {/* Right Column: Seamless Obsidian Studio Visual for Slides 2-6 */}
+                  {!isFullBleed && slide.cardImg && (
+                    <div className="md:col-span-5 flex items-center justify-center">
+                      <div className="w-60 h-60 sm:w-72 sm:h-72 md:w-80 md:h-80 rounded-2xl overflow-hidden shadow-2xl border border-white/15 relative group bg-black">
+                        <img
+                          src={slide.cardImg}
+                          alt={slide.title}
+                          width={320}
+                          height={320}
+                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                          loading="lazy"
+                        />
+                        {slide.priceBadge && (
+                          <span className="absolute bottom-3 right-3 bg-black/85 text-white border border-red-500/50 text-xs font-black px-3 py-1 rounded-lg backdrop-blur-sm shadow-lg">
+                            {slide.priceBadge}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 {/* Previous / Next Controls */}
@@ -253,7 +314,7 @@ const Hero: React.FC<HeroProps> = ({ siteConfig, onSelectCategory, onSelectBrand
                   type="button"
                   onClick={handlePrevSlide}
                   aria-label="Slide précédent"
-                  className="hidden sm:flex absolute left-3 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-black/50 hover:bg-black/80 text-white items-center justify-center border border-white/20 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer"
+                  className="hidden sm:flex absolute left-3 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-black/55 hover:bg-black/85 text-white items-center justify-center border border-white/20 transition cursor-pointer"
                 >
                   <i className="fa-solid fa-chevron-left text-sm" />
                 </button>
@@ -261,7 +322,7 @@ const Hero: React.FC<HeroProps> = ({ siteConfig, onSelectCategory, onSelectBrand
                   type="button"
                   onClick={handleNextSlide}
                   aria-label="Slide suivant"
-                  className="hidden sm:flex absolute right-3 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-black/50 hover:bg-black/80 text-white items-center justify-center border border-white/20 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer"
+                  className="hidden sm:flex absolute right-3 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-black/55 hover:bg-black/85 text-white items-center justify-center border border-white/20 transition cursor-pointer"
                 >
                   <i className="fa-solid fa-chevron-right text-sm" />
                 </button>
@@ -275,11 +336,11 @@ const Hero: React.FC<HeroProps> = ({ siteConfig, onSelectCategory, onSelectBrand
                       onClick={() => setActiveSlide(i)}
                       aria-label={`Aller au slide ${i + 1}`}
                       aria-current={i === activeSlide ? 'true' : undefined}
-                      className="min-h-[44px] min-w-[28px] flex items-center justify-center cursor-pointer focus:outline-none"
+                      className="min-h-[40px] min-w-[26px] flex items-center justify-center cursor-pointer focus:outline-none"
                     >
                       <span
                         className={`block h-2 rounded-full transition-all ${
-                          i === activeSlide ? 'w-6 bg-white' : 'w-2 bg-white/40 hover:bg-white/70'
+                          i === activeSlide ? 'w-6 bg-red-500' : 'w-2 bg-white/40 hover:bg-white/75'
                         }`}
                       />
                     </button>
@@ -290,39 +351,27 @@ const Hero: React.FC<HeroProps> = ({ siteConfig, onSelectCategory, onSelectBrand
           })()}
         </div>
 
-        {/* ── 3. Iconic B&H Category Icon Strip (Standardized & Snap Scroll) ── */}
-        <nav aria-label="Rayons Principaux" className="border-t border-b border-gray-200 py-3.5 my-1">
-          <div className="text-[11px] font-bold text-gray-600 uppercase tracking-wider mb-2.5 px-1 flex items-center justify-between">
-            <span>Explorer les Rayons Professionnels</span>
-            <span className="text-[10px] text-gray-600 font-normal lg:hidden">Faites glisser ↔</span>
-          </div>
-
-          <div className="flex overflow-x-auto lg:grid lg:grid-cols-8 gap-2.5 pb-1.5 scrollbar-none snap-x snap-mandatory">
+        {/* ── 3. ONE Clean B&H-Style Category Strip ── */}
+        <nav aria-label="Rayons Principaux" className="border-t border-b border-gray-200 py-3.5">
+          <div className="flex overflow-x-auto lg:grid lg:grid-cols-8 gap-2.5 pb-1 scrollbar-none snap-x snap-mandatory">
             {categoryIcons.map((cat) => (
               <button
                 key={cat.id}
                 type="button"
                 onClick={() => handleCategoryClick(cat)}
-                className="flex flex-col items-center justify-center p-2.5 rounded-xl bg-white hover:bg-red-50/40 active:scale-[0.98] border border-gray-200/80 hover:border-red-500/50 transition duration-150 group text-center cursor-pointer shadow-2xs hover:shadow-xs min-w-[125px] sm:min-w-[140px] lg:min-w-0 flex-1 snap-start min-h-[110px] focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2"
+                className="flex flex-col items-center justify-center p-2.5 rounded-xl bg-white hover:bg-red-50/40 active:scale-[0.98] border border-gray-200/80 hover:border-red-500/50 transition duration-150 group text-center cursor-pointer shadow-2xs hover:shadow-xs min-w-[120px] sm:min-w-[135px] lg:min-w-0 flex-1 snap-start min-h-[108px] focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
                 aria-label={`Rayon ${cat.name}`}
               >
-                <div className="w-14 h-14 rounded-lg bg-white p-1.5 mb-2 flex items-center justify-center border border-gray-100 group-hover:scale-105 transition duration-150 shadow-2xs shrink-0 overflow-hidden relative">
+                <div className="w-14 h-14 rounded-lg bg-gray-50 p-1 mb-2 flex items-center justify-center border border-gray-100 group-hover:scale-105 transition duration-150 shrink-0 overflow-hidden">
                   <img
                     src={cat.img}
                     alt={cat.name}
                     width={56}
                     height={56}
-                    className="max-w-full max-h-full object-contain aspect-square"
+                    className="w-full h-full object-cover rounded-md"
                     loading="lazy"
                     onError={(e) => {
-                      // Fallback gracefully to icon if image fails
-                      (e.target as HTMLElement).style.display = 'none';
-                      const parent = (e.target as HTMLElement).parentElement;
-                      if (parent && !parent.querySelector('.fallback-icon')) {
-                        const icon = document.createElement('i');
-                        icon.className = `fa-solid ${cat.icon} text-gray-400 text-xl fallback-icon`;
-                        parent.appendChild(icon);
-                      }
+                      (e.target as HTMLImageElement).src = '/images/placeholder-unavailable.svg';
                     }}
                   />
                 </div>
@@ -343,4 +392,3 @@ const Hero: React.FC<HeroProps> = ({ siteConfig, onSelectCategory, onSelectBrand
 };
 
 export default Hero;
-

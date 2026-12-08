@@ -59,7 +59,7 @@ const PACK_DEFINITIONS: PackDefinition[] = [
   },
   {
     id: 'pack-atomos-occasion',
-    tag: '🔥 Pièce Unique • Occasion Certifiée',
+    tag: '🔥 Occasion Certifiée',
     tagColor: 'bg-emerald-600 text-white',
     title: 'Atomos Ninja V 5" 4K HDR (Moniteur Seul)',
     subtitle: 'Moniteur-Enregistreur 5" 4K HDR 1000 nits état comme neuf — moniteur seul (sans SSD ni accessoires).',
@@ -154,11 +154,11 @@ const GearShopPacks: React.FC<GearShopPacksProps> = ({
               >
                 <div className="p-4">
                   <div className="flex items-center justify-between gap-2 mb-3">
-                    <span className={`text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full ${def.tagColor}`}>
+                    <span className={`text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full whitespace-nowrap ${def.tagColor}`}>
                       {def.tag}
                     </span>
                     {savings > 0 && (
-                      <span className="text-[11px] font-black text-green-700 bg-green-50 border border-green-200 px-2 py-0.5 rounded-md">
+                      <span className="text-[11px] font-black text-green-700 bg-green-50 border border-green-200 px-2 py-0.5 rounded-md whitespace-nowrap">
                         -{savings.toLocaleString('fr-FR')} {currency}
                       </span>
                     )}
@@ -222,7 +222,11 @@ const GearShopPacks: React.FC<GearShopPacksProps> = ({
                         : 'bg-red-600 hover:bg-red-700 text-white shadow-sm'
                     }`}
                   >
-                    {isAdded ? '✓ Pack ajouté au panier !' : 'Ajouter le Pack au Panier'}
+                    {isAdded
+                      ? '✓ Ajouté au panier !'
+                      : items.length > 1
+                      ? 'Ajouter le Pack au Panier'
+                      : 'Ajouter au Panier'}
                   </button>
                 </div>
               </article>
