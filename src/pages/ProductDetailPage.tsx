@@ -84,10 +84,8 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
       product.gallery.forEach(addUnique);
     }
     if (product.id === 15) {
-      addUnique('/images/products/atomos-ninja-v-occasion-kit.jpg');
       addUnique('/images/products/atomos-ninja-v-occasion-camera.jpg');
-      addUnique('/images/products/atomos-ninja-v-occasion-lunchbox.jpg');
-      addUnique('/images/products/atomos-ninja-v-occasion-ssd.jpg');
+      addUnique('/images/products/atomos-ninja-v-occasion-kit.jpg');
     }
     if (product.id === 6005) {
       addUnique('/images/products/canon-eos-r5-mark-ii-2.webp');
@@ -514,9 +512,8 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                 (product.name || '').toLowerCase().includes('occasion');
               const boxItems: { label: string; highlight?: boolean }[] = isAtomosUsed
                 ? [
-                    { label: 'Moniteur-Enregistreur Atomos Ninja V 5" 4K HDR (État 9.5/10 — Comme Neuf)' },
-                    { label: 'Disque SSD 500Go + Boîtier Lunchbox inclus', highlight: true },
-                    { label: 'Valise rigide de transport + Batterie + 2x Câbles HDMI', highlight: true },
+                    { label: 'Moniteur-Enregistreur Atomos Ninja V 5" 4K HDR — Moniteur Seul (État 9.5/10 — Comme Neuf)', highlight: true },
+                    { label: 'Note : SSD, batterie, câbles HDMI et valise non inclus (moniteur seul)' },
                     { label: 'Certificat de test technique GearShop Casablanca & Facture officielle' },
                   ]
                 : [

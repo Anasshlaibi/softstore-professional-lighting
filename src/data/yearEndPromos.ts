@@ -143,14 +143,14 @@ export const YEAR_END_GIFT_PROMOS: Record<number, YearEndGiftPromo> = {
     giftImage: '/images/products/sony-alpha-7-v-ilce-7m5.webp',
   },
 
-  // Atomos Ninja V (Occasion Certifiée — 4,900 DH)
+  // Atomos Ninja V (Occasion Certifiée — 4,900 DH, Moniteur Seul)
   15: {
     productId: 15,
     badgeShort: '🔥 Occasion Certifiée • 4 900 DH',
-    giftTitle: 'Pack Complet Inclus : SSD 500Go Lunchbox + Valise + Batterie + 2x HDMI',
-    giftDetails: 'Pièce unique testée & certifiée par nos techniciens à Casablanca. État comme neuf à 4 900 DH au lieu de 8 500 DH.',
+    giftTitle: 'Atomos Ninja V 5" 4K HDR — Moniteur Seul (État Comme Neuf)',
+    giftDetails: 'Pièce unique testée & certifiée par nos techniciens à Casablanca (moniteur seul, sans SSD ni accessoires). 4 900 DH au lieu de 8 500 DH.',
     validUntil: 'Pièce Unique (Stock: 1)',
-    giftImage: '/images/products/atomos-ninja-v-occasion-kit.jpg',
+    giftImage: '/images/products/atomos-ninja-v-occasion-camera.jpg',
   },
 };
 

@@ -61,12 +61,12 @@ const PACK_DEFINITIONS: PackDefinition[] = [
     id: 'pack-atomos-occasion',
     tag: '🔥 Pièce Unique • Occasion Certifiée',
     tagColor: 'bg-emerald-600 text-white',
-    title: 'Pack Monitoring 4K Atomos Ninja V (Comme Neuf)',
-    subtitle: 'Moniteur-Enregistreur 5" 4K HDR 1000 nits + SSD 500Go Lunchbox + Valise + Batterie + 2x HDMI.',
+    title: 'Atomos Ninja V 5" 4K HDR (Moniteur Seul)',
+    subtitle: 'Moniteur-Enregistreur 5" 4K HDR 1000 nits état comme neuf — moniteur seul (sans SSD ni accessoires).',
     productIds: [15],
     freeGiftLabel: '✅ Testé à Casablanca • Économisez 3 600 DH (-42%)',
-    highlightImage: '/images/products/atomos-ninja-v-occasion-kit.jpg',
-    secondaryImage: '/images/products/atomos-ninja-v-occasion-ssd.jpg',
+    highlightImage: '/images/products/atomos-ninja-v-occasion-camera.jpg',
+    secondaryImage: '/images/products/atomos-ninja-v-occasion-kit.jpg',
   },
 ];
 

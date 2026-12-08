@@ -134,24 +134,24 @@ const YearEndPromoBanner: React.FC<YearEndPromoBannerProps> = ({
                 </span>
               </div>
               <h3 className="text-lg font-extrabold text-white mb-1">
-                Atomos Ninja V 5&quot; 4K HDR + Pack Complet
+                Atomos Ninja V 5&quot; 4K HDR (Moniteur Seul)
               </h3>
               <p className="text-xs text-emerald-100/80 leading-relaxed mb-3">
-                État comme neuf, testé à Casablanca. Inclus : <strong>SSD 500Go Lunchbox + Valise rigide + Batterie + 2x câbles HDMI</strong>.
+                Occasion certifiée état comme neuf, testé à Casablanca. <strong>Moniteur-enregistreur 5&quot; 1000 nits HDR seul</strong> (sans SSD ni accessoires) à prix imbattable.
               </p>
               <div className="grid grid-cols-2 gap-2 mb-3">
                 <div className="bg-white rounded-xl overflow-hidden h-24">
                   <img
-                    src="/images/products/atomos-ninja-v-occasion-kit.jpg"
-                    alt="Atomos Ninja V 5 pouces 4K HDR occasion certifiée Maroc pack complet"
+                    src="/images/products/atomos-ninja-v-occasion-camera.jpg"
+                    alt="Atomos Ninja V 5 pouces 4K HDR occasion certifiée Maroc moniteur seul"
                     loading="lazy"
                     className="w-full h-full object-cover group-hover:scale-105 transition"
                   />
                 </div>
                 <div className="bg-white rounded-xl overflow-hidden h-24">
                   <img
-                    src="/images/products/atomos-ninja-v-occasion-ssd.jpg"
-                    alt="Atomos Ninja V avec SSD 500Go et accessoires occasion Casablanca"
+                    src="/images/products/atomos-ninja-v-occasion-kit.jpg"
+                    alt="Atomos Ninja V 5 pouces 4K HDR occasion Casablanca GearShop"
                     loading="lazy"
                     className="w-full h-full object-cover group-hover:scale-105 transition"
                   />
@@ -164,7 +164,7 @@ const YearEndPromoBanner: React.FC<YearEndPromoBannerProps> = ({
               </div>
             </div>
             <Link
-              to="/product/15-atomos-ninja-v-5-4k-hdr-pack-complet-ssd-500go-lunchbox-valise-batterie-2x-hdmi-comme-neuf"
+              to="/product/15-atomos-ninja-v-5-4k-hdr-moniteur-seul-occasion-certifiee-comme-neuf"
               className="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-extrabold text-xs uppercase tracking-wide text-center transition"
             >
               Voir l&apos;Atomos Ninja V à 4 900 DH →
