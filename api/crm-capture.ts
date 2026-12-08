@@ -176,7 +176,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
   }
 
-  // 4. Optional automatic confirmation email via Resend
+  // 4. Optional automatic confirmation email to client via gearshop@verdanove.ma
   if (body.sendAutoEmail && cleanEmail && cleanEmail.includes('@')) {
     emailSent = await sendAutoConfirmationEmail({
       to: cleanEmail,
@@ -200,6 +200,37 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       `,
     });
   }
+
+  // 5. Instant Admin Notification Email straight to gearshop@verdanove.ma so every client pings your phone!
+  const waDigits = (normalizedPhone || '').replace(/\D/g, '');
+  const waQuickReply = waDigits
+    ? `<p style="margin-top:16px;"><a href="https://wa.me/${waDigits}" style="display:inline-block;background:#059669;color:#fff;padding:10px 18px;border-radius:10px;text-decoration:none;font-weight:bold;">💬 Répondre sur WhatsApp (${normalizedPhone})</a></p>`
+    : '';
+  await sendProEmail({
+    from: 'GearShop CRM Alertes <gearshop@verdanove.ma>',
+    to: process.env.SMTP_USER || 'gearshop@verdanove.ma',
+    replyTo: cleanEmail || undefined,
+    subject: `[NOUVEAU CLIENT ${String(body.source || body.channel || 'WEB').toUpperCase()}] ${cleanName}${body.company ? ` (${body.company})` : ''}${body.dealValue ? ` — ${Number(body.dealValue).toLocaleString('fr-FR')} DH` : ''}`,
+    html: `
+      <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:20px;background:#0a0a0a;color:#ffffff;border-radius:16px;border:1px solid #27272a;">
+        <h2 style="color:#dc2626;margin:0 0 14px;">🔔 Nouveau Client GearShop Maroc</h2>
+        <table style="width:100%;font-size:13px;border-collapse:collapse;">
+          <tr><td style="padding:6px 0;color:#a1a1aa;">Nom :</td><td style="padding:6px 0;font-weight:bold;">${cleanName}</td></tr>
+          ${body.company ? `<tr><td style="padding:6px 0;color:#a1a1aa;">Société :</td><td style="padding:6px 0;font-weight:bold;color:#fbbf24;">${body.company}</td></tr>` : ''}
+          ${body.iceNumber ? `<tr><td style="padding:6px 0;color:#a1a1aa;">ICE :</td><td style="padding:6px 0;font-weight:bold;">${body.iceNumber}</td></tr>` : ''}
+          <tr><td style="padding:6px 0;color:#a1a1aa;">Téléphone :</td><td style="padding:6px 0;font-weight:bold;">${normalizedPhone || '—'}</td></tr>
+          <tr><td style="padding:6px 0;color:#a1a1aa;">Email :</td><td style="padding:6px 0;">${cleanEmail || '—'}</td></tr>
+          <tr><td style="padding:6px 0;color:#a1a1aa;">Ville :</td><td style="padding:6px 0;">${body.city || 'Maroc'}</td></tr>
+          <tr><td style="padding:6px 0;color:#a1a1aa;">Canal / Source :</td><td style="padding:6px 0;">${body.channel || 'whatsapp'} (${body.source || 'website'})</td></tr>
+          ${body.productName ? `<tr><td style="padding:6px 0;color:#a1a1aa;">Produit :</td><td style="padding:6px 0;font-weight:bold;">${body.productName}</td></tr>` : ''}
+          ${body.dealValue ? `<tr><td style="padding:6px 0;color:#a1a1aa;">Montant :</td><td style="padding:6px 0;font-weight:bold;color:#34d399;">${Number(body.dealValue).toLocaleString('fr-FR')} DH</td></tr>` : ''}
+        </table>
+        ${body.message ? `<div style="margin-top:12px;padding:12px;background:#18181b;border-radius:10px;font-size:12px;color:#e4e4e7;white-space:pre-line;">${body.message}</div>` : ''}
+        ${waQuickReply}
+        <p style="margin-top:16px;font-size:12px;"><a href="https://www.gearshop.ma/admin" style="color:#60a5fa;">Ouvrir dans CRM 360° (/admin) →</a></p>
+      </div>
+    `,
+  });
 
   return res.status(200).json({
     ok: true,
