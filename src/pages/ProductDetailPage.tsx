@@ -92,6 +92,15 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
       addUnique('/images/products/canon-eos-r5-mark-ii-3.webp');
       addUnique('/images/products/canon-eos-r5-mark-ii-4.webp');
     }
+    const instaxMultiAngles: Record<number, string[]> = {
+      5015: ['/images/products/fujifilm-instax-mini-12-blanc.webp', '/images/products/fujifilm-instax-mini-12-blanc-2.webp', '/images/products/fujifilm-instax-mini-12-blanc-3.webp'],
+      5016: ['/images/products/fujifilm-instax-mini-12-vert.webp', '/images/products/fujifilm-instax-mini-12-vert-2.webp', '/images/products/fujifilm-instax-mini-12-vert-3.webp'],
+      5017: ['/images/products/fujifilm-instax-mini-12-violet.webp', '/images/products/fujifilm-instax-mini-12-violet-2.webp', '/images/products/fujifilm-instax-mini-12-violet-3.webp'],
+      5018: ['/images/products/fujifilm-instax-mini-12-bleu.webp', '/images/products/fujifilm-instax-mini-12-bleu-2.webp', '/images/products/fujifilm-instax-mini-12-bleu-3.webp'],
+    };
+    if (instaxMultiAngles[product.id]) {
+      instaxMultiAngles[product.id].forEach(addUnique);
+    }
     const giftPromo = getProductGiftPromo(product.id);
     if (giftPromo && product.inStock) {
       if (Array.isArray(giftPromo.giftGallery)) {
