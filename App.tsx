@@ -53,6 +53,8 @@ const CompetitorComparisonPage = React.lazy(() => import('./src/pages/Competitor
 const Newsletter = React.lazy(() => import('./src/components/Newsletter'));
 const HubSpotFormEmbed = React.lazy(() => import('./src/components/HubSpotFormEmbed'));
 const YearEndPromoBanner = React.lazy(() => import('./components/YearEndPromoBanner'));
+const UniverseCategoryBar = React.lazy(() => import('./components/UniverseCategoryBar'));
+const GearShopPacks = React.lazy(() => import('./components/GearShopPacks'));
 const CookieConsentBanner = React.lazy(() => import('./src/components/CookieConsentBanner'));
 const LeadPopup = React.lazy(() => import('./src/components/LeadPopup'));
 const ProductRequestModal = React.lazy(() => import('./src/components/ProductRequestModal'));
@@ -562,12 +564,30 @@ const AppContent: React.FC<{
                 />
                 
                 <React.Suspense fallback={<div className="bg-white py-12 min-h-[420px]" />}>
+                  <UniverseCategoryBar
+                    onSelectCategory={(cat) => {
+                      setSelectedCategory(cat);
+                      const el = document.getElementById('products');
+                      if (el) el.scrollIntoView({ behavior: 'smooth' });
+                    }}
+                    onScrollToPacks={() => {
+                      const el = document.getElementById('gearshop-packs');
+                      if (el) el.scrollIntoView({ behavior: 'smooth' });
+                    }}
+                    onOpenNewArrivals={() => setIsNewArrivalsOpen(true)}
+                  />
                   <YearEndPromoBanner
                     onOpenProduct={openProductModal}
                     onScrollToCatalog={() => {
                       const el = document.getElementById('products');
                       if (el) el.scrollIntoView({ behavior: 'smooth' });
                     }}
+                  />
+                  <GearShopPacks
+                    products={products}
+                    onOpenProduct={openProductModal}
+                    onOpenQuote={() => setIsQuoteRequestOpen(true)}
+                    currency={siteConfig.currency}
                   />
                   <TrustBadges />
 
