@@ -230,6 +230,11 @@ const Footer: React.FC<FooterProps> = ({ siteConfig }) => {
                   À Propos &amp; Partenaires
                 </Link>
               </li>
+              <li>
+                <Link to="/support" className="hover:text-red-600 transition font-bold text-emerald-700 dark:text-emerald-400">
+                  Support Client &amp; SAV (Garantie 1 An)
+                </Link>
+              </li>
             </ul>
           </div>
         </div>

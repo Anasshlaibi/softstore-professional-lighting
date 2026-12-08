@@ -49,6 +49,7 @@ const ClientOrderTrackingPage = React.lazy(() => import('./src/pages/ClientOrder
 const BlogPage = React.lazy(() => import('./src/pages/BlogPage'));
 const CompatibilityFinderPage = React.lazy(() => import('./src/pages/CompatibilityFinderPage'));
 const CompetitorComparisonPage = React.lazy(() => import('./src/pages/CompetitorComparisonPage'));
+const SupportPage = React.lazy(() => import('./src/pages/SupportPage'));
 
 const Newsletter = React.lazy(() => import('./src/components/Newsletter'));
 const GearShopPacks = React.lazy(() => import('./components/GearShopPacks'));
@@ -490,6 +491,11 @@ const AppContent: React.FC<{
                   onOpenQuote={() => setIsQuoteRequestOpen(true)}
                   siteConfig={siteConfig}
                 />
+              </React.Suspense>
+            } />
+            <Route path="/support" element={
+              <React.Suspense fallback={<LoadingSpinner />}>
+                <SupportPage />
               </React.Suspense>
             } />
             <Route path="/a-propos" element={

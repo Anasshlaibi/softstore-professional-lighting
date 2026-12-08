@@ -18,6 +18,7 @@ import { Product } from '../../App';
 import { fetchAdminProducts, createProductRecord, updateProductRecord, toggleProductStockStatus, deleteProductRecord, ProductFormData } from '../services/productService';
 import { ProductEditorModal } from '../components/Admin/ProductEditorModal';
 import { ErpDevisFactureManager } from '../components/Admin/ErpDevisFactureManager';
+import { CrmUnifiedPanel } from '../components/Admin/CrmUnifiedPanel';
 import { generateProductSEOPackage } from '../utils/seoGenerator';
 
 import { supabase } from '../lib/supabase';
@@ -44,7 +45,7 @@ const AdminDashboard: React.FC = () => {
   const [authError, setAuthError] = useState<string | null>(null);
   const [authLoading, setAuthLoading] = useState(false);
 
-  const [activeTab, setActiveTab] = useState<'overview' | 'products' | 'erp_devis' | 'subscribers' | 'product_requests' | 'quotes' | 'attribution' | 'audiences' | 'settings'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'crm_360' | 'products' | 'erp_devis' | 'subscribers' | 'product_requests' | 'quotes' | 'attribution' | 'audiences' | 'settings'>('overview');
   const [selectedLeadForErp, setSelectedLeadForErp] = useState<QuoteRequestItem | null>(null);
 
   const [subscribers, setSubscribers] = useState<Subscriber[]>([]);
@@ -424,6 +425,7 @@ const AdminDashboard: React.FC = () => {
         <div className="flex items-center gap-2 overflow-x-auto pb-2 border-b border-zinc-800 scrollbar-none">
           {[
             { id: 'overview', label: '📊 Vue d\'ensemble' },
+            { id: 'crm_360', label: '👥 CRM 360° & SAV' },
             { id: 'erp_devis', label: '📄 ERP Devis & Factures (PDF)' },
             { id: 'products', label: `📦 Catalogue Produits (${adminProducts.length})` },
             { id: 'quotes', label: `📝 Pipeline Devis & Leads (${quoteRequests.length})` },
@@ -445,6 +447,9 @@ const AdminDashboard: React.FC = () => {
             </button>
           ))}
         </div>
+
+        {/* TAB: UNIFIED CRM 360 & SUPPORT SAV */}
+        {activeTab === 'crm_360' && <CrmUnifiedPanel />}
 
         {/* TAB 1: OVERVIEW */}
         {activeTab === 'overview' && (

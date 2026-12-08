@@ -8,6 +8,7 @@ import { findCompatibleAccessories, findCompatibleLensesForCamera, getProductPri
 import { generateProductSEOPackage, generateProductLocalSeoTitle, resolveSeoCity } from '../utils/seoGenerator';
 import { moroccanCities } from '../data/moroccanCities';
 import { getProductGiftPromo } from '../data/yearEndPromos';
+import { WhatsAppCaptureModal, WhatsAppCapturePayload } from '../components/WhatsAppCaptureModal';
 import ProductCard from '../../components/ProductCard';
 import { trackWhatsAppLead, trackViewItem } from '../services/googleAnalytics';
 import { trackViewContent } from '../services/metaCapiService';
@@ -120,6 +121,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
   const [showAllFeatures, setShowAllFeatures] = useState(false);
   const [selectedLensId, setSelectedLensId] = useState<number | null>(null);
+  const [waCapturePayload, setWaCapturePayload] = useState<WhatsAppCapturePayload | null>(null);
   const [richDesc, setRichDesc] = useState<string>(product?.desc || '');
 
   // Lazy load extended rich descriptions so the 940KB JSON isn't in the initial bundle
@@ -318,7 +320,14 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
       ? `\n🔍 Objectif Compatible Ajouté : *${selectedLens.name}* (+${selectedLens.price.toLocaleString('fr-FR')} ${siteConfig.currency})`
       : '\nConfiguration : *Boîtier Nu*';
     const message = `Bonjour GearShop Maroc,\n\nJe souhaite commander :\n📸 Produit : *${product.name}*${lensDetails}\n💰 Total : *${calculatedPrice.toLocaleString('fr-FR')} ${siteConfig.currency}*\n🏷️ Réf : #${product.id}\n🔗 Lien produit : ${productUrl}\nQuantité : ${quantity}\n\nPouvez-vous me confirmer la disponibilité et la livraison express ? Merci !`;
-    window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`, '_blank');
+    setWaCapturePayload({
+      productId: product.id,
+      productName: product.name,
+      dealValue: calculatedPrice * quantity,
+      whatsappUrl: `https://wa.me/${phone}?text=${encodeURIComponent(message)}`,
+      prefillMessage: message,
+      source: 'product_detail_whatsapp',
+    });
   };
 
   // Hover Zoom Handler
@@ -1174,6 +1183,12 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
         )}
 
       </div>
+
+      {/* Zero-Data-Loss WhatsApp Express Capture Modal */}
+      <WhatsAppCaptureModal
+        payload={waCapturePayload}
+        onClose={() => setWaCapturePayload(null)}
+      />
     </div>
   );
 };

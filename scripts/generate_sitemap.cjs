@@ -135,6 +135,7 @@ async function generateSitemap() {
     { url: `${baseUrl}/magasin-casablanca`, priority: '0.85', changefreq: 'monthly' },
     { url: `${baseUrl}/compatibilite`, priority: '0.92', changefreq: 'weekly' },
     { url: `${baseUrl}/comparatif-maroc`, priority: '0.92', changefreq: 'weekly' },
+    { url: `${baseUrl}/support`, priority: '0.85', changefreq: 'monthly' },
     { url: `${baseUrl}/a-propos`, priority: '0.8', changefreq: 'monthly' },
   ];
 
