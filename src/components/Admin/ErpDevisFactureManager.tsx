@@ -152,18 +152,17 @@ export const ErpDevisFactureManager: React.FC<ErpDevisFactureManagerProps> = ({
   };
 
   const filteredCatalog = useMemo(() => {
-    const q = productSearch.trim().toLowerCase();
-    if (!q) return products.filter((p) => p.price > 0).slice(0, 8);
-    return products
-      .filter(
-        (p) =>
-          p.price > 0 &&
-          (p.name.toLowerCase().includes(q) ||
-            String(p.id).includes(q) ||
-            (p.category || '').toLowerCase().includes(q) ||
-            (p.brand || '').toLowerCase().includes(q))
-      )
-      .slice(0, 10);
+    const normalize = (s: string) =>
+      (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const tokens = normalize(productSearch).trim().split(/\s+/).filter(Boolean);
+    const priced = products.filter((p) => Number(p.price) > 0);
+    if (tokens.length === 0) return priced.slice(0, 40);
+    return priced
+      .filter((p) => {
+        const haystack = normalize(`${p.id} ${p.name} ${p.category || ''} ${p.brand || ''}`);
+        return tokens.every((t) => haystack.includes(t));
+      })
+      .slice(0, 100);
   }, [products, productSearch]);
 
   const addProductToDoc = (p: Product) => {

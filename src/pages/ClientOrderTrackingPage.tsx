@@ -9,6 +9,7 @@ import {
   createContactLead,
   QuoteRequestItem,
 } from '../services/leadService';
+import { captureCrmLead } from '../services/crmService';
 import { openAndPrintDevisOrInvoice, ErpDocumentPayload } from '../utils/devisInvoiceGenerator';
 
 const CLIENT_PROFILE_KEY = 'gearshop_client_profile_v1';
@@ -463,31 +464,8 @@ export const ClientOrderTrackingPage: React.FC<ClientOrderTrackingPageProps> = (
         if (!authNameInput.trim() || !authPhoneInput.trim() || !cleanEmail || !passwordInput) {
           throw new Error('Veuillez remplir votre nom, téléphone, email et mot de passe.');
         }
-
-        const { data, error } = await supabase.auth.signUp({
-          email: cleanEmail,
-          password: passwordInput,
-          options: {
-            emailRedirectTo: `${window.location.origin}/mon-compte`,
-            data: {
-              full_name: authNameInput.trim(),
-              phone: authPhoneInput.trim(),
-              company: authCompanyInput.trim(),
-              ice: authIceInput.trim(),
-              rc_if: authRcIfInput.trim(),
-              billing_address: authBillingAddressInput.trim(),
-              city: authCityInput,
-            },
-          },
-        });
-
-        if (error) {
-          if (/already registered/i.test(error.message)) {
-            throw new Error(
-              'Un compte existe déjà avec cet email. Basculez sur "Connexion" ou cliquez sur "Mot de passe oublié".'
-            );
-          }
-          throw error;
+        if (passwordInput.length < 6) {
+          throw new Error('Le mot de passe doit contenir au moins 6 caractères.');
         }
 
         const profile: ClientProfile = {
@@ -500,12 +478,41 @@ export const ClientOrderTrackingPage: React.FC<ClientOrderTrackingPageProps> = (
           billingAddress: authBillingAddressInput.trim(),
           city: authCityInput,
         };
+
+        const { data, error } = await supabase.auth.signUp({
+          email: cleanEmail,
+          password: passwordInput,
+          options: {
+            emailRedirectTo: `${window.location.origin}/mon-compte`,
+            data: {
+              full_name: profile.fullName,
+              phone: profile.phone,
+              company: profile.company,
+              ice: profile.ice,
+              rc_if: profile.rcOrIf,
+              billing_address: profile.billingAddress,
+              city: profile.city,
+            },
+          },
+        });
+
+        // Always save customer + company in unified CRM so no signup data is ever lost
         persistClientProfile(profile);
         applyProfileToForms(profile);
-
-        // Save customer in Supabase CRM & Subscriber database for email/WhatsApp follow-up
         await Promise.allSettled([
           subscribeNewsletter(cleanEmail),
+          captureCrmLead({
+            name: profile.fullName,
+            phone: profile.phone,
+            email: cleanEmail,
+            company: profile.company,
+            iceNumber: profile.ice,
+            city: profile.city,
+            channel: 'email',
+            source: 'client_account_signup',
+            subject: `Nouveau Compte Client — ${profile.company || profile.fullName}`,
+            message: `Société: ${profile.company || '-'} | ICE: ${profile.ice || '-'} | Ville: ${profile.city || 'Casablanca'}`,
+          }),
           createContactLead({
             name: profile.fullName,
             email: cleanEmail,
@@ -514,14 +521,32 @@ export const ClientOrderTrackingPage: React.FC<ClientOrderTrackingPageProps> = (
           }),
         ]);
 
+        if (error) {
+          if (/already registered/i.test(error.message)) {
+            throw new Error(
+              'Un compte existe déjà avec cet email. Cliquez sur "Se connecter" ou sur "Mot de passe oublié".'
+            );
+          }
+          if (/rate limit|too many/i.test(error.message)) {
+            // Do not lock the user out — their profile is already saved locally & in CRM!
+            setAuthMessage(
+              '✅ Votre profil client et vos informations société ont bien été enregistrés ! Vous pouvez créer votre devis immédiatement.'
+            );
+            setActiveTab(pendingDevisAfterAuth ? 'devis' : 'orders');
+            setPendingDevisAfterAuth(false);
+            return;
+          }
+          throw error;
+        }
+
         const confirmedNow = Boolean(data.user?.email_confirmed_at || data.session);
         setIsEmailConfirmed(confirmedNow);
         setNeedsEmailConfirmation(!confirmedNow);
 
         setAuthMessage(
           confirmedNow
-            ? '✅ Compte créé et confirmé avec succès ! Vous pouvez maintenant demander des devis et suivre vos commandes.'
-            : `📧 Compte créé ! Un email de confirmation vient d’être envoyé à ${cleanEmail}. Cliquez sur le lien dans votre boîte Gmail/Email pour confirmer votre compte.`
+            ? '✅ Compte créé et connecté avec succès ! Vous pouvez maintenant demander des devis et suivre vos commandes.'
+            : `✅ Compte créé ! Vous pouvez déjà générer votre devis. Un email de confirmation a aussi été envoyé à ${cleanEmail} (vérifiez vos spams si besoin).`
         );
         await runSearch(profile.phone, '', profile.email);
         if (pendingDevisAfterAuth) {
@@ -539,8 +564,16 @@ export const ClientOrderTrackingPage: React.FC<ClientOrderTrackingPageProps> = (
           if (/email not confirmed/i.test(error.message)) {
             setNeedsEmailConfirmation(true);
             throw new Error(
-              'Votre adresse email n’est pas encore confirmée. Vérifiez votre boîte Gmail ou cliquez sur "Renvoyer l’email de confirmation" ci-dessous.'
+              'Votre adresse email n’est pas encore confirmée. Vérifiez votre boîte Gmail (ou Spam), ou cliquez sur "Renvoyer l’email de confirmation" ci-dessous.'
             );
+          }
+          if (/invalid login credentials/i.test(error.message)) {
+            throw new Error(
+              'Email ou mot de passe incorrect. Vérifiez votre saisie ou cliquez sur "Mot de passe oublié ?".'
+            );
+          }
+          if (/rate limit|too many/i.test(error.message)) {
+            throw new Error('Trop de tentatives. Patientez 1 minute avant de réessayer.');
           }
           throw error;
         }
@@ -634,18 +667,17 @@ export const ClientOrderTrackingPage: React.FC<ClientOrderTrackingPageProps> = (
 
   // Tab 2 Catalog filtering
   const filteredCatalog = useMemo(() => {
-    const priced = products.filter((p) => p.price && p.price > 0);
-    const q = productQuery.trim().toLowerCase();
-    if (!q) return priced.slice(0, 12);
+    const normalize = (s: string) =>
+      (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const priced = products.filter((p) => Number(p.price) > 0 && p.inStock !== false);
+    const tokens = normalize(productQuery).trim().split(/\s+/).filter(Boolean);
+    if (tokens.length === 0) return priced.slice(0, 60);
     return priced
-      .filter(
-        (p) =>
-          p.name.toLowerCase().includes(q) ||
-          (p.category || '').toLowerCase().includes(q) ||
-          (p.brand || '').toLowerCase().includes(q) ||
-          String(p.id).includes(q)
-      )
-      .slice(0, 18);
+      .filter((p) => {
+        const haystack = normalize(`${p.id} ${p.name} ${p.category || ''} ${p.brand || ''}`);
+        return tokens.every((t) => haystack.includes(t));
+      })
+      .slice(0, 100);
   }, [products, productQuery]);
 
   const addDevisProduct = (prod: Product) => {
