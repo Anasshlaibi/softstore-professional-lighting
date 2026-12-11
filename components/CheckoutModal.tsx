@@ -70,10 +70,13 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
     address: savedProfile?.billingAddress || '',
     message: '',
   });
-  const [linkClientAccount, setLinkClientAccount] = useState(true);
+  const [checkoutMode, setCheckoutMode] = useState<'guest' | 'account'>(
+    savedProfile ? 'account' : 'guest'
+  );
+  const linkClientAccount = checkoutMode === 'account';
   const [accountPassword, setAccountPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [devisAccountGateMsg, setDevisAccountGateMsg] = useState<string | null>(null);
+  const [devisErrorMsg, setDevisErrorMsg] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const persistAccountAndEmail = async () => {
@@ -117,11 +120,10 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
   };
 
   const handleDownloadInstantDevis = async () => {
-    setDevisAccountGateMsg(null);
-    if (!savedProfile && (!linkClientAccount || accountPassword.trim().length < 6 || !formData.email.trim().includes('@') || !formData.name.trim() || !formData.phone.trim())) {
-      setLinkClientAccount(true);
-      setDevisAccountGateMsg(
-        '🔐 Compte Client requis pour générer un Devis / Facture : remplissez votre Nom, Téléphone, Email et un Mot de passe (6 car. min.) ci-dessus pour créer votre compte en 1 clic, ou connectez-vous via Google / Gmail sur Mon Compte.'
+    setDevisErrorMsg(null);
+    if (!formData.name.trim() || !formData.phone.trim()) {
+      setDevisErrorMsg(
+        'Veuillez renseigner votre Nom Complet et votre Téléphone pour générer votre Devis PDF (aucun compte requis).'
       );
       return;
     }
@@ -364,6 +366,40 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
           </div>
         </div>
 
+        {/* ── Guest vs Account Choice Toggle ─────────────────────── */}
+        <div className="grid grid-cols-2 gap-2 p-1 bg-gray-100 rounded-xl mb-4">
+          <button
+            type="button"
+            onClick={() => {
+              setCheckoutMode('guest');
+              setDevisErrorMsg(null);
+            }}
+            className={`py-2 px-2.5 rounded-lg text-xs font-extrabold transition cursor-pointer flex items-center justify-center gap-1.5 ${
+              checkoutMode === 'guest'
+                ? 'bg-white text-gray-900 shadow-sm'
+                : 'text-gray-500 hover:text-gray-800'
+            }`}
+          >
+            <i className="fa-solid fa-bolt text-emerald-600" />
+            <span>Sans compte (Rapide)</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setCheckoutMode('account');
+              setDevisErrorMsg(null);
+            }}
+            className={`py-2 px-2.5 rounded-lg text-xs font-extrabold transition cursor-pointer flex items-center justify-center gap-1.5 ${
+              checkoutMode === 'account'
+                ? 'bg-white text-gray-900 shadow-sm'
+                : 'text-gray-500 hover:text-gray-800'
+            }`}
+          >
+            <i className="fa-solid fa-user-check text-red-600" />
+            <span>Avec compte client</span>
+          </button>
+        </div>
+
         <form onSubmit={handleSubmit} className="space-y-3.5">
           <div>
             <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
@@ -399,11 +435,11 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
             </div>
             <div>
               <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
-                Email (Suivi &amp; Facture) *
+                Email {linkClientAccount ? '*' : '(Optionnel)'}
               </label>
               <input
                 type="email"
-                required
+                required={linkClientAccount}
                 value={formData.email}
                 onChange={(e) =>
                   setFormData({ ...formData, email: e.target.value })
@@ -533,50 +569,48 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
             </div>
           </div>
 
-          <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
-            <label className="flex items-start gap-2 cursor-pointer text-xs text-slate-800 font-semibold">
-              <input
-                type="checkbox"
-                checked={linkClientAccount}
-                onChange={(e) => setLinkClientAccount(e.target.checked)}
-                className="mt-0.5 accent-red-600 rounded"
-              />
-              <span>
-                Créer / lier mon <strong>Compte Client</strong> pour suivre ma commande, mes devis et mes paiements en ligne
-              </span>
-            </label>
-            {linkClientAccount && !savedProfile && (
-              <div className="relative">
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  minLength={6}
-                  value={accountPassword}
-                  onChange={(e) => setAccountPassword(e.target.value)}
-                  placeholder="Mot de passe du compte (optionnel, min 6 car.)"
-                  className="w-full bg-white border border-slate-200 rounded-lg p-2 pr-20 text-black text-xs focus:outline-none focus:border-black"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-bold text-slate-600 hover:text-black cursor-pointer"
-                >
-                  {showPassword ? 'Masquer' : 'Afficher'}
-                </button>
-              </div>
-            )}
-            {devisAccountGateMsg && (
-              <div className="bg-amber-50 border border-amber-300 rounded-lg p-2.5 text-[11px] text-amber-950 space-y-1.5">
-                <p className="font-semibold">{devisAccountGateMsg}</p>
-                <a
-                  href="/mon-compte"
-                  onClick={onClose}
-                  className="inline-block font-bold text-emerald-700 hover:underline"
-                >
-                  👤 Ou me connecter avec Google / Gmail sur Mon Compte ➔
-                </a>
-              </div>
-            )}
-          </div>
+          {linkClientAccount && (
+            <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+              <p className="text-xs text-slate-800 font-semibold">
+                <i className="fa-solid fa-user-shield text-red-600 mr-1.5" />
+                Votre commande sera liée à votre <strong>Compte Client</strong> pour suivre vos devis et livraisons.
+              </p>
+              {!savedProfile && (
+                <>
+                  <div className="relative">
+                    <input
+                      type={showPassword ? 'text' : 'password'}
+                      minLength={accountPassword.length > 0 ? 6 : undefined}
+                      value={accountPassword}
+                      onChange={(e) => setAccountPassword(e.target.value)}
+                      placeholder="Mot de passe du compte (optionnel, min 6 car.)"
+                      className="w-full bg-white border border-slate-200 rounded-lg p-2 pr-20 text-black text-xs focus:outline-none focus:border-black"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-bold text-slate-600 hover:text-black cursor-pointer"
+                    >
+                      {showPassword ? 'Masquer' : 'Afficher'}
+                    </button>
+                  </div>
+                  <a
+                    href="/mon-compte"
+                    onClick={onClose}
+                    className="inline-block text-[11px] font-bold text-emerald-700 hover:underline"
+                  >
+                    Déjà inscrit ? Se connecter sur Mon Compte ➔
+                  </a>
+                </>
+              )}
+            </div>
+          )}
+
+          {devisErrorMsg && (
+            <div className="bg-amber-50 border border-amber-300 rounded-lg p-2.5 text-[11px] text-amber-950 font-semibold">
+              {devisErrorMsg}
+            </div>
+          )}
 
           <button
             type="submit"

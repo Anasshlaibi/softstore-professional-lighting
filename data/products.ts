@@ -8,8 +8,7 @@ export const defaultProducts: Product[] = [
     oldPrice: 3200,
     rentPrice: 450,
     category: 'studio',
-    image:
-      'https://cdn-cloudflare.meidianbang.cn/comdata/69625/product/2025060617165969C379C73A0204C9_b.jpg',
+    image: '/images/products/ym-350.webp',
     gallery: [
       'https://cdn-cloudflare.meidianbang.cn/comdata/69625/product/202506061717046AA969B2BE885D7F_b.jpg',
       'https://cdn-cloudflare.meidianbang.cn/comdata/69625/product/2025060617171272C2B93DEC43C244_b.jpg',
@@ -35,8 +34,7 @@ export const defaultProducts: Product[] = [
     oldPrice: 1150,
     rentPrice: 300,
     category: 'portable',
-    image:
-      'https://cdn-cloudflare.meidianbang.cn/comdata/69625/product/202507261324366A68649B911A5220_b.jpg',
+    image: '/images/products/yb-300r.webp',
     gallery: [
       'https://cdn-cloudflare.meidianbang.cn/comdata/69625/product/202507261324366A68649B911A5220_b.jpg',
       'https://cdn-cloudflare.meidianbang.cn/comdata/69625/product/2025072613243722508E20CE329007_b.jpg',
@@ -64,8 +62,7 @@ export const defaultProducts: Product[] = [
     oldPrice: 2300,
     rentPrice: 350,
     category: 'portable',
-    image:
-      'https://cdn-cloudflare.meidianbang.cn/comdata/69625/product/20240319173149416DF92390F5C3A7_b.webp',
+    image: '/images/products/yb-100r.webp',
     gallery: [
       'https://cdn-cloudflare.meidianbang.cn/comdata/69625/product/202403191731497CF0CC0C3BB448BE_b.webp',
       'https://cdn-cloudflare.meidianbang.cn/comdata/69625/product/20240319173149786514B671A66A78_b.webp',
@@ -91,8 +88,7 @@ export const defaultProducts: Product[] = [
     oldPrice: 2500,
     rentPrice: 300,
     category: 'portable',
-    image:
-      'https://cdn-cloudflare.meidianbang.cn/comdata/69625/product/202410161549379C4705A19E57E8B5_b.jpg',
+    image: '/images/products/s100-w-portable.webp',
     gallery: [
       'https://cdn-cloudflare.meidianbang.cn/comdata/69625/202410/202410161549185be597.jpg',
       'https://cdn-cloudflare.meidianbang.cn/comdata/69625/product/2024101615494029C62ADDFF00F262_b.jpg',
@@ -118,8 +114,7 @@ export const defaultProducts: Product[] = [
     oldPrice: 4550,
     rentPrice: 400,
     category: 'studio',
-    image:
-      'https://cdn-cloudflare.meidianbang.cn/comdata/69625/product/20240319171843802F1E3F22F87FE6_b.webp',
+    image: '/images/products/y300s.webp',
     gallery: [
       'https://cdn-cloudflare.meidianbang.cn/comdata/69625/product/20240319171843802F1E3F22F87FE6_b.webp',
       'https://cdn-cloudflare.meidianbang.cn/comdata/69625/product/2024031917184371CF14916732D228_b.webp',
@@ -143,8 +138,7 @@ export const defaultProducts: Product[] = [
     oldPrice: 1350,
     rentPrice: 100,
     category: 'accessories',
-    image:
-      'https://cdn-cloudflare.meidianbang.cn/comdata/69625/product/20240319170443F599C75DE4A68CC2_s.webp',
+    image: '/images/products/panel-p-500.webp',
     gallery: [
       'https://cdn-cloudflare.meidianbang.cn/comdata/69625/product/20240319170443F599C75DE4A68CC2_s.webp',
     ],
@@ -161,8 +155,7 @@ export const defaultProducts: Product[] = [
     oldPrice: 1600,
     rentPrice: 0,
     category: 'portable',
-    image:
-      'https://cdn-cloudflare.meidianbang.cn/comdata/69625/product/202404231504205E97A1413D1D518E_s.jpg',
+    image: '/images/products/p-60s-spotlight.webp',
     gallery: [
       'https://cdn-cloudflare.meidianbang.cn/comdata/69625/product/202404231504205E97A1413D1D518E_s.jpg',
     ],
@@ -179,8 +172,7 @@ export const defaultProducts: Product[] = [
     oldPrice: 3350,
     rentPrice: 0,
     category: 'studio',
-    image:
-      'https://cdn-cloudflare.meidianbang.cn/comdata/69625/product/202401142024346AB820E8D8FB81D9_s.jpg',
+    image: '/images/products/bkl400bi-bi-color.webp',
     gallery: [
       'https://cdn-cloudflare.meidianbang.cn/comdata/69625/product/202401142024346AB820E8D8FB81D9_s.jpg',
     ],
@@ -197,9 +189,9 @@ export const defaultProducts: Product[] = [
     oldPrice: 5500,
     rentPrice: 400,
     category: 'lenses',
-    image: 'https://7artisans.store/cdn/shop/files/1_d2830f36-9b65-4f36-96b4-245389656846.png',
+    image: '/images/products/35mm-t2-0-sony-e-mount-black.webp',
     gallery: [
-      'https://7artisans.store/cdn/shop/files/1_d2830f36-9b65-4f36-96b4-245389656846.png'
+      '/images/products/35mm-t2-0-sony-e-mount-black.webp'
     ],
     video: '',
     desc: 'The 7Artisans 35mm T1.05 Vision Cinema Lens is a versatile prime lens offering a very fast T1.05 maximum aperture for exceptional low-light performance and beautiful shallow depth of field. Designed for cinema use.',
@@ -215,9 +207,9 @@ export const defaultProducts: Product[] = [
     oldPrice: 3900,
     rentPrice: 150,
     category: 'lenses',
-    image: 'https://7artisans.store/cdn/shop/files/2_8857cc7a-364e-4171-bc01-dae9619280d5.png',
+    image: '/images/products/af50mm-f1-8-sony-e-mount-black.webp',
     gallery: [
-      'https://7artisans.store/cdn/shop/files/2_8857cc7a-364e-4171-bc01-dae9619280d5.png'
+      '/images/products/af50mm-f1-8-sony-e-mount-black.webp'
     ],
     video: '',
     desc: 'The 7Artisans 50mm F1.8 is a compact and lightweight prime lens with autofocus, perfect for portrait photography and everyday shooting. Delivers sharp images with smooth bokeh.',
@@ -233,9 +225,9 @@ export const defaultProducts: Product[] = [
     oldPrice: 2800,
     rentPrice: 300,
     category: 'lenses',
-    image: 'https://7artisans.store/cdn/shop/files/42_2a3cd5d7-8342-44f7-8522-6c0311d6b789.png',
+    image: '/images/products/af135mm-f1-8-sony-e-mount-black.webp',
     gallery: [
-      'https://7artisans.store/cdn/shop/files/42_2a3cd5d7-8342-44f7-8522-6c0311d6b789.png'
+      '/images/products/af135mm-f1-8-sony-e-mount-black.webp'
     ],
     video: '',
     desc: 'Le nouvel objectif phare 7Artisans AF 135mm F1.8 MAX. Une compression sublime, un bokeh parfaitement rond et un piqué exceptionnel.',
@@ -251,9 +243,9 @@ export const defaultProducts: Product[] = [
     oldPrice: 1800,
     rentPrice: 150,
     category: 'lenses',
-    image: 'https://7artisans.store/cdn/shop/files/1_d2830f36-9b65-4f36-96b4-245389656846.png',
+    image: '/images/products/af24mm-f1-8-sony-e-mount-black.webp',
     gallery: [
-      'https://7artisans.store/cdn/shop/files/1_d2830f36-9b65-4f36-96b4-245389656846.png'
+      '/images/products/af24mm-f1-8-sony-e-mount-black.webp'
     ],
     video: '',
     desc: 'Capturez la scène dans son intégralité avec le AF 24mm F1.4. Idéal pour l\'astrophotographie et le paysage urbain.',
@@ -268,8 +260,8 @@ export const defaultProducts: Product[] = [
     price: 31000,
     oldPrice: 38000,
     category: 'occasion',
-    image: 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&q=80',
-    gallery: ['https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&q=80'],
+    image: '/images/products/sony-alpha-7s-iii.webp',
+    gallery: ['/images/products/sony-alpha-7s-iii.webp'],
     desc: 'Boîtier en excellent état. Utilisé uniquement en studio. Capteur propre, aucune rayure.',
     stars: 5,
     specs: ['Excellent État', 'Boîtier Nu', 'Garantie 6 Mois'],
@@ -281,8 +273,8 @@ export const defaultProducts: Product[] = [
     price: 6500,
     oldPrice: 8500,
     category: 'occasion',
-    image: 'https://cdn-cloudflare.meidianbang.cn/comdata/69625/202401/20240124220814d82f21.webp',
-    gallery: ['https://cdn-cloudflare.meidianbang.cn/comdata/69625/202401/20240124220814d82f21.webp'],
+    image: '/images/products/godox-flash-studiok1.webp',
+    gallery: ['/images/products/godox-flash-studiok1.webp'],
     desc: 'Projecteur LED 300W occasion. Traces d\'usure normales sur la lyre mais fonctionnement parfait.',
     stars: 4.5,
     specs: ['Bon État', 'Complet avec sac', 'Garantie 3 Mois'],
@@ -322,7 +314,7 @@ export const defaultProducts: Product[] = [
     oldPrice: 1500,
     rentPrice: 150,
     category: 'accessories',
-    image: 'https://img.kfconcept.com/cache/catalog/products/us/KF01.2928V2/KF01.2928V2-1-327x327.jpg',
+    image: '/images/products/k-f-concept-82mm-3-in-1-nd2-32-cpl-black-mist-1-4-filter-nano-xcel.webp',
     gallery: ['https://img.kfconcept.com/cache/catalog/products/us/KF01.2928V2/KF01.2928V2-1-327x327.jpg'],
     video: '',
     desc: 'Filtre 3-en-1 polyvalent K&F Concept 82mm combinant un filtre ND variable (ND2-32), un polarisant circulaire (CPL) et un filtre de diffusion Black Mist 1/4.',
@@ -338,7 +330,7 @@ export const defaultProducts: Product[] = [
     oldPrice: 900,
     rentPrice: 100,
     category: 'accessories',
-    image: 'https://img.kfconcept.com/cache/catalog/products/us/KF01.1064/KF01.1064-1-327x327.jpg',
+    image: '/images/products/k-f-concept-82mm-black-diffusion-black-mist-1-4-filter-nano-x.webp',
     gallery: ['https://img.kfconcept.com/cache/catalog/products/us/KF01.1064/KF01.1064-1-327x327.jpg'],
     video: '',
     desc: 'Filtre de diffusion cinématographique Black Mist 1/4 K&F Concept 82mm Nano-X. Adoucit les hautes lumières et crée un halo cinématographique.',
@@ -354,7 +346,7 @@ export const defaultProducts: Product[] = [
     oldPrice: 800,
     rentPrice: 80,
     category: 'accessories',
-    image: 'https://img.kfconcept.com/cache/catalog/products/us/KF01.884/KF01.884-1-327x327.jpg',
+    image: '/images/products/k-f-concept-82mm-slim-cpl-circular-polarizing-filter-blue-multi-coated.webp',
     gallery: [
       'https://img.kfconcept.com/cache/catalog/products/us/KF01.884/KF01.884-1-327x327.jpg',
       'https://img.kfconcept.com/cache/catalog/products/us/KF01.884/KF01.884-2-327x327.jpg',
@@ -376,7 +368,7 @@ export const defaultProducts: Product[] = [
     oldPrice: 1200,
     rentPrice: 130,
     category: 'accessories',
-    image: 'https://img.kfconcept.com/cache/catalog/products/us/KF01.1088/KF01.1088-1-327x327.jpg',
+    image: '/images/products/k-f-concept-82mm-2-in-1-c-series-cpl-variable-nd2-nd32-filter.webp',
     gallery: ['https://img.kfconcept.com/cache/catalog/products/us/KF01.1088/KF01.1088-1-327x327.jpg'],
     video: '',
     desc: 'Filtre combiné 2-en-1 K&F Concept 82mm regroupant un polarisant circulaire CPL et un filtre à densité neutre variable ND2 à ND32.',
@@ -392,7 +384,7 @@ export const defaultProducts: Product[] = [
     oldPrice: 500,
     rentPrice: 50,
     category: 'accessories',
-    image: 'https://img.kfconcept.com/cache/catalog/category/image/36-327x327.png',
+    image: '/images/products/k-f-concept-82mm-mc-uv-slim-protection-filter-japan-optics.webp',
     gallery: ['https://img.kfconcept.com/cache/catalog/category/image/36-327x327.png'],
     video: '',
     desc: 'Filtre de protection UV multicouches K&F Concept 82mm en verre optique japonais de haute précision.',
@@ -408,7 +400,7 @@ export const defaultProducts: Product[] = [
     oldPrice: 450,
     rentPrice: 50,
     category: 'accessories',
-    image: 'https://img.kfconcept.com/cache/catalog/category/image/70-327x327.png',
+    image: '/images/products/k-f-concept-kit-18pcs-bagues-d-adaptation-step-up-step-down-37mm-82mm.webp',
     gallery: ['https://img.kfconcept.com/cache/catalog/category/image/70-327x327.png'],
     video: '',
     desc: 'Kit complet de 18 bagues d\'adaptation K&F Concept en alliage d\'aluminium aéronautique anodisé (37mm à 82mm).',
@@ -424,7 +416,7 @@ export const defaultProducts: Product[] = [
     oldPrice: 250,
     rentPrice: 30,
     category: 'accessories',
-    image: 'https://img.kfconcept.com/cache/catalog/category/799-327x327.png',
+    image: '/images/products/k-f-concept-kit-de-nettoyage-professionnel-optique-3-en-1.webp',
     gallery: ['https://img.kfconcept.com/cache/catalog/category/799-327x327.png'],
     video: '',
     desc: 'Kit d\'entretien professionnel pour optiques et boîtiers K&F Concept (Stylo carbone + Souffleur silicone + Chiffon microfibre).',
@@ -440,7 +432,7 @@ export const defaultProducts: Product[] = [
     oldPrice: 600,
     rentPrice: 80,
     category: 'portable',
-    image: 'https://img.kfconcept.com/cache/catalog/category/583-327x327.png',
+    image: '/images/products/k-f-concept-mini-torche-led-video-rgb-2500k-9900k-cri96-batterie-2000mah.webp',
     gallery: ['https://img.kfconcept.com/cache/catalog/category/583-327x327.png'],
     video: '',
     desc: 'Projecteur LED de poche ultra-puissant K&F Concept RGB. Température réglable 2500K-9900K, CRI 96+, 360° HSI.',
@@ -456,7 +448,7 @@ export const defaultProducts: Product[] = [
     oldPrice: 800,
     rentPrice: 90,
     category: 'accessories',
-    image: 'https://img.kfconcept.com/cache/catalog/category/image/65-327x327.png',
+    image: '/images/products/k-f-concept-sac-bandouliere-photo-etanche-pour-camera-accessoires.webp',
     gallery: ['https://img.kfconcept.com/cache/catalog/category/image/65-327x327.png'],
     video: '',
     desc: 'Sac d\'épaule bandoulière ergonomique et imperméable K&F Concept pour boîtier hybride ou reflex + objectifs.',
@@ -472,7 +464,7 @@ export const defaultProducts: Product[] = [
     oldPrice: 1470,
     rentPrice: 150,
     category: 'accessories',
-    image: 'https://img.kfconcept.com/cache/catalog/products/us/KF01.1996/KF01.1996-1-327x327.jpg',
+    image: '/images/products/k-f-concept-82mm-nd2-nd32-variable-neutral-density-filter-nano-xcel-pro.webp',
     gallery: ['https://img.kfconcept.com/cache/catalog/products/us/KF01.1996/KF01.1996-1-327x327.jpg'],
     video: '',
     desc: 'Filtre ND variable de précision K&F Concept 82mm Nano-Xcel Pro (1 à 5 stops) sans croix noire.',
@@ -498,7 +490,7 @@ export const defaultProducts: Product[] = [
       'Stabilisation IS prise en charge',
       'Port USB intégré pour mises à jour firmware'
     ],
-    image: 'https://cdn.shopify.com/s/files/1/0555/8504/6736/products/6_6e23eacf-6b37-499a-8b5f-b53efaaed46f.jpg?v=1659681589',
+    image: '/images/products/autofocus-adapter-for-canon-ef-nikon-z-black.webp',
     gallery: [
       'https://cdn.shopify.com/s/files/1/0555/8504/6736/products/6_6e23eacf-6b37-499a-8b5f-b53efaaed46f.jpg?v=1659681589',
       'https://cdn.shopify.com/s/files/1/0555/8504/6736/products/3_dc9e895f-5a8a-4a9e-ba2e-fb30e31ee3d8.jpg?v=1659681589'
@@ -526,7 +518,7 @@ export const defaultProducts: Product[] = [
       'Bague d\'ouverture avec cran / de-click vidéo',
       'Diamètre filtre: 62mm | Poids: env. 421g'
     ],
-    image: 'https://cdn.shopify.com/s/files/1/0555/8504/6736/files/16002_febadaf8-f451-414f-af5b-bad1e1789e09.jpg?v=1722937088',
+    image: '/images/products/af50mm-f1-8-sony-e-mount-black.webp',
     gallery: [
       'https://cdn.shopify.com/s/files/1/0555/8504/6736/files/16002_febadaf8-f451-414f-af5b-bad1e1789e09.jpg?v=1722937088',
       'https://cdn.shopify.com/s/files/1/0555/8504/6736/files/5018AF_3a87473e-f189-4766-8abb-62aacff09d02.jpg?v=1722937094',
@@ -556,7 +548,7 @@ export const defaultProducts: Product[] = [
       'Port USB-C intégré pour mise à jour du firmware',
       'Diamètre filtre: 62mm | Poids: env. 421g'
     ],
-    image: 'https://cdn.shopify.com/s/files/1/0555/8504/6736/files/16002_febadaf8-f451-414f-af5b-bad1e1789e09.jpg?v=1722937088',
+    image: '/images/products/af50mm-f1-8-nikon-z-mount-black.webp',
     gallery: [
       'https://cdn.shopify.com/s/files/1/0555/8504/6736/files/16002_febadaf8-f451-414f-af5b-bad1e1789e09.jpg?v=1722937088',
       'https://cdn.shopify.com/s/files/1/0555/8504/6736/files/5018AF_3a87473e-f189-4766-8abb-62aacff09d02.jpg?v=1722937094',
@@ -584,7 +576,7 @@ export const defaultProducts: Product[] = [
       'Mise au point: Manuelle fluide',
       'Poids plume: seulement 168g'
     ],
-    image: 'https://7artisans.store/cdn/shop/products/5018.jpg?v=1666173248',
+    image: '/images/products/50mm-f1-8-sony-e-mount-black.webp',
     gallery: [
       'https://7artisans.store/cdn/shop/products/5018.jpg?v=1666173248'
     ],

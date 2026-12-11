@@ -9,6 +9,7 @@ import { extractProductAttributes, isProductMatchingCategory, smartFilterUpdate 
 import { useCart } from '../src/context/CartContext';
 import { slugify } from '../src/utils/catalogEngine';
 import { trackSearch } from '../src/services/googleAnalytics';
+import { smartSearch } from '../src/search/searchEngine';
 
 interface ProductsProps {
   products: Product[];
@@ -136,18 +137,8 @@ const Products: React.FC<ProductsProps> = ({
     let filtered = products;
 
     if (debouncedSearchQuery.trim()) {
-      const normalize = (str: string) =>
-        str
-          .toLowerCase()
-          .normalize('NFD')
-          .replace(/[\u0300-\u036f]/g, '');
-
-      const searchTerms = normalize(debouncedSearchQuery).split(/\s+/).filter(Boolean);
-      filtered = filtered.filter((p) => {
-        const meta = extractProductAttributes(p);
-        const searchText = normalize(`${p.name} ${p.category} ${meta.mount} ${meta.brand} ${meta.lens_type || ''} ${p.desc}`);
-        return searchTerms.every((term) => searchText.includes(term));
-      });
+      const smartRes = smartSearch(filtered, debouncedSearchQuery);
+      filtered = smartRes.results.map((h) => h.product);
     }
 
     if (filters.category !== 'all') {
@@ -266,6 +257,11 @@ const Products: React.FC<ProductsProps> = ({
         (b) => b.toLowerCase() === pName || pName.includes(b.toLowerCase())
       );
     };
+
+    // Preserve smartSearch relevance ranking when searching with default sort
+    if (debouncedSearchQuery.trim() && (filters.sortBy === 'default' || !filters.sortBy)) {
+      return filtered;
+    }
 
     const sorted = [...filtered].sort((a, b) => {
       switch (filters.sortBy) {
