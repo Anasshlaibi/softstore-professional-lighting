@@ -583,22 +583,22 @@ const AppContent: React.FC<{
             } />
             <Route path="/product/:slug" element={
               <React.Suspense fallback={<LoadingSpinner />}>
-                <ProductDetailPage products={products} siteConfig={siteConfig} onProductClick={openProductModal} />
+                <ProductDetailPage products={products} siteConfig={siteConfig} onProductClick={openProductModal} isLoadingCatalog={loading} />
               </React.Suspense>
             } />
             <Route path="/product/:slug/:citySlug" element={
               <React.Suspense fallback={<LoadingSpinner />}>
-                <ProductDetailPage products={products} siteConfig={siteConfig} onProductClick={openProductModal} />
+                <ProductDetailPage products={products} siteConfig={siteConfig} onProductClick={openProductModal} isLoadingCatalog={loading} />
               </React.Suspense>
             } />
             <Route path="/produit/:slug" element={
               <React.Suspense fallback={<LoadingSpinner />}>
-                <ProductDetailPage products={products} siteConfig={siteConfig} onProductClick={openProductModal} />
+                <ProductDetailPage products={products} siteConfig={siteConfig} onProductClick={openProductModal} isLoadingCatalog={loading} />
               </React.Suspense>
             } />
             <Route path="/produit/:slug/:citySlug" element={
               <React.Suspense fallback={<LoadingSpinner />}>
-                <ProductDetailPage products={products} siteConfig={siteConfig} onProductClick={openProductModal} />
+                <ProductDetailPage products={products} siteConfig={siteConfig} onProductClick={openProductModal} isLoadingCatalog={loading} />
               </React.Suspense>
             } />
             <Route path="/" element={

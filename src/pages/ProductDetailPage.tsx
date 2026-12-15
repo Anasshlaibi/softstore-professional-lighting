@@ -13,6 +13,7 @@ import ProductCard from '../../components/ProductCard';
 import { trackWhatsAppLead, trackViewItem } from '../services/googleAnalytics';
 import { trackViewContent } from '../services/metaCapiService';
 import { recordProductView } from '../services/attributionTracker';
+import { supabase } from '../lib/supabase';
 
 // Supplier copy is content only. It must never be able to ship a stylesheet or
 // script that can change the GearShop header, navigation, or other page areas.
@@ -27,12 +28,14 @@ interface ProductDetailPageProps {
     storeName?: string;
   };
   onProductClick?: (id: number) => void;
+  isLoadingCatalog?: boolean;
 }
 
 export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
   products,
   siteConfig,
-  onProductClick
+  onProductClick,
+  isLoadingCatalog = false,
 }) => {
   const { slug, citySlug: routeCitySlug } = useParams<{ slug: string; citySlug?: string }>();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -57,8 +60,11 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
     setSearchParams(nextParams, { replace: true });
   };
 
-  // Find product by slug or ID
-  const product = useMemo(() => {
+  const [directProduct, setDirectProduct] = useState<Product | null>(null);
+  const [fetchingDirect, setFetchingDirect] = useState(false);
+
+  // Find product by slug or ID in loaded catalog
+  const catalogProduct = useMemo(() => {
     if (!slug || !Array.isArray(products) || products.length === 0) return null;
 
     // Check if slug starts with ID (e.g., "5099-nikon-zr")
@@ -72,6 +78,59 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
     // Otherwise match by slugified name
     return products.find(p => slugify(p.name) === slug || p.name.toLowerCase().includes(slug.toLowerCase())) || null;
   }, [slug, products]);
+
+  // Fast 1-row Supabase lookup when landing directly on a product URL not yet in initial catalog
+  useEffect(() => {
+    if (catalogProduct || !slug) {
+      setDirectProduct(null);
+      return;
+    }
+    const idMatch = slug.match(/^(\d+)/);
+    if (!idMatch) return;
+    const id = parseInt(idMatch[1], 10);
+    let cancelled = false;
+    setFetchingDirect(true);
+
+    supabase
+      .from('products gearshop')
+      .select('id,name,price,oldPrice,rentPrice,category,image,gallery,video,desc,stars,specs,inStock,promoEligible')
+      .eq('id', id)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (cancelled) return;
+        if (data) {
+          const row = data as Record<string, unknown>;
+          const parseArr = (v: unknown): string[] =>
+            Array.isArray(v) ? v.map(String) : typeof v === 'string' && v ? [v] : [];
+          setDirectProduct({
+            id: Number(row.id),
+            name: String(row.name || ''),
+            price: Number(row.price) || 0,
+            oldPrice: row.oldPrice ? Number(row.oldPrice) : undefined,
+            rentPrice: row.rentPrice ? Number(row.rentPrice) : undefined,
+            category: String(row.category || 'accessories'),
+            image: String(row.image || '/images/placeholder-unavailable.svg'),
+            gallery: parseArr(row.gallery),
+            video: String(row.video || ''),
+            desc: String(row.desc || ''),
+            stars: Number(row.stars) || 5,
+            specs: parseArr(row.specs),
+            inStock: row.inStock !== false,
+            promoEligible: row.promoEligible === true || row.promoEligible === 'true',
+          });
+        }
+        setFetchingDirect(false);
+      })
+      .catch(() => {
+        if (!cancelled) setFetchingDirect(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [slug, catalogProduct]);
+
+  const product = catalogProduct || directProduct;
 
   // Gallery State (includes multi-angle + certified used / free-gift bundle photos)
   const galleryImages = useMemo(() => {
@@ -339,6 +398,28 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
   };
 
   if (!product) {
+    if (isLoadingCatalog || fetchingDirect) {
+      return (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-pulse">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+            <div className="aspect-square bg-gray-100 rounded-3xl" />
+            <div className="space-y-4 pt-2">
+              <div className="h-5 w-32 bg-gray-200 rounded-full" />
+              <div className="h-9 w-3/4 bg-gray-200 rounded-xl" />
+              <div className="h-10 w-44 bg-red-100 rounded-xl" />
+              <div className="h-12 w-full bg-gray-200 rounded-2xl mt-4" />
+              <div className="h-12 w-full bg-emerald-100 rounded-2xl" />
+              <div className="space-y-2 pt-4">
+                <div className="h-4 w-full bg-gray-100 rounded" />
+                <div className="h-4 w-5/6 bg-gray-100 rounded" />
+                <div className="h-4 w-4/6 bg-gray-100 rounded" />
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
     return (
       <div className="min-h-[70vh] flex flex-col items-center justify-center p-6 text-center">
         <i className="fa-solid fa-camera-rotate text-5xl text-gray-300 mb-4 animate-spin-slow"></i>
