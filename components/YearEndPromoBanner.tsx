@@ -57,7 +57,7 @@ const YearEndPromoBanner: React.FC<YearEndPromoBannerProps> = ({
             <p className="text-sm sm:text-base text-zinc-200 mt-2.5 leading-relaxed">
               Baisses de prix direct importateur jusqu&apos;à <strong className="text-white">-17 000 DH</strong>,{' '}
               <strong className="text-amber-300">accessoires officiels offerts</strong> (Canon, Sony, Nikon), et{' '}
-              <strong className="text-emerald-400">Atomos Ninja V Occasion à 4 900 DH</strong>.
+              <strong className="text-emerald-400">Atomos Ninja V Occasion à 4 800 DH</strong>.
             </p>
             <div className="flex flex-wrap gap-2.5 mt-5">
               <button
@@ -147,21 +147,21 @@ const YearEndPromoBanner: React.FC<YearEndPromoBannerProps> = ({
             </div>
           </div>
 
-          {/* Card 3: ATOMOS NINJA V (Moniteur Seul) — 4,900 DH */}
+          {/* Card 3: ATOMOS NINJA V (Occasion — Moniteur + Câble + Chargeur + Batterie) — 4,800 DH */}
           <div className="group rounded-2xl bg-zinc-950 border border-red-500/40 hover:border-red-400 overflow-hidden flex flex-col justify-between transition shadow-xl">
             <div>
               <div className="relative aspect-square overflow-hidden bg-black">
                 <img
                   src="/images/promos/promo-atomos-ninja-v-4900.webp"
-                  alt="Atomos Ninja V 5 pouces 4K HDR Moniteur Seul Occasion Certifiée 4900 DH Maroc"
+                  alt="Atomos Ninja V 5 pouces 4K HDR Occasion Certifiée 4800 DH Maroc"
                   loading="lazy"
                   className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
                 />
                 <span className="absolute top-3 left-3 text-[10px] font-black uppercase tracking-wider bg-emerald-600 text-white px-2.5 py-1 rounded-full shadow">
-                  🔥 Occasion • -42%
+                  🔥 Occasion • -44%
                 </span>
                 <span className="absolute bottom-3 right-3 text-xs font-black bg-black/85 text-emerald-400 border border-emerald-500/40 px-2.5 py-1 rounded-lg backdrop-blur-sm">
-                  4 900 DH
+                  4 800 DH
                 </span>
               </div>
               <div className="p-4">
@@ -169,16 +169,16 @@ const YearEndPromoBanner: React.FC<YearEndPromoBannerProps> = ({
                   Atomos Ninja V 5&quot; 4K HDR
                 </h3>
                 <p className="text-xs text-zinc-400 leading-relaxed">
-                  <strong>Moniteur seul</strong> (sans SSD ni pack), état comme neuf testé à Casablanca. Pièce unique.
+                  <strong>Occasion certifiée</strong> avec <strong>moniteur, câble HDMI, chargeur &amp; batterie</strong>. Testé à Casablanca.
                 </p>
               </div>
             </div>
             <div className="px-4 pb-4">
               <Link
-                to="/product/15-atomos-ninja-v-5-4k-hdr-moniteur-seul-occasion-certifiee-comme-neuf"
+                to="/product/15-atomos-ninja-v-5-4k-hdr-moniteur-cable-chargeur-batterie-occasion"
                 className="block w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-extrabold text-xs uppercase tracking-wide text-center transition"
               >
-                Réserver à 4 900 DH →
+                Réserver à 4 800 DH →
               </Link>
             </div>
           </div>

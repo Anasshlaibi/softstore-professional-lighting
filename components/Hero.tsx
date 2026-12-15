@@ -75,16 +75,16 @@ const bhSlides: HeroSlide[] = [
   },
   {
     id: 'atomos-ninja-v-used',
-    tag: '🔥 OCCASION CERTIFIÉE • -42%',
+    tag: '🔥 OCCASION CERTIFIÉE • -44%',
     brandLogo: 'PIÈCE UNIQUE • CASABLANCA',
-    title: 'Atomos Ninja V 5" 4K HDR (Moniteur Seul)',
-    subtitle: '4 900 DH au lieu de 8 500 DH — État 9.5/10 comme neuf, testé par nos techniciens.',
-    desc: 'Moniteur-enregistreur 1000 nits HDR ProRes RAW (vendu en moniteur seul, sans SSD ni pack).',
+    title: 'Atomos Ninja V 5" 4K HDR (Occasion)',
+    subtitle: '4 800 DH au lieu de 8 500 DH — Moniteur + Câble HDMI + Chargeur + Batterie inclus.',
+    desc: 'Moniteur-enregistreur 1000 nits HDR ProRes RAW d’occasion testé à Casablanca, livré prêt à l’emploi avec câble, batterie et chargeur.',
     cardImg: '/images/promos/promo-atomos-ninja-v-4900.webp',
-    priceBadge: '4 900 DH',
-    learnMoreLink: '/product/15-atomos-ninja-v-5-4k-hdr-moniteur-seul-occasion-certifiee-comme-neuf',
-    orderLink: '/product/15-atomos-ninja-v-5-4k-hdr-moniteur-seul-occasion-certifiee-comme-neuf',
-    ctaLabel: 'Réserver à 4 900 DH',
+    priceBadge: '4 800 DH',
+    learnMoreLink: '/product/15-atomos-ninja-v-5-4k-hdr-moniteur-cable-chargeur-batterie-occasion',
+    orderLink: '/product/15-atomos-ninja-v-5-4k-hdr-moniteur-cable-chargeur-batterie-occasion',
+    ctaLabel: 'Réserver à 4 800 DH',
     badgeColor: 'bg-emerald-600',
   },
   {
@@ -119,7 +119,7 @@ const bhSlides: HeroSlide[] = [
 
 const categoryIcons = [
   { id: 'packs', name: 'GearShop Packs', icon: 'fa-boxes-stacked', sub: 'Kits prêts à tourner', scrollTo: 'gearshop-packs', img: '/images/promos/promo-canon-gifts.webp' },
-  { id: 'occasion', name: 'Occasion (-42%)', icon: 'fa-award', sub: 'Atomos 4 900 DH', img: '/images/promos/promo-atomos-ninja-v-4900.webp' },
+  { id: 'occasion', name: 'Occasion (-44%)', icon: 'fa-award', sub: 'Atomos 4 800 DH', img: '/images/promos/promo-atomos-ninja-v-4900.webp' },
   { id: 'Appareils Photo', name: 'Appareils Photo', icon: 'fa-camera', sub: 'Sony, Canon, Nikon', img: '/images/products/canon-eos-r5-mark-ii.webp' },
   { id: 'Objectifs Photo', name: 'Objectifs Photo', icon: 'fa-circle-dot', sub: '7Artisans, Tamron', img: '/images/products/nikon-nikkor-z-50mm-f-1-8-s.webp' },
   { id: 'cinema', name: 'Caméras Cinéma', icon: 'fa-film', sub: 'Sony FX, Canon C50', link: '/cinema-lenses-maroc', img: '/images/products/canon-cinema-eos-c50.webp' },

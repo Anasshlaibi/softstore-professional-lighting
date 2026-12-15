@@ -563,8 +563,10 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                 (product.name || '').toLowerCase().includes('occasion');
               const boxItems: { label: string; highlight?: boolean }[] = isAtomosUsed
                 ? [
-                    { label: 'Moniteur-Enregistreur Atomos Ninja V 5" 4K HDR — Moniteur Seul (État 9.5/10 — Comme Neuf)', highlight: true },
-                    { label: 'Note : SSD, batterie, câbles HDMI et valise non inclus (moniteur seul)' },
+                    { label: 'Moniteur-Enregistreur Atomos Ninja V 5" 4K HDR (Occasion Certifiée — Testé à Casablanca)', highlight: true },
+                    { label: 'Câble HDMI inclus', highlight: true },
+                    { label: 'Batterie NP-F incluse', highlight: true },
+                    { label: 'Chargeur de batterie inclus', highlight: true },
                     { label: 'Certificat de test technique GearShop Casablanca & Facture officielle' },
                   ]
                 : [
