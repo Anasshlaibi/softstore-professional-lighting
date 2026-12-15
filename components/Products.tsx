@@ -85,20 +85,69 @@ const Products: React.FC<ProductsProps> = ({
     return () => clearTimeout(timer);
   }, [globalSearchQuery]);
 
+  // Zero-dead-end smart filter updater:
+  // If switching category leaves 0 products for the currently selected brand (e.g. SmallRig -> Objectifs),
+  // automatically reset brand to 'all'. And vice-versa when picking a brand whose products aren't in the active category.
+  const applySmartFilter = useCallback(
+    (updates: Partial<FilterState>) => {
+      setFilters((prev) => {
+        const next = smartFilterUpdate(prev, updates);
+
+        const matchesBrand = (p: Product, brandFilter: string) => {
+          if (brandFilter === 'all') return true;
+          const bLower = brandFilter.toLowerCase();
+          const attr = extractProductAttributes(p);
+          const nameL = (p.name || '').toLowerCase();
+          if (attr.brand.toLowerCase() === bLower) return true;
+          if (bLower === 'sony' && (attr.mount === 'Sony E' || nameL.includes('sony'))) return true;
+          if (bLower === 'nikon' && (attr.mount === 'Nikon Z' || nameL.includes('nikon'))) return true;
+          if (bLower === 'canon' && (Boolean(attr.mount?.includes('Canon')) || nameL.includes('canon'))) return true;
+          if ((bLower === 'fuji' || bLower === 'fujifilm' || bLower === 'instax') && (attr.brand.toLowerCase() === 'fujifilm' || attr.mount === 'Fuji FX' || nameL.includes('fuji') || nameL.includes('instax') || nameL.includes('mini 12'))) return true;
+          if (bLower === 'panasonic' && (attr.mount === 'L Mount' || attr.mount === 'M43' || nameL.includes('panasonic'))) return true;
+          if (bLower === 'smallrig' && nameL.includes('smallrig')) return true;
+          return false;
+        };
+
+        const countMatches = (f: FilterState) =>
+          products.filter((p) => {
+            const attr = extractProductAttributes(p);
+            if (f.category !== 'all' && !isProductMatchingCategory(p, f.category, attr)) return false;
+            if (f.brand !== 'all' && !matchesBrand(p, f.brand)) return false;
+            if (f.lensType && f.lensType !== 'all' && (attr.product_type !== 'lens' || attr.lens_type !== f.lensType)) return false;
+            return true;
+          }).length;
+
+        if (next.category !== 'all' && next.brand !== 'all' && countMatches(next) === 0) {
+          if (updates.category !== undefined && updates.brand === undefined) {
+            next.brand = 'all';
+          } else if (updates.brand !== undefined && updates.category === undefined) {
+            next.category = 'all';
+            next.lensType = 'all';
+            next.mount = 'all';
+            next.filterDiameter = undefined;
+          }
+        }
+
+        return next;
+      });
+    },
+    [products]
+  );
+
   // Handle incoming props changes (e.g. from Hero category or brand clicks)
   useEffect(() => {
     if (initialCategory && initialCategory !== 'all') {
-      setFilters((prev) => smartFilterUpdate(prev, { category: initialCategory }));
+      applySmartFilter({ category: initialCategory });
       onCategoryConsumed?.();
     }
-  }, [initialCategory, onCategoryConsumed]);
+  }, [initialCategory, onCategoryConsumed, applySmartFilter]);
 
   useEffect(() => {
     if (initialBrand && initialBrand !== 'all') {
-      setFilters((prev) => smartFilterUpdate(prev, { brand: initialBrand }));
+      applySmartFilter({ brand: initialBrand });
       onBrandConsumed?.();
     }
-  }, [initialBrand, onBrandConsumed]);
+  }, [initialBrand, onBrandConsumed, applySmartFilter]);
 
   // Sync state changes back to URL query parameters
   useEffect(() => {
@@ -177,12 +226,14 @@ const Products: React.FC<ProductsProps> = ({
       const bLower = filters.brand.toLowerCase();
       filtered = filtered.filter((p) => {
         const attr = extractProductAttributes(p);
+        const nameL = (p.name || '').toLowerCase();
         if (attr.brand.toLowerCase() === bLower) return true;
-        if (bLower === 'sony' && (attr.mount === 'Sony E' || p.name.toLowerCase().includes('sony'))) return true;
-        if (bLower === 'nikon' && (attr.mount === 'Nikon Z' || p.name.toLowerCase().includes('nikon'))) return true;
-        if (bLower === 'canon' && (Boolean(attr.mount?.includes('Canon')) || p.name.toLowerCase().includes('canon'))) return true;
-        if ((bLower === 'fuji' || bLower === 'fujifilm') && (attr.mount === 'Fuji FX' || p.name.toLowerCase().includes('fuji'))) return true;
-        if (bLower === 'panasonic' && (attr.mount === 'L Mount' || attr.mount === 'M43' || p.name.toLowerCase().includes('panasonic'))) return true;
+        if (bLower === 'sony' && (attr.mount === 'Sony E' || nameL.includes('sony'))) return true;
+        if (bLower === 'nikon' && (attr.mount === 'Nikon Z' || nameL.includes('nikon'))) return true;
+        if (bLower === 'canon' && (Boolean(attr.mount?.includes('Canon')) || nameL.includes('canon'))) return true;
+        if ((bLower === 'fuji' || bLower === 'fujifilm' || bLower === 'instax') && (attr.brand.toLowerCase() === 'fujifilm' || attr.mount === 'Fuji FX' || nameL.includes('fuji') || nameL.includes('instax') || nameL.includes('mini 12'))) return true;
+        if (bLower === 'panasonic' && (attr.mount === 'L Mount' || attr.mount === 'M43' || nameL.includes('panasonic'))) return true;
+        if (bLower === 'smallrig' && nameL.includes('smallrig')) return true;
         return false;
       });
     }
@@ -406,6 +457,7 @@ const Products: React.FC<ProductsProps> = ({
               { id: 'Canon', label: 'Canon', icon: 'fa-camera' },
               { id: 'DJI', label: 'DJI', icon: 'fa-drone' },
               { id: '7Artisans', label: '7Artisans', icon: 'fa-circle-dot' },
+              { id: 'Instax', label: 'Instax / Fuji', icon: 'fa-camera-retro' },
               { id: 'Godox', label: 'Godox', icon: 'fa-bolt' },
               { id: 'SmallRig', label: 'SmallRig', icon: 'fa-cube' },
               ...(showAllBrands || ['hollyland', 'insta360', 'vanguard', 'k&f concept', 'kodak', 'pny'].includes(filters.brand.toLowerCase()) ? [
@@ -422,7 +474,7 @@ const Products: React.FC<ProductsProps> = ({
                 <button
                   key={b.id}
                   type="button"
-                  onClick={() => setFilters({ ...filters, brand: isBrandActive && b.id !== 'all' ? 'all' : b.id })}
+                  onClick={() => applySmartFilter({ brand: isBrandActive && b.id !== 'all' ? 'all' : b.id })}
                   className={`px-3.5 py-1.5 sm:py-2 rounded-xl text-xs font-black transition flex items-center gap-1.5 border shadow-2xs cursor-pointer min-h-[38px] shrink-0 snap-start focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500 ${
                     isBrandActive
                       ? 'bg-gray-900 text-white border-gray-900 shadow-sm'
@@ -482,73 +534,73 @@ const Products: React.FC<ProductsProps> = ({
               id: 'all',
               label: 'Tous les Produits',
               isActive: filters.category === 'all' && !filters.productGroup && (filters.lensType === 'all' || !filters.lensType),
-              onClick: () => setFilters(smartFilterUpdate(filters, { category: 'all', productGroup: undefined, lensType: 'all' })),
+              onClick: () => applySmartFilter({ category: 'all', brand: 'all', productGroup: undefined, lensType: 'all' }),
             },
             {
               id: 'cameras',
               label: '📷 Appareils Photo & Caméras',
               isActive: filters.category.toLowerCase().includes('appareil') || filters.category.toLowerCase().includes('caméra'),
-              onClick: () => setFilters(smartFilterUpdate(filters, { category: 'Appareil Photo', productGroup: undefined, lensType: 'all' })),
+              onClick: () => applySmartFilter({ category: 'Appareil Photo', productGroup: undefined, lensType: 'all' }),
             },
             {
               id: 'lenses',
               label: '🔍 Objectifs Photo',
               isActive: (filters.category.toLowerCase().includes('objectif') || filters.category === 'lenses') && (filters.lensType === 'all' || !filters.lensType),
-              onClick: () => setFilters(smartFilterUpdate(filters, { category: 'Objectifs', productGroup: undefined, lensType: 'all' })),
+              onClick: () => applySmartFilter({ category: 'Objectifs', productGroup: undefined, lensType: 'all' }),
             },
             {
               id: 'cinema',
               label: '🎬 Lentilles Cinéma',
               isActive: filters.lensType === 'cinema',
-              onClick: () => setFilters(smartFilterUpdate(filters, { category: 'Objectifs', lensType: 'cinema', productGroup: undefined })),
+              onClick: () => applySmartFilter({ category: 'Objectifs', lensType: 'cinema', productGroup: undefined }),
             },
             {
               id: 'lighting',
               label: '💡 Éclairage & Flash Godox',
               isActive: filters.category.toLowerCase().includes('éclairage') || filters.category.toLowerCase().includes('flash') || filters.category === 'studio',
-              onClick: () => setFilters(smartFilterUpdate(filters, { category: 'Éclairage & Flash', productGroup: undefined, lensType: 'all' })),
+              onClick: () => applySmartFilter({ category: 'Éclairage & Flash', productGroup: undefined, lensType: 'all' }),
             },
             {
               id: 'rigging',
               label: '🧰 Cages & Rigging SmallRig',
               isActive: filters.brand.toLowerCase() === 'smallrig' || filters.category.toLowerCase().includes('cage'),
-              onClick: () => setFilters(smartFilterUpdate(filters, { category: 'Sacs & Accessoires', brand: 'SmallRig', productGroup: undefined, lensType: 'all' })),
+              onClick: () => applySmartFilter({ category: 'all', brand: 'SmallRig', productGroup: undefined, lensType: 'all' }),
             },
             {
               id: 'stabilizers',
               label: '📐 Stabilisateurs & Trépieds',
               isActive: filters.category.toLowerCase().includes('stabilisateur') || filters.category.toLowerCase().includes('trépied'),
-              onClick: () => setFilters(smartFilterUpdate(filters, { category: 'Stabilisateurs & Trépieds', productGroup: undefined, lensType: 'all' })),
+              onClick: () => applySmartFilter({ category: 'Stabilisateurs & Trépieds', productGroup: undefined, lensType: 'all' }),
             },
             {
               id: 'audio',
               label: '🎙️ Audio & Micros Hollyland',
               isActive: filters.category.toLowerCase().includes('audio') || filters.category.toLowerCase().includes('micro'),
-              onClick: () => setFilters(smartFilterUpdate(filters, { category: 'Audio & Micros', productGroup: undefined, lensType: 'all' })),
+              onClick: () => applySmartFilter({ category: 'Audio & Micros', productGroup: undefined, lensType: 'all' }),
             },
             {
               id: 'filters',
               label: '🔘 Filtres ND & CPL',
               isActive: filters.category.toLowerCase().includes('filtr'),
-              onClick: () => setFilters(smartFilterUpdate(filters, { category: 'Filtres', productGroup: undefined, lensType: 'all' })),
+              onClick: () => applySmartFilter({ category: 'Filtres', productGroup: undefined, lensType: 'all' }),
             },
             {
               id: 'bags',
               label: '🎒 Sacs & Valises Vanguard',
               isActive: filters.brand.toLowerCase() === 'vanguard',
-              onClick: () => setFilters(smartFilterUpdate(filters, { category: 'Sacs & Accessoires', brand: 'Vanguard', productGroup: undefined, lensType: 'all' })),
+              onClick: () => applySmartFilter({ category: 'Sacs & Accessoires', brand: 'Vanguard', productGroup: undefined, lensType: 'all' }),
             },
             {
               id: 'occasions',
               label: '♻️ Occasions',
               isActive: filters.productGroup === 'used',
-              onClick: () => setFilters(smartFilterUpdate(filters, { category: 'all', productGroup: 'used', lensType: 'all' })),
+              onClick: () => applySmartFilter({ category: 'all', brand: 'all', productGroup: 'used', lensType: 'all' }),
             },
             {
               id: 'location',
               label: '🏷️ Location',
               isActive: filters.productGroup === 'rental',
-              onClick: () => setFilters(smartFilterUpdate(filters, { category: 'all', productGroup: 'rental', lensType: 'all' })),
+              onClick: () => applySmartFilter({ category: 'all', brand: 'all', productGroup: 'rental', lensType: 'all' }),
             },
           ].map((pill) => (
             <button

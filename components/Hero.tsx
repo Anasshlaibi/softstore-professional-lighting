@@ -125,7 +125,7 @@ const categoryIcons = [
   { id: 'cinema', name: 'Caméras Cinéma', icon: 'fa-film', sub: 'Sony FX, Canon C50', link: '/cinema-lenses-maroc', img: '/images/products/canon-cinema-eos-c50.webp' },
   { id: 'Éclairage', name: 'Éclairage Studio', icon: 'fa-lightbulb', sub: 'LED COB, Softbox', img: '/images/products/ym-350.webp' },
   { id: 'Filtres', name: 'Filtres & Audio', icon: 'fa-sliders', sub: 'K&F Concept, Røde', link: '/categorie/filtres-optiques', img: '/images/products/hollyland-microphone-sans-fil-lark-a1-combo-usb-c-rx-lightning-rx-charging-case.webp' },
-  { id: 'Stabilisateurs', name: 'DJI & Instax', icon: 'fa-wand-magic-sparkles', sub: 'Osmo, Instax 949 DH', img: '/images/products/fujifilm-instax-mini-12-bleu.webp' },
+  { id: 'Instax', name: 'DJI & Instax', icon: 'fa-wand-magic-sparkles', sub: 'Osmo, Instax 949 DH', img: '/images/products/fujifilm-instax-mini-12-bleu.webp' },
 ];
 
 const Hero: React.FC<HeroProps> = ({ siteConfig, onSelectCategory }) => {

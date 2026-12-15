@@ -77,7 +77,7 @@ export function extractProductAttributes(p: Product): ProductAttributes {
       brand = 'Canon';
     } else if ((nameLower.includes('nikon') || cat.includes('nikon')) && !nameLower.includes('nikon z') && !nameLower.includes('(z mount)') && !nameLower.includes('for nikon')) {
       brand = 'Nikon';
-    } else if (nameLower.includes('fuji') || nameLower.includes('fujifilm') || cat.includes('fuji')) {
+    } else if (nameLower.includes('fuji') || nameLower.includes('fujifilm') || nameLower.includes('instax') || nameLower.includes('mini 12') || cat.includes('fuji')) {
       brand = 'Fujifilm';
     } else if (nameLower.includes('panasonic') || nameLower.includes('lumix') || cat.includes('panasonic')) {
       brand = 'Panasonic';
@@ -89,9 +89,11 @@ export function extractProductAttributes(p: Product): ProductAttributes {
   // 2. PRODUCT TYPE DETECTION (Strict separation of lenses vs non-lenses)
   let product_type: ProductAttributes['product_type'] = pRecord.product_type as ProductAttributes['product_type'];
   if (!product_type) {
-    // Explicit non-lens indicators
+    // Explicit non-lens indicators (catch SmallRig cages/supports/matte boxes BEFORE light & camera!)
     if (nameLower.includes('adapter') || nameLower.includes('adaptateur') || nameLower.includes('bague d\'adaptation')) {
       product_type = 'adapter';
+    } else if (nameLower.includes('smallrig') || nameLower.includes('cage') || nameLower.includes('matte box') || nameLower.includes('support objectif') || nameLower.includes('support camera')) {
+      product_type = 'accessory';
     } else if (nameLower.includes('filter') || nameLower.includes('filtre') || nameLower.includes('vnd') || nameLower.includes('black mist') || nameLower.includes('uv filter') || nameLower.includes('cpl') || cat.includes('filtre')) {
       product_type = 'filter';
     } else if (cat.includes('studio') || cat.includes('éclairage') || cat.includes('eclairage') || cat.includes('portable') || cat.includes('flash') || cat.includes('tube led') || cat.includes('boite à lumière') || nameLower.includes('light') || nameLower.includes('spotlight') || nameLower.includes('led') || nameLower.includes('bkl') || nameLower.includes('softbox') || nameLower.includes('flash') || nameLower.includes('lux') || nameLower.includes('sl60') || nameLower.includes('godox')) {
@@ -366,6 +368,15 @@ export function isProductMatchingCategory(
     );
   }
 
+  if (catLower.includes('instax')) {
+    return (
+      pNameLower.includes('instax') ||
+      pNameLower.includes('mini 12') ||
+      pNameLower.includes('osmo') ||
+      pNameLower.includes('dji')
+    );
+  }
+
   if (
     catLower.includes('sac') ||
     catLower.includes('accessoire') ||
@@ -377,12 +388,16 @@ export function isProductMatchingCategory(
       pCatLower.includes('sac') ||
       pCatLower.includes('valise') ||
       pCatLower.includes('cage') ||
+      pCatLower.includes('support') ||
       pCatLower.includes('accessoire') ||
       pCatLower.includes('accessor') ||
       pCatLower.includes('carte') ||
       pCatLower.includes('batterie') ||
       pCatLower.includes('adaptateur') ||
       pCatLower.includes('bague') ||
+      pNameLower.includes('smallrig') ||
+      pNameLower.includes('cage') ||
+      pNameLower.includes('matte box') ||
       attr.product_type === 'accessory' ||
       attr.product_type === 'adapter'
     );
