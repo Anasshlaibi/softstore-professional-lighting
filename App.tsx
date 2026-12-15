@@ -250,9 +250,30 @@ const App: React.FC = () => {
       }
     };
 
-    loadProducts();
+    // Priority-First Loading:
+    // If landing directly on a product page (e.g. from Meta/Instagram Ads), let ProductDetailPage
+    // load THAT single product + its hero photo first with 100% bandwidth, then hydrate the
+    // remaining 370+ products silently in the background.
+    const isDirectProductLanding =
+      typeof window !== 'undefined' &&
+      (window.location.pathname.startsWith('/product/') ||
+        window.location.pathname.startsWith('/produit/'));
+
+    let bgTimer: ReturnType<typeof setTimeout> | null = null;
+    if (isDirectProductLanding) {
+      bgTimer = setTimeout(() => {
+        loadProducts();
+      }, 900);
+    } else {
+      loadProducts();
+    }
+
     initAttributionTracker();
-    return initWhatsAppLeadTracking();
+    const cleanupWa = initWhatsAppLeadTracking();
+    return () => {
+      if (bgTimer) clearTimeout(bgTimer);
+      cleanupWa?.();
+    };
   }, []);
 
   const slugify = (text: string) => {

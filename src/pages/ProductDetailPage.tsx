@@ -590,6 +590,9 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                   src={currentImage}
                   alt={`${product.name} - Matériel Photo Maroc`}
                   title={`${product.name} - GearShop Maroc`}
+                  loading="eager"
+                  fetchPriority="high"
+                  decoding="sync"
                   className={`max-w-full max-h-full object-contain transition-transform duration-200 ${
                     isZoomed ? 'scale-160' : 'scale-100'
                   }`}
