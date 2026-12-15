@@ -619,7 +619,7 @@ export const defaultProducts: Product[] = [
     inStock: true,
     isPreorder: true,
     search_aliases: ['dji osmo pocket 4 pro', 'osmo pocket 4p', 'dji pocket 4', 'osmo pocket 4', 'pocket 4 pro', 'pocket 4']
-  }
+  },
   {
     id: 1025,
     name: 'AF135mm F1.8 Sony (E Mount) - Black',

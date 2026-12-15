@@ -120,8 +120,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
           });
         }
         setFetchingDirect(false);
-      })
-      .catch(() => {
+      }, () => {
         if (!cancelled) setFetchingDirect(false);
       });
 
