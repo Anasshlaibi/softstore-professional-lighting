@@ -148,6 +148,21 @@ export function trackCheckoutStarted(
   });
 }
 
+export function trackPurchase(
+  transactionId: string,
+  value: number,
+  shipping: number,
+  items: GA4EcommerceItem[]
+) {
+  sendEvent('purchase', {
+    transaction_id: transactionId,
+    currency: 'MAD',
+    value,
+    shipping,
+    items,
+  });
+}
+
 export function trackSelectItem(item: GA4EcommerceItem, listName = 'Catalog') {
   sendEvent('select_item', {
     item_list_name: listName,

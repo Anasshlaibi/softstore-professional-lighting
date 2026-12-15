@@ -4,7 +4,7 @@ import { useCart } from '../src/context/CartContext';
 import { supabase } from '../src/lib/supabase';
 import { saveErpDocumentToSupabase, subscribeNewsletter } from '../src/services/leadService';
 import { sendMetaCapiEvent } from '../src/services/metaCapiService';
-import { trackCheckoutStarted, trackWhatsAppLead } from '../src/services/googleAnalytics';
+import { trackCheckoutStarted, trackPurchase, trackWhatsAppLead } from '../src/services/googleAnalytics';
 import { openAndPrintDevisOrInvoice, ErpDocumentPayload } from '../src/utils/devisInvoiceGenerator';
 
 interface CheckoutModalProps {
@@ -325,6 +325,18 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({
         itemName: cartItems.map(item => item.name).join(', '),
         value: total,
       });
+      trackPurchase(
+        commandId,
+        total,
+        shipping,
+        cartItems.map(item => ({
+          item_id: String(item.id),
+          item_name: item.name,
+          item_category: item.category,
+          price: item.price,
+          quantity: item.qty,
+        }))
+      );
     } catch (trackErr) {
       console.error('Tracking error:', trackErr);
     }
