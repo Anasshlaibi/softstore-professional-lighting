@@ -63,7 +63,7 @@ export const ErpDevisFactureManager: React.FC<ErpDevisFactureManagerProps> = ({
   ]);
 
   const [discountPercent, setDiscountPercent] = useState<number>(0);
-  const [taxMode, setTaxMode] = useState<'ttc_includes_20' | 'ht_plus_20' | 'exempt_0'>('ht_plus_20');
+  const [taxMode, setTaxMode] = useState<'ttc_includes_20' | 'ht_plus_20' | 'exempt_0'>('ttc_includes_20');
   const [customShipping, setCustomShipping] = useState<string>('0');
   const [paymentMethod, setPaymentMethod] = useState<string>(
     'Virement Bancaire / Chèque Certifié / Paiement à la livraison'

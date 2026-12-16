@@ -2,6 +2,26 @@ import { supabase } from '../lib/supabase';
 import { Product } from '../../App';
 import { defaultProducts } from '../../data/products';
 
+
+export function resolveProductImageOverride(
+  id: number,
+  image: string,
+  gallery: string[]
+): { image: string; gallery: string[] } {
+  const OVERRIDES: Record<number, { bad: string; fixed: string }> = {
+    6114: { bad: "/images/products/sony-cinema-line-fx3.webp", fixed: "/images/products/sony-cinema-line-fx5.jpg" },
+    6115: { bad: "/images/products/sony-cinema-line-fx3.webp", fixed: "/images/products/sony-dvf-el1.jpg" },
+  };
+  const rule = OVERRIDES[id];
+  if (!rule) return { image, gallery };
+  const fixedImage = !image || image === rule.bad ? rule.fixed : image;
+  const fixedGallery =
+    gallery.length === 0
+      ? [fixedImage]
+      : gallery.map((g) => (g === rule.bad ? rule.fixed : g));
+  return { image: fixedImage, gallery: fixedGallery };
+}
+
 export async function fetchSupabaseProducts(): Promise<Product[]> {
   try {
     const fetchPromise = supabase
@@ -58,8 +78,7 @@ export async function fetchSupabaseProducts(): Promise<Product[]> {
         oldPrice: row.oldprice || row.oldPrice ? Number(row.oldprice || row.oldPrice) : undefined,
         rentPrice: row.rentprice || row.rentPrice ? Number(row.rentprice || row.rentPrice) : undefined,
         category: String(row.category || 'accessories'),
-        image: String(row.image || ''),
-        gallery: gallery,
+        ...resolveProductImageOverride(id, String(row.image || ''), gallery),
         video: String(row.video || ''),
         desc: String(row.desc || ''),
         stars: Number(row.stars) || 5,

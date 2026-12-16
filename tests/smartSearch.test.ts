@@ -176,6 +176,163 @@ describe('STEP 2 & 3 — Normalization, Synonyms, Aliases, Mounts, Strict Number
     expect(res.popularCategories.length).toBeGreaterThan(0);
   });
 
+  it('ranks Sony Cinema Line FX3 #1 for "sony fx3", "fx3", "fx 3", "sonny fx3" and finds FX line for "sony fx"', () => {
+    const fxCatalog: Product[] = [
+      ...catalog.filter((p) => ![5119, 5120, 5114, 5999].includes(p.id)),
+      {
+        id: 5119,
+        name: 'Sony ILME-FX2',
+        category: 'Appareil Photo',
+        price: 29900,
+        image: '/images/products/fx2.webp',
+        gallery: [],
+        stars: 5,
+        inStock: true,
+        desc: 'Caméra cinéma Sony FX2',
+        specs: ['Sony E'],
+      },
+      {
+        id: 5120,
+        name: 'Sony Cinema Line FX3',
+        category: 'Appareil Photo',
+        price: 39900,
+        image: '/images/products/fx3.webp',
+        gallery: [],
+        stars: 5,
+        inStock: true,
+        desc: 'Caméra plein format Sony FX3',
+        specs: ['Sony E'],
+      },
+      {
+        id: 5114,
+        name: 'Sony Cinema Line FX30',
+        category: 'Appareil Photo',
+        price: 21900,
+        image: '/images/products/fx30.webp',
+        gallery: [],
+        stars: 5,
+        inStock: true,
+        desc: 'Caméra APS-C Sony FX30',
+        specs: ['Sony E'],
+      },
+      {
+        id: 5999,
+        name: 'SmallRig Cage pour Sony FX3 / FX30',
+        category: 'Accessoires',
+        price: 1100,
+        image: '/images/products/cage.webp',
+        gallery: [],
+        stars: 5,
+        inStock: true,
+        desc: 'Cage SmallRig pour Sony FX3',
+        specs: [],
+      },
+    ];
+
+    for (const q of ['sony fx3', 'fx3', 'fx 3', 'sonny fx3', 'sonyfx3', 'ilme-fx3']) {
+      const res = smartSearch(fxCatalog, q);
+      expect(res.results.length, `Expected results for "${q}"`).toBeGreaterThan(0);
+      expect(res.results[0].product.id, `Expected Sony Cinema Line FX3 #1 for "${q}"`).toBe(5120);
+    }
+
+    const prefixRes = smartSearch(fxCatalog, 'sony fx');
+    const prefixIds = prefixRes.results.slice(0, 3).map((r) => r.product.id);
+    expect(prefixIds).toContain(5120);
+    expect(prefixIds).toContain(5119);
+    expect(prefixIds).toContain(5114);
+    expect(prefixIds).not.toContain(5999);
+  });
+
+  it('handles universal model codes, zoom spaces, and camera-over-accessory ranking across all brands', () => {
+    const mock = (id: number, name: string, category: string): Product => ({
+      id,
+      name,
+      category,
+      price: 5000,
+      image: '/images/products/test.webp',
+      gallery: [],
+      stars: 5,
+      inStock: true,
+      desc: name,
+      specs: [],
+    });
+
+    const broadCatalog: Product[] = [
+      mock(6002, 'Canon Cinema EOS C50', 'Appareil Photo'),
+      mock(6031, 'Smallrig Cage Protege Camera Canon EOS C50', 'Caméra'),
+      mock(6003, 'Canon Cinema EOS R5 C', 'Appareil Photo'),
+      mock(6100, 'Canon PowerShot G7 X Mark III Silver', 'Appareil Photo'),
+      mock(5054, 'Insta360 X5 Kit Standard 360 (Noir)', 'Caméra'),
+      mock(5047, 'Insta360 X5 Lens Cap CINSBAHL', 'Accessoires'),
+      mock(5048, 'Insta360 X5 Utility Frame CINSBAHN', 'Accessoires'),
+      mock(5062, 'Insta360 X5 Carry Case CINSBAMC', 'Sac & Valise'),
+      mock(6137, 'Godox Flash Autonome AD200Pro II', 'Flash'),
+      mock(5039, 'Godox Flash Appareil Photo Sony TTL V860III', 'Flash'),
+      mock(6142, 'Godox Flash Appareil Photo Sony V1Pro', 'Flash'),
+      mock(6154, 'Godox Lampe LED Portable Bicolore Kit ML100Bi K1', 'portable'),
+      mock(5135, 'Sony FE 24-70mm F2.8 GM', 'Objectif'),
+      mock(6025, 'DJI Osmo Mobile 7 Stabilisateur Smartphone', 'Stabilisateur'),
+      mock(5043, 'Hollyland Microphone Sans fil LARK A1 Combo', 'Microphone'),
+      mock(15, 'Atomos Ninja V 5" 4K HDR (Moniteur + Câble + Chargeur + Batterie) - Occasion', 'occasion'),
+      mock(1, 'YM 350', 'studio'),
+      mock(3, 'BKL 400Bi Éclairage Studio Bi-Color 400W', 'studio'),
+    ];
+
+    expect(smartSearch(broadCatalog, 'canon c50').results[0].product.id).toBe(6002);
+    expect(smartSearch(broadCatalog, 'canon r5c').results[0].product.id).toBe(6003);
+    expect(smartSearch(broadCatalog, 'canon g7x').results[0].product.id).toBe(6100);
+    expect(smartSearch(broadCatalog, 'insta360 x5').results[0].product.id).toBe(5054);
+    expect(smartSearch(broadCatalog, 'x5').results[0].product.id).toBe(5054);
+    expect(smartSearch(broadCatalog, 'godox ad200').results[0].product.id).toBe(6137);
+    expect(smartSearch(broadCatalog, 'godox v860').results[0].product.id).toBe(5039);
+    expect(smartSearch(broadCatalog, 'godox v1 pro').results[0].product.id).toBe(6142);
+    expect(smartSearch(broadCatalog, 'godox ml100').results[0].product.id).toBe(6154);
+    expect(smartSearch(broadCatalog, '24 70 sony').results[0].product.id).toBe(5135);
+    expect(smartSearch(broadCatalog, 'om7').results[0].product.id).toBe(6025);
+    expect(smartSearch(broadCatalog, 'larka1').results[0].product.id).toBe(5043);
+    expect(smartSearch(broadCatalog, 'ninja 5').results[0].product.id).toBe(15);
+    expect(smartSearch(broadCatalog, 'ym350').results[0].product.id).toBe(1);
+    expect(smartSearch(broadCatalog, 'bkl400').results[0].product.id).toBe(3);
+  });
+
+  it('suggests similar IN-STOCK products when a searched product is unavailable or out of stock', () => {
+    const mock = (id: number, name: string, category: string, price: number, inStock = true): Product => ({
+      id,
+      name,
+      category,
+      price,
+      image: '/images/products/test.webp',
+      gallery: [],
+      stars: 5,
+      inStock,
+      desc: name,
+      specs: [],
+    });
+
+    const testCat: Product[] = [
+      mock(5120, 'Sony Cinema Line FX3', 'Appareil Photo', 39900, false), // OUT OF STOCK
+      mock(5114, 'Sony Cinema Line FX30', 'Appareil Photo', 21900, true),
+      mock(5119, 'Sony ILME-FX2', 'Appareil Photo', 29900, true),
+      mock(5115, 'Sony Alpha 7 IV', 'Appareil Photo', 26900, true),
+      mock(5155, 'Vanguard Trépied VESTA 233AP', 'Trépied', 990, true),
+    ];
+
+    // Case 1: Product exists in catalog but is OUT OF STOCK -> similarInStockProducts populated with Sony cameras (not tripod)
+    const oosRes = smartSearch(testCat, 'sony fx3');
+    expect(oosRes.results[0].product.id).toBe(5120);
+    expect(oosRes.similarInStockProducts.length).toBeGreaterThan(0);
+    expect(oosRes.similarInStockProducts.every((p) => p.inStock)).toBe(true);
+    expect(oosRes.similarInStockProducts.map((p) => p.id)).toContain(5114);
+    expect(oosRes.similarInStockProducts.map((p) => p.id)).not.toContain(5155);
+
+    // Case 2: Product does NOT exist in catalog ("sony fx6") -> fallbackProducts suggests in-stock Sony cameras first
+    const missingRes = smartSearch(testCat, 'sony fx6');
+    expect(missingRes.totalCount).toBe(0);
+    expect(missingRes.fallbackProducts.length).toBeGreaterThan(0);
+    expect(missingRes.fallbackProducts[0].name.toLowerCase()).toContain('sony');
+    expect(missingRes.fallbackProducts[0].inStock).toBe(true);
+  });
+
   it('has clean local product image paths in fallback defaultProducts', () => {
     const broken = defaultProducts.filter(
       (p) =>

@@ -1,5 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { sendProEmail } from './_lib/mailer';
+import { sendProEmail, MailAttachment } from './_lib/mailer';
+import { buildDevisDocxBuffer } from './_lib/devisDocxBuilder';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PRIMARY_RECIPIENT = 'anasshlaibi@gmail.com';
@@ -189,15 +190,35 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     </div>
   </div>`;
 
-  const attachments = devisHtml
-    ? [
-        {
-          filename: `Devis-${docNumber}.html`,
-          content: devisHtml,
-          contentType: 'text/html; charset=utf-8',
-        },
-      ]
-    : undefined;
+  const attachments: MailAttachment[] = [];
+  try {
+    const docxBuffer = await buildDevisDocxBuffer({
+      docNumber,
+      clientName,
+      clientEmail,
+      clientPhone,
+      clientCompany,
+      clientIce,
+      clientCity,
+      notes,
+      catalogItems,
+      customItems,
+    });
+    attachments.push({
+      filename: `Devis-${docNumber}.docx`,
+      content: docxBuffer,
+      contentType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    });
+  } catch (docxErr) {
+    console.error('DOCX generation error (non-blocking):', docxErr);
+  }
+  if (devisHtml) {
+    attachments.push({
+      filename: `Devis-${docNumber}.html`,
+      content: devisHtml,
+      contentType: 'text/html; charset=utf-8',
+    });
+  }
 
   const result = await sendProEmail({
     from: 'GearShop Maroc <gearshop@verdanove.ma>',
@@ -205,7 +226,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     replyTo: EMAIL_RE.test(clientEmail) ? clientEmail : undefined,
     subject,
     html,
-    attachments,
+    attachments: attachments.length > 0 ? attachments : undefined,
   });
 
   if (!result.ok) {

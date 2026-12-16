@@ -52,6 +52,8 @@ export interface SmartSearchResponse {
   matchingBrands: SuggestedFacet[];
   /** Populated when results is empty so the UI never displays a blank page */
   fallbackProducts: Product[];
+  /** Populated when the top searched product is out of stock — suggests in-stock similar alternatives */
+  similarInStockProducts: Product[];
   popularCategories: Array<{ label: string; category: string; count: number }>;
 }
 
@@ -109,20 +111,29 @@ export function normalizeText(raw: string): string {
   // Normalize K&F variants
   s = s.replace(/\bk\s*&\s*f\b/g, 'kf');
   s = s.replace(/\bk\s+f\b/g, 'kf');
-  // Normalize aperture/decimal commas & slashes: f/1,8 or f 1.8 or f1,8 -> f1.8
+  // Normalize aperture/decimal commas & slashes: f/1,8 or f 1.8 or f1,8 -> f1.8; f/4g -> f4 g
   s = s.replace(/\b([ft])\s*\/?\s*(\d+)[,.](\d+)\b/g, '$1$2.$3');
+  s = s.replace(/\bf\s*\/?\s*(\d+(?:\.\d+)?)\s*g\b/g, 'f$1 g');
   // Normalize standalone decimal commas: 2,8 -> 2.8
   s = s.replace(/(\d+),(\d+)/g, '$1.$2');
   // Normalize focal/diameter unit spacing: "35 mm" -> "35mm", "82 mm" -> "82mm"
   s = s.replace(/\b(\d+(?:\.\d+)?)\s+mm\b/g, '$1mm');
+  // Fix known catalog glued typos ("photomf-r76" -> "photo mf-r76")
+  s = s.replace(/\bphotomf\b/g, 'photo mf');
   // Keep alphanumeric, dots inside numbers/apertures, hyphens in ranges, Arabic, spaces
   s = s.replace(/[^a-z0-9.\u0600-\u06FF\s-]/g, ' ');
   // Replace hyphens not between two digits (keep 24-70, 28-70, 16-50, nd2-32) with spaces
   s = s.replace(/(?<!\d)-|-(?!\d)/g, ' ');
   // Remove trailing/isolated dots
   s = s.replace(/(?<!\d)\.(?!\d)/g, ' ');
-  // Split glued prefix "af35mm" -> "af 35mm", "af50mm" -> "af 50mm", "af135mm" -> "af 135mm"
-  s = s.replace(/\baf(\d+mm)\b/g, 'af $1');
+  // Split glued lens/mount prefixes: "af35mm" -> "af 35mm", "rf24-50" -> "rf 24-50", "e35mm" -> "e 35mm", "fe50mm" -> "fe 50mm"
+  s = s.replace(/\b(af|fe|rf|ef|e)(\d+(?:-\d+)?mm)\b/g, '$1 $2');
+  s = s.replace(/\b(rf|ef|fe)(\d+-\d+)\b/g, '$1 $2');
+  // Normalize common zoom ranges typed with a space ("24 70" -> "24-70", "70 200" -> "70-200")
+  s = s.replace(
+    /\b(10 20|12 24|14 30|15 35|16 35|16 50|16 55|18 45|18 55|18 105|18 135|18 150|24 50|24 70|24 105|24 120|24 200|28 70|28 75|70 200|100 400|100 500)(mm)?\b/g,
+    (_, pair: string, mm?: string) => `${pair.replace(' ', '-')}${mm || ''}`
+  );
   // Collapse whitespace
   s = s.replace(/\s+/g, ' ').trim();
   return s;
@@ -182,16 +193,16 @@ export function detectGearRole(product: Product): GearRole {
   const attrs = extractProductAttributes(product);
 
   // Accessories/consumables MUST be caught BEFORE camera/lens so cages, batteries,
-  // films, bags, and adapters never masquerade as primary cameras or lenses!
+  // films, bags, cases, frames, sticks, and adapters never masquerade as primary cameras or lenses!
   if (
-    /\b(cage|rig|poignee|handle|support|plate|clamp|smallrig)\b/.test(nameL) ||
+    /\b(cage|rig|poignee|handle|support|plate|clamp|smallrig|lens cap|utility frame|cold shoe|selfie stick|perche|ventouse|strap|matte box|viseur|porte cles|keychain|kit de remplacement|camera case|carry case|declencheur|trigger|parapluie|reflecteur)\b/.test(nameL) ||
     catL.includes('cage') ||
     catL.includes('support')
   ) {
     return 'accessory';
   }
   if (
-    /\b(batterie|battery|chargeur|charger|np f|v mount|vmount|carte memoire|sd card|cfexpress|microsd)\b/.test(nameL) ||
+    /\b(batterie|battery|chargeur|charger|lecteur|np f|v mount|vmount|carte memoire|sd card|cfexpress|microsd)\b/.test(nameL) ||
     catL.includes('batterie') ||
     catL.includes('carte')
   ) {
@@ -205,7 +216,7 @@ export function detectGearRole(product: Product): GearRole {
     return 'accessory';
   }
   if (
-    /\b(adapter|adaptateur|bague|step up|step down)\b/.test(nameL) ||
+    /\b(adapter|adaptateur|bague|step up|step down|ftz|teleconvertisseur)\b/.test(nameL) ||
     attrs.product_type === 'adapter'
   ) {
     return 'accessory';
@@ -230,7 +241,7 @@ export function detectGearRole(product: Product): GearRole {
     return 'filter';
   }
   if (
-    /\b(stabilisateur|gimbal|ronin|rs3|rs4|flow 2|flow)\b/.test(nameL) ||
+    /\b(stabilisateur|gimbal|ronin|rs3|rs4|flow 2|flow|osmo mobile)\b/.test(nameL) ||
     catL.includes('stabilisateur')
   ) {
     return 'gimbal';
@@ -245,7 +256,7 @@ export function detectGearRole(product: Product): GearRole {
     return 'audio';
   }
   if (
-    /\b(flash|softbox|projecteur|led|tube lumineux|spotlight|panel|panneau|litemons|godox|sl60|vl300|ym 350|yb 300r|yb 100r|bkl400|y300s|s100)\b/.test(nameL) ||
+    /\b(flash|softbox|projecteur|led|tube lumineux|spotlight|panel|panneau|anneau lumineux|litemons|godox|sl60|vl300|ym 350|yb 300r|yb 100r|bkl 400bi|bkl400|y300s|s100w|p 60s|p 500)\b/.test(nameL) ||
     catL.includes('flash') ||
     catL.includes('lumiere') ||
     catL.includes('eclairage') ||
@@ -260,7 +271,7 @@ export function detectGearRole(product: Product): GearRole {
   if (
     catL.includes('appareil photo') ||
     catL.includes('camera') ||
-    /\b(alpha 7|alpha 6700|alpha 6400|a7s|fx3|fx30|fx6|zv e|eos r|nikon z\d|nikon zr|coolpix|osmo pocket|pocket 3|pocket 4|instax|x5|ace pro|hero|gopro|lumix|dc8200|boitier)\b/.test(nameL) ||
+    /\b(alpha 7|alpha 6700|alpha 6600|alpha 6400|6400k|a7s|fx2|fx3|fx30|fx5|fx6|zv e|eos r|r5 c|c50|2000d|powershot|g7 x|v10|camescope|xa60|xa65|xa70|xa75|nikon z\d|nikon zr|coolpix|p950|p1100|osmo pocket|pocket 3|pocket 4|instax|pixpro|dc5200|dc8200|x5|x4|ace pro|go 3s|go ultra|luna ultra|link 2|hero|gopro|lumix|boitier)\b/.test(nameL) ||
     attrs.product_type === 'camera'
   ) {
     return 'camera';
@@ -410,8 +421,24 @@ export function getOrBuildSearchIndex(products: Product[]): SearchIndex {
       : '';
     const descNorm = normalizeText(product.desc || '').slice(0, 320);
 
-    const nameTokens = nameNorm.split(' ').filter(Boolean);
-    const coreText = `${nameNorm} ${brandNorm} ${mountNorm} ${categoryNorm} ${aliasText}`.trim();
+    const baseNameTokens = nameNorm.split(' ').filter(Boolean);
+    // Universal model-code stem extraction:
+    // "ad200pro" -> also index "ad200", "v860iii" -> "v860", "ml100bi" -> "ml100",
+    // "la300r" -> "la300", "lc500r" -> "lc500", "sk300iii" -> "sk300", "bkl400bi" -> "bkl400", "v1pro" -> "v1"
+    const derivedModelStems: string[] = [];
+    for (const nt of baseNameTokens) {
+      const m = nt.match(/^([a-z]{1,3}\d{1,4})(pro|bi|bm|iii|ii|r|d|w|s|k|v|c|a|m|h|t|g)$/);
+      if (m && m[1].length >= 2) {
+        derivedModelStems.push(m[1]);
+      }
+      // Also split glued number+color/unit like "21gris" -> "21", "gris"
+      const numWord = nt.match(/^(\d{2,4})([a-z]{3,})$/);
+      if (numWord && numWord[2] !== 'mm' && numWord[2] !== 'gb' && numWord[2] !== 'cm') {
+        derivedModelStems.push(numWord[1], numWord[2]);
+      }
+    }
+    const nameTokens = Array.from(new Set([...baseNameTokens, ...derivedModelStems]));
+    const coreText = `${nameNorm} ${derivedModelStems.join(' ')} ${brandNorm} ${mountNorm} ${categoryNorm} ${aliasText}`.trim();
     const fullTextNorm = `${coreText} ${specsText} ${descNorm}`.trim();
 
     const tokenSet = new Set<string>(coreText.split(' ').filter(Boolean));
@@ -670,9 +697,9 @@ function analyzeQuery(rawQuery: string, vocabulary: Set<string>): ParsedQuery {
     intendedRoles.add('accessory');
   }
 
-  // Camera model detection even when user doesn't type "camera" (e.g. "sonny a7 iv", "a7m4", "nikon zr", "osmo poket 3", "instax mini")
+  // Camera model detection even when user doesn't type "camera"
   const hasCameraModelSignal =
-    /\b(alpha 7|alpha 6700|alpha 6400|a7s|fx3|fx30|fx6|zv e|eos r|r5|r6|r50|r10|r100|nikon zr|z30|z50|z5|z6|z7|z8|z9|coolpix|pocket 3|pocket 4|instax|x5|gopro)\b/.test(
+    /\b(alpha 7|alpha 6700|alpha 6600|alpha 6400|6400k|a7s|a7r|a7c|fx|fx2|fx3|fx30|fx5|fx6|ilme|zv e|eos r|r5|r6|r8|r50|r10|r100|c50|2000d|g7 x|powershot|v10|xa60|xa65|xa70|xa75|nikon zr|z30|z50|z5|z6|z7|z8|z9|coolpix|p950|p1100|pocket 3|pocket 4|instax|mini 11|mini 12|mini 41|mini evo|wide 400|pixpro|dc5200|dc8200|x5|x4|ace pro|go 3s|go ultra|luna ultra|link 2|gopro)\b/.test(
       expanded
     );
   const isAccessoryExplicit =
@@ -717,7 +744,15 @@ function tokenMatchesItem(
   item: IndexedProduct,
   pq: ParsedQuery
 ): 'exact_name' | 'exact_meta' | 'synonym' | 'prefix' | 'fuzzy' | null {
-  // 1. Strict numeric token handling (e.g., "35mm", "82", "50", "12", "3")
+  // 1. Strict numeric & zoom-range token handling (e.g., "35mm", "24-70", "82", "50", "12", "3")
+  if (/^\d+-\d+(?:mm)?$/.test(tok)) {
+    const bare = tok.replace(/mm$/, '');
+    if (item.numberTokens.has(tok) || item.numberTokens.has(bare) || item.numberTokens.has(`${bare}mm`)) {
+      return 'exact_name';
+    }
+    return null;
+  }
+
   if (/^\d+(?:\.\d+)?mm$/.test(tok)) {
     const bare = tok.replace(/mm$/, '');
     // Must match exact focal/diameter number (e.g. "35mm" must NOT match "50mm")
@@ -756,12 +791,20 @@ function tokenMatchesItem(
     }
   }
 
-  // 6. Prefix match (only for tokens >= 3 chars and non-numeric codes, e.g. "obj" -> "objectif", "son" -> "sony")
-  if (tok.length >= 3 && !isStrictNumericOrCode(tok)) {
+  // 6. Prefix match:
+  //    - Pure alphabetic 2+ char model/series prefixes (e.g. "fx" -> "fx3"/"fx30"/"fx2", "son" -> "sony", "obj" -> "objectif")
+  //    - Model code + single letter variant suffix (e.g. "6400" -> "6400k", "fx3" -> "fx3a"), NEVER matching extra digits ("fx3" != "fx30")
+  if (tok.length >= 2 && /^[a-z]+$/.test(tok)) {
     for (const nt of item.nameTokens) {
       if (nt.startsWith(tok)) return 'prefix';
     }
-    if (item.brandNorm && item.brandNorm.startsWith(tok)) return 'prefix';
+    if (tok.length >= 3 && item.brandNorm && item.brandNorm.startsWith(tok)) return 'prefix';
+  } else if (tok.length >= 3 && /^[a-z0-9]+$/.test(tok) && !tok.endsWith('mm')) {
+    for (const nt of item.nameTokens) {
+      if (nt.startsWith(tok) && nt.length === tok.length + 1 && /[a-z]$/.test(nt)) {
+        return 'exact_name';
+      }
+    }
   }
 
   // 7. Full text substring for descriptors like "nd", "vnd", "ttl", "macro", "rgb", "4k", "f1.8"
@@ -872,15 +915,32 @@ function scoreItem(item: IndexedProduct, pq: ParsedQuery): SearchHit | null {
   if (allMatched) score += 40;
 
   // 1. Exact phrase / exact model match bonus
-  const fullPhraseInName = item.nameNorm.includes(pq.normalized);
+  // Handles BOTH contiguous ("Sony Alpha 7 IV") AND marketing-word-separated ("Sony Cinema Line FX3" for "sony fx3")
+  const fullPhraseInName = ` ${item.nameNorm} `.includes(` ${pq.normalized} `);
+  const allExactInName = exactNameHits === uniqueTokens.length;
+  const hasStrictModelCode = uniqueTokens.some((t) => /^[a-z]{1,2}\d{1,4}[a-z]?$/.test(t) || /^\d{4}[a-z]?$/.test(t));
+
   if (item.nameNorm === pq.normalized) {
     score += 180; // Pure exact title match (e.g. "Nikon ZR", "Sony Alpha 7 IV")
   } else if (fullPhraseInName) {
     // Shorter names containing the exact phrase rank closer to pure model (e.g. "Sony Alpha 7 IV" > "Sony Alpha 7 IV Kit...")
     const lengthBonus = Math.max(0, 40 - Math.max(0, item.nameNorm.length - pq.normalized.length));
-    score += 110 + lengthBonus;
+    score += 115 + lengthBonus;
+  } else if (allExactInName && (hasStrictModelCode || uniqueTokens.length >= 2)) {
+    // Every query token is an exact token in the product title (e.g. "sony fx3" -> "Sony Cinema Line FX3")
+    const lengthBonus = Math.max(0, 35 - Math.max(0, item.nameNorm.length - pq.normalized.length));
+    score += 105 + lengthBonus;
   } else if (item.nameNorm.startsWith(uniqueTokens[0])) {
     score += 20;
+  }
+
+  // Exact model-code boost in title (ensures "fx3" puts Sony Cinema Line FX3 way ahead of lenses/accessories)
+  if (hasStrictModelCode) {
+    for (const tok of uniqueTokens) {
+      if (/^[a-z]{1,2}\d{1,4}[a-z]?$/.test(tok) && item.nameTokens.includes(tok)) {
+        score += 45;
+      }
+    }
   }
 
   // 2. Mount exact bonus
@@ -933,7 +993,11 @@ function scoreItem(item: IndexedProduct, pq: ParsedQuery): SearchHit | null {
 
   // Determine match tier
   let matchTier: SearchHit['matchTier'] = 'brand_model';
-  if (item.nameNorm === pq.normalized || (fullPhraseInName && exactNameHits === uniqueTokens.length)) {
+  if (
+    item.nameNorm === pq.normalized ||
+    (fullPhraseInName && allExactInName) ||
+    (allExactInName && hasStrictModelCode)
+  ) {
     matchTier = 'exact_model';
   } else if (pq.wasTypoCorrected || fuzzyHits > 0) {
     matchTier = 'fuzzy';
@@ -949,6 +1013,160 @@ function scoreItem(item: IndexedProduct, pq: ParsedQuery): SearchHit | null {
     mount: item.mount,
     role: item.role,
   };
+}
+
+// ============================================================
+// SIMILAR IN-STOCK PRODUCT RECOMMENDER
+// ============================================================
+
+/**
+ * Finds truly similar IN-STOCK products to a given target product
+ * (same role, mount, brand, focal/model tokens, and closest price range).
+ */
+export function findSimilarInStockProducts(
+  target: Product,
+  products: Product[],
+  limit = 4,
+  excludeIds?: Set<number>
+): Product[] {
+  const index = getOrBuildSearchIndex(products);
+  const targetItem =
+    index.items.find((it) => it.product.id === target.id) ||
+    getOrBuildSearchIndex([target]).items[0];
+  if (!targetItem) return [];
+
+  const targetPrice = Number(target.price) || 0;
+  const scored: Array<{ product: Product; score: number }> = [];
+
+  for (const cand of index.items) {
+    if (!cand.product.inStock) continue;
+    if (cand.product.id === target.id) continue;
+    if (excludeIds && excludeIds.has(cand.product.id)) continue;
+    if (Number(cand.product.price) <= 0) continue;
+
+    let score = 0;
+
+    // 1. Same gear role is the strongest signal (camera -> camera, lens -> lens, flash -> flash)
+    if (cand.role === targetItem.role) {
+      score += 100;
+    } else if (cand.categoryNorm === targetItem.categoryNorm) {
+      score += 40;
+    } else {
+      continue; // Never suggest a tripod when the user wanted a camera
+    }
+
+    // 2. Same mount (critical for lenses & bodies)
+    if (targetItem.mountNorm && cand.mountNorm && cand.mountNorm === targetItem.mountNorm) {
+      score += 45;
+    }
+
+    // 3. Same brand
+    if (targetItem.brandNorm && cand.brandNorm && cand.brandNorm === targetItem.brandNorm) {
+      score += 35;
+    }
+
+    // 4. Shared focal length / diameter / numeric specs (e.g. 35mm -> 35mm, 82mm -> 82mm)
+    for (const num of targetItem.numberTokens) {
+      if (cand.numberTokens.has(num)) {
+        score += 30;
+      }
+    }
+
+    // 5. Shared meaningful name tokens
+    for (const tok of targetItem.nameTokens) {
+      if (tok.length >= 3 && !STOP_WORDS.has(tok) && cand.tokenSet.has(tok)) {
+        score += 12;
+      }
+    }
+
+    // 6. Price proximity bonus
+    const candPrice = Number(cand.product.price) || 0;
+    if (targetPrice > 0 && candPrice > 0) {
+      const ratio = Math.abs(candPrice - targetPrice) / Math.max(targetPrice, candPrice);
+      if (ratio <= 0.35) score += 20;
+      else if (ratio <= 0.65) score += 10;
+    }
+
+    scored.push({ product: cand.product, score });
+  }
+
+  scored.sort((a, b) => b.score - a.score || a.product.id - b.product.id);
+  return scored.slice(0, limit).map((s) => s.product);
+}
+
+function findSimilarInStockForQuery(
+  index: SearchIndex,
+  pq: ParsedQuery,
+  limit = 6
+): Product[] {
+  const scored: Array<{ product: Product; score: number }> = [];
+  const fuseMap = new Map<number, number>();
+  for (const fr of index.fuse.search(pq.normalized, { limit: 15 })) {
+    fuseMap.set(fr.item.product.id, Math.round((1 - (fr.score ?? 0.6)) * 35));
+  }
+
+  for (const cand of index.items) {
+    if (!cand.product.inStock) continue;
+    if (Number(cand.product.price) <= 0) continue;
+
+    let score = 0;
+
+    // 1. Role alignment (e.g. "sony fx6" -> cameras, "sigma 35mm sony" -> lenses)
+    if (pq.isCameraQuery && cand.role === 'camera') score += 90;
+    else if (pq.isLensQuery && cand.role === 'lens') score += 85;
+    else if (pq.intendedRoles.has(cand.role)) score += 80;
+
+    // 2. Mount match
+    if (pq.queryMounts.size > 0 && cand.mountNorm && pq.queryMounts.has(cand.mountNorm)) {
+      score += 50;
+    }
+
+    // 3. Brand match
+    if (cand.brandNorm && pq.tokens.some((t) => cand.brandNorm.includes(t))) {
+      score += 45;
+    }
+
+    // 4. Focal/diameter match (e.g. "sigma 35mm" -> in-stock 35mm lenses)
+    for (const qn of pq.queryNumbers) {
+      const bare = qn.replace(/mm$/, '');
+      if (cand.numberTokens.has(qn) || cand.numberTokens.has(bare) || cand.numberTokens.has(`${bare}mm`)) {
+        score += 35;
+      }
+    }
+
+    // 5. Partial token or synonym overlap
+    for (const tok of pq.tokens) {
+      if (cand.nameTokens.includes(tok)) score += 25;
+      else if (cand.tokenSet.has(tok)) score += 16;
+      else if (tok.length >= 2 && /^[a-z]+$/.test(tok) && cand.nameTokens.some((nt) => nt.startsWith(tok))) {
+        score += 14;
+      }
+    }
+
+    // 6. Fuse fuzzy similarity boost
+    score += fuseMap.get(cand.product.id) || 0;
+
+    if (score >= 30) {
+      scored.push({ product: cand.product, score });
+    }
+  }
+
+  scored.sort((a, b) => b.score - a.score || a.product.id - b.product.id);
+  const results = scored.slice(0, limit).map((s) => s.product);
+
+  // Final safety net so UI is never empty even for total gibberish
+  if (results.length < 4) {
+    const seen = new Set(results.map((p) => p.id));
+    for (const it of index.items) {
+      if (it.product.inStock && Number(it.product.price) > 0 && !seen.has(it.product.id)) {
+        results.push(it.product);
+        seen.add(it.product.id);
+        if (results.length >= limit) break;
+      }
+    }
+  }
+
+  return results;
 }
 
 // ============================================================
@@ -969,6 +1187,7 @@ export function smartSearch(products: Product[], rawQuery: string): SmartSearchR
       matchingCategories: [],
       matchingBrands: [],
       fallbackProducts: products.filter((p) => p.inStock).slice(0, 6),
+      similarInStockProducts: [],
       popularCategories: index.popularCategories,
     };
   }
@@ -987,7 +1206,7 @@ export function smartSearch(products: Product[], rawQuery: string): SmartSearchR
     const fuseResults = index.fuse.search(pq.normalized, { limit: 18 });
     for (const fr of fuseResults) {
       const item = fr.item;
-      // Still enforce strict Roman numeral & numeric rules in fuzzy fallback!
+      // Still enforce strict Roman numeral, numeric, AND model-code rules in fuzzy fallback!
       let strictOk = true;
       for (const r of pq.queryRomans) {
         if (!item.romanTokens.has(r)) strictOk = false;
@@ -999,6 +1218,11 @@ export function smartSearch(products: Product[], rawQuery: string): SmartSearchR
           !item.numberTokens.has(bare) &&
           !item.numberTokens.has(`${bare}mm`)
         ) {
+          strictOk = false;
+        }
+      }
+      for (const tok of pq.tokens) {
+        if (/^[a-z]{1,2}\d{1,3}[a-z]?$/.test(tok) && !item.tokenSet.has(tok)) {
           strictOk = false;
         }
       }
@@ -1044,21 +1268,27 @@ export function smartSearch(products: Product[], rawQuery: string): SmartSearchR
     .slice(0, 4)
     .map(([value, count]) => ({ value, label: value, count }));
 
-  // Compute closest fallback products if zero results
+  // Compute truly similar IN-STOCK fallback products if zero results
   let fallbackProducts: Product[] = [];
   if (hits.length === 0) {
-    const looseFuse = index.fuse.search(pq.normalized, { limit: 6 });
-    fallbackProducts = looseFuse.map((r) => r.item.product);
-    if (fallbackProducts.length < 4) {
-      const seen = new Set(fallbackProducts.map((p) => p.id));
-      for (const p of products) {
-        if (p.inStock && !seen.has(p.id)) {
-          fallbackProducts.push(p);
-          seen.add(p.id);
-          if (fallbackProducts.length >= 6) break;
-        }
-      }
-    }
+    fallbackProducts = findSimilarInStockForQuery(index, pq, 6);
+  }
+
+  // If the top matched product is OUT OF STOCK, suggest similar IN-STOCK alternatives
+  let similarInStockProducts: Product[] = [];
+  if (hits.length > 0 && !hits[0].product.inStock) {
+    const topInStockIds = new Set(
+      hits
+        .slice(0, 4)
+        .filter((h) => h.product.inStock)
+        .map((h) => h.product.id)
+    );
+    similarInStockProducts = findSimilarInStockProducts(
+      hits[0].product,
+      products,
+      4,
+      topInStockIds
+    );
   }
 
   const didYouMean =
@@ -1077,6 +1307,7 @@ export function smartSearch(products: Product[], rawQuery: string): SmartSearchR
     matchingCategories,
     matchingBrands,
     fallbackProducts,
+    similarInStockProducts,
     popularCategories: index.popularCategories,
   };
 }

@@ -14,6 +14,8 @@ import { trackWhatsAppLead, trackViewItem } from '../services/googleAnalytics';
 import { trackViewContent } from '../services/metaCapiService';
 import { recordProductView } from '../services/attributionTracker';
 import { supabase } from '../lib/supabase';
+import { findSimilarInStockProducts } from '../search/searchEngine';
+import { resolveProductImageOverride } from '../utils/fetchSupabaseProducts';
 
 // Supplier copy is content only. It must never be able to ship a stylesheet or
 // script that can change the GearShop header, navigation, or other page areas.
@@ -102,15 +104,19 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
           const row = data as Record<string, unknown>;
           const parseArr = (v: unknown): string[] =>
             Array.isArray(v) ? v.map(String) : typeof v === 'string' && v ? [v] : [];
+          const rowId = Number(row.id);
           setDirectProduct({
-            id: Number(row.id),
+            id: rowId,
             name: String(row.name || ''),
             price: Number(row.price) || 0,
             oldPrice: row.oldPrice ? Number(row.oldPrice) : undefined,
             rentPrice: row.rentPrice ? Number(row.rentPrice) : undefined,
             category: String(row.category || 'accessories'),
-            image: String(row.image || '/images/placeholder-unavailable.svg'),
-            gallery: parseArr(row.gallery),
+            ...resolveProductImageOverride(
+              rowId,
+              String(row.image || '/images/placeholder-unavailable.svg'),
+              parseArr(row.gallery)
+            ),
             video: String(row.video || ''),
             desc: String(row.desc || ''),
             stars: Number(row.stars) || 5,
@@ -240,6 +246,11 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
   const selectedLens = useMemo(() => {
     return compatibleLenses.find(l => l.id === selectedLensId) || null;
   }, [compatibleLenses, selectedLensId]);
+
+  const similarInStockAlternatives = useMemo(() => {
+    if (!product || product.inStock || products.length === 0) return [];
+    return findSimilarInStockProducts(product, products, 4);
+  }, [product, products]);
 
   // Reset state & fire view_item / ViewContent when product changes
   useEffect(() => {
@@ -1036,6 +1047,37 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
           </div>
 
         </div>
+
+        {/* ── SIMILAR IN-STOCK ALTERNATIVES WHEN PRODUCT IS OUT OF STOCK ──── */}
+        {!product.inStock && similarInStockAlternatives.length > 0 && (
+          <div className="mt-8 bg-amber-50/70 rounded-2xl p-6 border border-amber-200 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <h2 className="text-base font-bold text-amber-950 flex items-center gap-2">
+                  <i className="fa-solid fa-sparkles text-amber-600" />
+                  <span>Indisponible actuellement — Produits similaires en stock</span>
+                </h2>
+                <p className="text-xs text-amber-800 mt-0.5">
+                  Alternatives équivalentes disponibles immédiatement à Casablanca avec livraison 24h-48h au Maroc.
+                </p>
+              </div>
+              <span className="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full">
+                En stock
+              </span>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+              {similarInStockAlternatives.map((alt) => (
+                <ProductCard
+                  key={alt.id}
+                  product={alt}
+                  onProductClick={(id) => onProductClick?.(id)}
+                  siteConfig={siteConfig}
+                  addToCart={(p) => addToCart(p)}
+                />
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* ── FREQUENTLY BOUGHT TOGETHER / RECOMMENDED SETUP ────────────── */}
         {compatibleAccessories.length > 0 && (

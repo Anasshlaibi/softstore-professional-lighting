@@ -436,6 +436,52 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                       );
                     })}
                   </div>
+
+                  {/* When top matched product is out of stock, proactively suggest similar IN-STOCK alternatives */}
+                  {searchResponse.similarInStockProducts.length > 0 && (
+                    <div className="mt-3 rounded-2xl bg-amber-50/70 border border-amber-200 p-3 space-y-2.5">
+                      <div className="flex items-center justify-between gap-2 px-1">
+                        <p className="text-[11px] font-extrabold uppercase tracking-wider text-amber-900 flex items-center gap-1.5">
+                          <i className="fa-solid fa-sparkles text-amber-600" />
+                          <span>Alternatives similaires disponibles en stock</span>
+                        </p>
+                        <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+                          En stock
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        {searchResponse.similarInStockProducts.slice(0, 4).map((alt) => (
+                          <Link
+                            key={alt.id}
+                            to={`/product/${alt.id}-${slugify(alt.name)}`}
+                            onClick={() => handleProductClick(alt)}
+                            className="p-2 rounded-xl bg-white hover:bg-gray-50 border border-amber-100 hover:border-amber-300 flex items-center gap-2.5 transition"
+                          >
+                            <div className="w-11 h-11 rounded-lg bg-gray-100 p-1 flex items-center justify-center shrink-0">
+                              <img
+                                src={alt.image || '/images/placeholder-unavailable.svg'}
+                                alt={alt.name}
+                                className="w-full h-full object-contain mix-blend-multiply"
+                                onError={(e) => {
+                                  const img = e.target as HTMLImageElement;
+                                  img.onerror = null;
+                                  img.src = '/images/placeholder-unavailable.svg';
+                                }}
+                              />
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <p className="text-xs font-bold text-gray-900 truncate">{alt.name}</p>
+                              <p className="text-xs font-black text-red-600 mt-0.5">
+                                {alt.price > 0
+                                  ? `${alt.price.toLocaleString('fr-MA')} ${siteConfig.currency}`
+                                  : 'Sur demande'}
+                              </p>
+                            </div>
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </>
               ) : (
                 /* NEVER EMPTY: Closest products + Popular Categories + WhatsApp CTA */
@@ -477,11 +523,12 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                     </div>
                   </div>
 
-                  {/* Closest / Popular Products */}
+                  {/* Closest / Similar In-Stock Products */}
                   {searchResponse.fallbackProducts.length > 0 && (
                     <div>
-                      <p className="text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-2 px-1">
-                        Produits proches &amp; populaires
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-2 px-1 flex items-center gap-1.5">
+                        <i className="fa-solid fa-circle-check text-emerald-600" />
+                        <span>Produits similaires disponibles en stock</span>
                       </p>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         {searchResponse.fallbackProducts.slice(0, 4).map((product) => (

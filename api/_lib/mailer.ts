@@ -2,7 +2,7 @@ import nodemailer from 'nodemailer';
 
 export interface MailAttachment {
   filename: string;
-  content: string;
+  content: string | Buffer;
   contentType?: string;
 }
 
@@ -116,7 +116,9 @@ export async function sendProEmail(options: SendMailOptions): Promise<SendMailRe
             ? {
                 attachments: options.attachments.map((att) => ({
                   filename: att.filename,
-                  content: Buffer.from(att.content, 'utf8').toString('base64'),
+                  content: Buffer.isBuffer(att.content)
+                    ? att.content.toString('base64')
+                    : Buffer.from(att.content, 'utf8').toString('base64'),
                 })),
               }
             : {}),

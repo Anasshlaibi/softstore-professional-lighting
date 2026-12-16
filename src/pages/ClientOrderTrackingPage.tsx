@@ -11,6 +11,7 @@ import {
 } from '../services/leadService';
 import { captureCrmLead } from '../services/crmService';
 import { openAndPrintDevisOrInvoice, buildDevisHtml, ErpDocumentPayload } from '../utils/devisInvoiceGenerator';
+import { smartSearch } from '../search/searchEngine';
 
 const ADMIN_WEBMAIL_EMAILS = new Set(['anasshlaibi@gmail.com', 'gearshop@verdanove.ma']);
 const WEBMAIL_URL = 'https://chidori.nindohost.net:2096/';
@@ -683,19 +684,16 @@ export const ClientOrderTrackingPage: React.FC<ClientOrderTrackingPageProps> = (
     setActiveTab('account');
   };
 
-  // Tab 2 Catalog filtering
+  // Tab 2 Catalog filtering (powered by GearShop Smart Search: typos, aliases like fx3/a7m4, synonyms, strict numbers)
   const filteredCatalog = useMemo(() => {
-    const normalize = (s: string) =>
-      (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     const priced = products.filter((p) => Number(p.price) > 0 && p.inStock !== false);
-    const tokens = normalize(productQuery).trim().split(/\s+/).filter(Boolean);
-    if (tokens.length === 0) return priced.slice(0, 60);
-    return priced
-      .filter((p) => {
-        const haystack = normalize(`${p.id} ${p.name} ${p.category || ''} ${p.brand || ''}`);
-        return tokens.every((t) => haystack.includes(t));
-      })
-      .slice(0, 100);
+    const q = productQuery.trim();
+    if (!q) return priced.slice(0, 60);
+    if (/^\d{3,6}$/.test(q)) {
+      const byId = priced.filter((p) => String(p.id) === q);
+      if (byId.length > 0) return byId;
+    }
+    return smartSearch(priced, q).results.map((h) => h.product).slice(0, 100);
   }, [products, productQuery]);
 
   const addDevisProduct = (prod: Product) => {

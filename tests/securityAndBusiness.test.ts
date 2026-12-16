@@ -7,6 +7,7 @@ import clientOrdersHandler from '../api/client-orders';
 import aiDevisHandler from '../api/ai-devis';
 import hubspotLeadHandler, { normalizeMoroccoPhone, splitFullName } from '../api/hubspot-lead';
 import quoteNotificationHandler from '../api/quote-notification';
+import { buildDevisDocxBuffer } from '../api/_lib/devisDocxBuilder';
 import { calculateErpTotals, numberToFrenchWordsMAD, buildDevisHtml } from '../src/utils/devisInvoiceGenerator';
 
 function createMockRes() {
@@ -171,6 +172,25 @@ describe('Phase 2 & ERP — Devis & TVA Calculations', () => {
       missingClientRes as unknown as VercelResponse
     );
     expect(missingClientRes.statusCode).toBe(400);
+  });
+
+  it('generates a valid editable Word .docx buffer for custom & catalog Devis emails', async () => {
+    const buf = await buildDevisDocxBuffer({
+      docNumber: 'FA2600953',
+      issueDate: '2026-12-16',
+      clientName: 'ANASS HLAIBI',
+      clientCompany: 'DSAS',
+      clientIce: 'DASDASD',
+      clientPhone: '0724664656',
+      clientEmail: 'client@example.com',
+      catalogItems: [],
+      customItems: [{ name: 'Sony FX3 Body', quantity: 1, notes: 'Boîtier nu' }],
+    });
+    expect(Buffer.isBuffer(buf)).toBe(true);
+    expect(buf.length).toBeGreaterThan(2000);
+    // Valid OOXML .docx ZIP signature ("PK")
+    expect(buf[0]).toBe(0x50);
+    expect(buf[1]).toBe(0x4b);
   });
 });
 

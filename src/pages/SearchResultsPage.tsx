@@ -389,16 +389,48 @@ const SearchResultsPage: React.FC<SearchResultsPageProps> = ({
 
         {/* Results Grid OR Never-Empty Fallback */}
         {filteredHits.length > 0 ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
-            {filteredHits.map((hit) => (
-              <ProductCard
-                key={hit.product.id}
-                product={hit.product}
-                onProductClick={(id) => onProductClick(id, urlQuery)}
-                siteConfig={siteConfig}
-                addToCart={addToCart}
-              />
-            ))}
+          <div className="space-y-8">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
+              {filteredHits.map((hit) => (
+                <ProductCard
+                  key={hit.product.id}
+                  product={hit.product}
+                  onProductClick={(id) => onProductClick(id, urlQuery)}
+                  siteConfig={siteConfig}
+                  addToCart={addToCart}
+                />
+              ))}
+            </div>
+
+            {searchResponse.similarInStockProducts.length > 0 && (
+              <div className="rounded-3xl bg-amber-50/70 border border-amber-200 p-5 sm:p-6 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 className="text-sm sm:text-base font-black text-amber-950 flex items-center gap-2">
+                      <i className="fa-solid fa-sparkles text-amber-600" />
+                      <span>Produit sur commande ? Voici des alternatives similaires en stock</span>
+                    </h3>
+                    <p className="text-xs text-amber-800 mt-0.5">
+                      Disponibles immédiatement à Casablanca — livraison 24h-48h partout au Maroc.
+                    </p>
+                  </div>
+                  <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full">
+                    En stock
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
+                  {searchResponse.similarInStockProducts.map((p) => (
+                    <ProductCard
+                      key={p.id}
+                      product={p}
+                      onProductClick={(id) => onProductClick(id, urlQuery)}
+                      siteConfig={siteConfig}
+                      addToCart={addToCart}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         ) : (
           <div className="space-y-8">
@@ -460,11 +492,12 @@ const SearchResultsPage: React.FC<SearchResultsPageProps> = ({
               </div>
             </div>
 
-            {/* Closest / Popular Products */}
+            {/* Closest / Similar In-Stock Products */}
             {searchResponse.fallbackProducts.length > 0 && (
               <div>
-                <h3 className="text-sm font-black uppercase tracking-wider text-gray-500 mb-3">
-                  Produits les plus proches &amp; populaires
+                <h3 className="text-sm font-black uppercase tracking-wider text-gray-600 mb-3 flex items-center gap-2">
+                  <i className="fa-solid fa-circle-check text-emerald-600" />
+                  <span>Produits similaires disponibles en stock</span>
                 </h3>
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
                   {searchResponse.fallbackProducts.map((p) => (
