@@ -6,7 +6,8 @@ import metaCapiHandler from '../api/meta-capi';
 import clientOrdersHandler from '../api/client-orders';
 import aiDevisHandler from '../api/ai-devis';
 import hubspotLeadHandler, { normalizeMoroccoPhone, splitFullName } from '../api/hubspot-lead';
-import { calculateErpTotals, numberToFrenchWordsMAD } from '../src/utils/devisInvoiceGenerator';
+import quoteNotificationHandler from '../api/quote-notification';
+import { calculateErpTotals, numberToFrenchWordsMAD, buildDevisHtml } from '../src/utils/devisInvoiceGenerator';
 
 function createMockRes() {
   const res: { statusCode: number; body: unknown; status: (c: number) => typeof res; json: (b: unknown) => typeof res } = {
@@ -126,6 +127,50 @@ describe('Phase 2 & ERP — Devis & TVA Calculations', () => {
 
   it('formats French MAD amount words cleanly', () => {
     expect(numberToFrenchWordsMAD(12000).toLowerCase()).toContain('douze mille');
+  });
+
+  it('handles mixed catalog + custom unlisted items in Devis PDF without breaking totals', () => {
+    const payload = {
+      docType: 'DEVIS' as const,
+      docNumber: 'FA2699999',
+      issueDate: '2026-12-16',
+      clientName: 'Studio Atlas',
+      items: [
+        { name: 'Nikon ZR', quantity: 1, unitPriceTtc: 12000, isCustom: false },
+        { name: 'Sony FX3 Body (Sur demande)', quantity: 2, unitPriceTtc: 0, isCustom: true, notes: 'Boîtier nu' },
+      ],
+      taxMode: 'ttc_includes_20' as const,
+      shippingCostTtc: 0,
+      isConfirmedByOwner: false,
+      showStamp: false,
+    };
+    const totals = calculateErpTotals(payload);
+    expect(totals.hasCatalogItems).toBe(true);
+    expect(totals.hasCustomItems).toBe(true);
+    expect(Math.round(totals.grandTotalTtc)).toBe(12000);
+    const html = buildDevisHtml(payload);
+    expect(html).toContain('SUR DEMANDE');
+    expect(html).toContain('Articles sur demande (Tarif à confirmer');
+  });
+
+  it('rejects /api/quote-notification payloads with no items or missing client info with 400', async () => {
+    const emptyItemsRes = createMockRes();
+    await quoteNotificationHandler(
+      createMockReq({
+        body: { clientName: 'Test Client', clientPhone: '0612345678', catalogItems: [], customItems: [] },
+      }),
+      emptyItemsRes as unknown as VercelResponse
+    );
+    expect(emptyItemsRes.statusCode).toBe(400);
+
+    const missingClientRes = createMockRes();
+    await quoteNotificationHandler(
+      createMockReq({
+        body: { clientName: '', clientPhone: '', customItems: [{ name: 'Sony FX3', quantity: 1 }] },
+      }),
+      missingClientRes as unknown as VercelResponse
+    );
+    expect(missingClientRes.statusCode).toBe(400);
   });
 });
 

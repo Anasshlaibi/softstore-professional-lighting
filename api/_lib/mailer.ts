@@ -1,11 +1,19 @@
 import nodemailer from 'nodemailer';
 
+export interface MailAttachment {
+  filename: string;
+  content: string;
+  contentType?: string;
+}
+
 export interface SendMailOptions {
   to: string | string[];
+  cc?: string | string[];
   subject: string;
   html: string;
   from?: string;
   replyTo?: string;
+  attachments?: MailAttachment[];
 }
 
 export interface SendMailResult {
@@ -52,12 +60,26 @@ export async function sendProEmail(options: SendMailOptions): Promise<SendMailRe
         greetingTimeout: 10_000,
       });
 
+      const ccList = options.cc
+        ? (Array.isArray(options.cc) ? options.cc : [options.cc]).map((r) => r.trim()).filter((r) => r.includes('@'))
+        : [];
+
       const info = await transporter.sendMail({
         from: fromAddress,
         to: validRecipients.join(', '),
+        ...(ccList.length > 0 ? { cc: ccList.join(', ') } : {}),
         replyTo: options.replyTo || smtpUser,
         subject: options.subject.trim(),
         html: options.html,
+        ...(options.attachments && options.attachments.length > 0
+          ? {
+              attachments: options.attachments.map((att) => ({
+                filename: att.filename,
+                content: att.content,
+                contentType: att.contentType || 'text/html; charset=utf-8',
+              })),
+            }
+          : {}),
       });
 
       return { ok: true, provider: 'smtp', messageId: info.messageId };
@@ -84,8 +106,20 @@ export async function sendProEmail(options: SendMailOptions): Promise<SendMailRe
         body: JSON.stringify({
           from: fromAddress,
           to: validRecipients,
+          ...(options.cc
+            ? { cc: (Array.isArray(options.cc) ? options.cc : [options.cc]).filter((r) => r.includes('@')) }
+            : {}),
+          ...(options.replyTo ? { reply_to: options.replyTo } : {}),
           subject: options.subject.trim(),
           html: options.html,
+          ...(options.attachments && options.attachments.length > 0
+            ? {
+                attachments: options.attachments.map((att) => ({
+                  filename: att.filename,
+                  content: Buffer.from(att.content, 'utf8').toString('base64'),
+                })),
+              }
+            : {}),
         }),
       });
       const data = (await resendRes.json()) as { id?: string; message?: string };

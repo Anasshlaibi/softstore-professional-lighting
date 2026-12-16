@@ -315,8 +315,19 @@ const Footer: React.FC<FooterProps> = ({ siteConfig }) => {
             </span>
           </div>
 
-          <div className="text-gray-400 dark:text-gray-500">
-            &copy; {new Date().getFullYear()} GearShop Maroc. Tous droits réservés.
+          <div className="flex flex-wrap items-center gap-4 text-gray-400 dark:text-gray-500">
+            <a
+              href="https://chidori.nindohost.net:2096/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition"
+              title="Accès Équipe / Webmail Pro (cPanel)"
+            >
+              <i className="fa-solid fa-envelope-open-text text-[11px]" />
+              <span>Accès Équipe / Webmail</span>
+            </a>
+            <span className="text-gray-300 dark:text-gray-700">·</span>
+            <span>&copy; {new Date().getFullYear()} GearShop Maroc. Tous droits réservés.</span>
           </div>
         </div>
       </div>

@@ -10,7 +10,17 @@ import {
   QuoteRequestItem,
 } from '../services/leadService';
 import { captureCrmLead } from '../services/crmService';
-import { openAndPrintDevisOrInvoice, ErpDocumentPayload } from '../utils/devisInvoiceGenerator';
+import { openAndPrintDevisOrInvoice, buildDevisHtml, ErpDocumentPayload } from '../utils/devisInvoiceGenerator';
+
+const ADMIN_WEBMAIL_EMAILS = new Set(['anasshlaibi@gmail.com', 'gearshop@verdanove.ma']);
+const WEBMAIL_URL = 'https://chidori.nindohost.net:2096/';
+
+interface CustomDevisItem {
+  id: string;
+  name: string;
+  qty: number;
+  notes: string;
+}
 
 const CLIENT_PROFILE_KEY = 'gearshop_client_profile_v1';
 
@@ -160,6 +170,11 @@ export const ClientOrderTrackingPage: React.FC<ClientOrderTrackingPageProps> = (
   // Self-Service Devis Builder state (Tab 2)
   const [productQuery, setProductQuery] = useState<string>('');
   const [devisItems, setDevisItems] = useState<Array<{ product: Product; qty: number }>>([]);
+  const [customDevisItems, setCustomDevisItems] = useState<CustomDevisItem[]>([]);
+  const [customNameInput, setCustomNameInput] = useState<string>('');
+  const [customQtyInput, setCustomQtyInput] = useState<number>(1);
+  const [customNotesInput, setCustomNotesInput] = useState<string>('');
+  const [customItemError, setCustomItemError] = useState<string | null>(null);
   const [devisName, setDevisName] = useState<string>(savedProfile?.fullName || '');
   const [devisEmail, setDevisEmail] = useState<string>(savedProfile?.email || '');
   const [devisPhone, setDevisPhone] = useState<string>(savedProfile?.phone || '');
@@ -168,10 +183,13 @@ export const ClientOrderTrackingPage: React.FC<ClientOrderTrackingPageProps> = (
   const [devisCity, setDevisCity] = useState<string>(savedProfile?.city || 'Casablanca');
   const [devisNotes, setDevisNotes] = useState<string>('');
   const [devisSaving, setDevisSaving] = useState<boolean>(false);
+  const [devisSuccessToast, setDevisSuccessToast] = useState<string | null>(null);
   const [pendingDevisAfterAuth, setPendingDevisAfterAuth] = useState<boolean>(false);
   const [createdDevisInfo, setCreatedDevisInfo] = useState<{
     docNumber: string;
     totalTtc: number;
+    hasCustomItems: boolean;
+    hasCatalogItems: boolean;
     summary: string;
   } | null>(null);
 
@@ -692,6 +710,30 @@ export const ClientOrderTrackingPage: React.FC<ClientOrderTrackingPageProps> = (
     });
   };
 
+  const addCustomDevisItem = () => {
+    const cleanedName = customNameInput.trim();
+    if (!cleanedName) {
+      setCustomItemError('Veuillez saisir le nom du produit ou la référence souhaitée.');
+      return;
+    }
+    setCustomItemError(null);
+    const qty = Math.max(1, Number(customQtyInput) || 1);
+    setCustomDevisItems((prev) => [
+      ...prev,
+      {
+        id: `custom-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        name: cleanedName,
+        qty,
+        notes: customNotesInput.trim(),
+      },
+    ]);
+    setCustomNameInput('');
+    setCustomQtyInput(1);
+    setCustomNotesInput('');
+  };
+
+  const totalSelectedCount = devisItems.length + customDevisItems.length;
+
   const devisSubtotalTtc = useMemo(
     () => devisItems.reduce((sum, x) => sum + x.product.price * x.qty, 0),
     [devisItems]
@@ -701,8 +743,8 @@ export const ClientOrderTrackingPage: React.FC<ClientOrderTrackingPageProps> = (
 
   const handleCreateClientDevis = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (devisItems.length === 0) {
-      alert('Veuillez sélectionner au moins un produit dans le catalogue ci-dessus.');
+    if (devisItems.length === 0 && customDevisItems.length === 0) {
+      alert('Veuillez ajouter au moins un produit (du catalogue ou hors catalogue) à votre sélection.');
       return;
     }
 
@@ -712,11 +754,31 @@ export const ClientOrderTrackingPage: React.FC<ClientOrderTrackingPageProps> = (
     }
 
     setDevisSaving(true);
+    setDevisSuccessToast(null);
     try {
       const todayStr = new Date().toISOString().split('T')[0];
       const [, mm, dd] = todayStr.split('-');
       const validUntilStr = new Date(Date.now() + 30 * 86400000).toISOString().split('T')[0];
       const docNumber = `FA26${String(Math.floor(100 + Math.random() * 900)).padStart(5, '0')}`;
+
+      const catalogLineItems = devisItems.map((x) => ({
+        id: x.product.id,
+        sku: `GS-${x.product.id}`,
+        name: x.product.name,
+        quantity: x.qty,
+        unitPriceTtc: x.product.price,
+        isCustom: false,
+      }));
+
+      const customLineItems = customDevisItems.map((c) => ({
+        id: c.id,
+        sku: 'SUR-DEMANDE',
+        name: c.name,
+        quantity: c.qty,
+        unitPriceTtc: 0,
+        isCustom: true,
+        notes: c.notes || undefined,
+      }));
 
       const payload: ErpDocumentPayload = {
         docType: 'DEVIS',
@@ -731,13 +793,7 @@ export const ClientOrderTrackingPage: React.FC<ClientOrderTrackingPageProps> = (
         clientPhone: devisPhone.trim(),
         clientEmail: devisEmail.trim().toLowerCase(),
         clientCity: devisCity,
-        items: devisItems.map((x) => ({
-          id: x.product.id,
-          sku: `GS-${x.product.id}`,
-          name: x.product.name,
-          quantity: x.qty,
-          unitPriceTtc: x.product.price,
-        })),
+        items: [...catalogLineItems, ...customLineItems],
         taxMode: 'ttc_includes_20',
         shippingCostTtc: 0,
         notes: devisNotes.trim() || undefined,
@@ -756,8 +812,15 @@ export const ClientOrderTrackingPage: React.FC<ClientOrderTrackingPageProps> = (
       persistClientProfile(profile);
       applyProfileToForms(profile);
 
-      const itemsSummary = devisItems.map((x) => `${x.qty}x ${x.product.name}`).join(', ');
-      const totalQty = devisItems.reduce((sum, x) => sum + x.qty, 0);
+      const itemsSummary = [
+        ...devisItems.map((x) => `${x.qty}x ${x.product.name}`),
+        ...customDevisItems.map((c) => `${c.qty}x ${c.name} [Sur demande]`),
+      ].join(', ');
+      const totalQty =
+        devisItems.reduce((sum, x) => sum + x.qty, 0) +
+        customDevisItems.reduce((sum, c) => sum + c.qty, 0);
+
+      const devisHtmlForEmail = buildDevisHtml(payload);
 
       await Promise.allSettled([
         saveErpDocumentToSupabase({
@@ -773,14 +836,41 @@ export const ClientOrderTrackingPage: React.FC<ClientOrderTrackingPageProps> = (
           fullPayloadJson: JSON.stringify(payload),
         }),
         subscribeNewsletter(profile.email),
+        fetch('/api/quote-notification', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            docNumber,
+            clientName: profile.fullName,
+            clientEmail: profile.email,
+            clientPhone: profile.phone,
+            clientCompany: profile.company,
+            clientIce: profile.ice,
+            clientCity: profile.city,
+            notes: devisNotes.trim(),
+            catalogItems: catalogLineItems,
+            customItems: customDevisItems.map((c) => ({
+              name: c.name,
+              quantity: c.qty,
+              notes: c.notes,
+            })),
+            totalTtc: devisSubtotalTtc,
+            devisHtml: devisHtmlForEmail,
+          }),
+        }),
       ]);
 
       openAndPrintDevisOrInvoice(payload);
       setCreatedDevisInfo({
         docNumber,
         totalTtc: devisSubtotalTtc,
+        hasCustomItems: customDevisItems.length > 0,
+        hasCatalogItems: devisItems.length > 0,
         summary: itemsSummary,
       });
+      setDevisSuccessToast(
+        'Votre demande de devis a bien été enregistrée et envoyée à notre équipe (anasshlaibi@gmail.com & gearshop@verdanove.ma). Nous vous répondrons sous 24h.'
+      );
 
       await runSearch(profile.phone, '', profile.email);
     } finally {
@@ -894,10 +984,24 @@ export const ClientOrderTrackingPage: React.FC<ClientOrderTrackingPageProps> = (
                 <button
                   type="button"
                   onClick={() => setActiveTab('devis')}
-                  className="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-bold cursor-pointer transition"
+                  className="px-3 py-1.5 bg-[#B91C1C] hover:bg-red-800 text-white rounded-xl text-xs font-bold cursor-pointer transition"
                 >
                   + Nouveau Devis
                 </button>
+                {ADMIN_WEBMAIL_EMAILS.has(
+                  (authUserEmail || savedProfile?.email || '').trim().toLowerCase()
+                ) && (
+                  <a
+                    href={WEBMAIL_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-900 hover:bg-black text-white rounded-xl text-xs font-bold transition shadow-2xs"
+                    title="Ouvrir la boîte Webmail professionnelle (cPanel)"
+                  >
+                    <i className="fa-solid fa-envelope-open-text text-[11px] text-amber-300" />
+                    <span>Accès Webmail Pro</span>
+                  </a>
+                )}
                 <button
                   type="button"
                   onClick={handleLogout}
@@ -1515,13 +1619,33 @@ export const ClientOrderTrackingPage: React.FC<ClientOrderTrackingPageProps> = (
               <i className="fa-solid fa-circle-info text-amber-600 text-base mt-0.5 shrink-0" />
               <div>
                 <span className="font-black uppercase">Mention « À Confirmer par le Responsable » :</span>{' '}
-                Sélectionnez les produits souhaités ci-dessous pour générer votre Devis PDF instantanément. Ce devis portera la mention <strong>« DEVIS EN ATTENTE DE CONFIRMATION »</strong> : veuillez ensuite l’envoyer au responsable (<strong>+212 724 66 46 56 / Verdanove@gmail.com</strong>) pour vérification du stock et validation définitive.
+                Sélectionnez vos produits du catalogue <strong>ou ajoutez un produit hors catalogue sur demande</strong> pour générer votre Devis PDF instantanément. Votre demande est <strong>automatiquement transmise par email à l’équipe GearShop / VERDANOVE</strong> dès validation pour vérification du stock et tarification définitive (besoin urgent ? WhatsApp : <strong>+212 724 66 46 56</strong>).
               </div>
             </div>
 
+            {devisSuccessToast && (
+              <div
+                role="status"
+                className="bg-emerald-50 border border-emerald-300 rounded-2xl p-4 flex items-start justify-between gap-3 text-xs text-emerald-950 shadow-sm"
+              >
+                <div className="flex items-start gap-2.5">
+                  <i className="fa-solid fa-circle-check text-emerald-600 text-base mt-0.5 shrink-0" />
+                  <p className="font-bold leading-relaxed">{devisSuccessToast}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setDevisSuccessToast(null)}
+                  className="text-emerald-700 hover:text-emerald-950 font-bold px-1 cursor-pointer shrink-0"
+                  aria-label="Fermer la notification"
+                >
+                  ✕
+                </button>
+              </div>
+            )}
+
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              {/* Left: Product Selection Catalog */}
-              <div className="lg:col-span-2 bg-white p-6 rounded-3xl shadow-sm border border-gray-200/80 space-y-4">
+              {/* Left: Product Selection Catalog + Custom Unlisted Product Builder */}
+              <div className="lg:col-span-2 bg-white p-6 rounded-3xl shadow-sm border border-gray-200/80 space-y-5">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <h2 className="text-base font-black text-gray-900">
                     1. Sélectionnez vos Produits ({products.length} références)
@@ -1531,8 +1655,98 @@ export const ClientOrderTrackingPage: React.FC<ClientOrderTrackingPageProps> = (
                     value={productQuery}
                     onChange={(e) => setProductQuery(e.target.value)}
                     placeholder="🔍 Rechercher (Canon R6, Sony FX30, DJI, Godox...)"
-                    className="w-full sm:w-72 px-3.5 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs text-gray-900 focus:border-red-600 outline-none"
+                    className="w-full sm:w-72 px-3.5 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs text-gray-900 focus:border-[#B91C1C] outline-none"
                   />
+                </div>
+
+                {/* Custom / Unlisted Product Builder ("Produit hors catalogue / Sur demande") */}
+                <div className="rounded-2xl border border-amber-200 bg-amber-50/50 p-4 space-y-3">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <div className="flex items-center gap-2">
+                      <span className="w-6 h-6 rounded-lg bg-[#B91C1C] text-white flex items-center justify-center text-[11px] font-black shrink-0">
+                        +
+                      </span>
+                      <div>
+                        <h3 className="text-xs sm:text-sm font-black text-gray-900">
+                          Vous ne trouvez pas un produit ? Ajoutez-le manuellement
+                        </h3>
+                        <p className="text-[11px] text-gray-600">
+                          Produit hors catalogue / Demande de devis sur mesure (sourcé sous 24h par notre équipe).
+                        </p>
+                      </div>
+                    </div>
+                    <span className="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">
+                      Sur demande
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                    <div className="sm:col-span-6">
+                      <label className="block text-[10px] font-bold uppercase tracking-wider text-gray-600 mb-1">
+                        Nom du produit / Référence souhaitée *
+                      </label>
+                      <input
+                        type="text"
+                        value={customNameInput}
+                        onChange={(e) => {
+                          setCustomNameInput(e.target.value);
+                          if (customItemError) setCustomItemError(null);
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            addCustomDevisItem();
+                          }
+                        }}
+                        placeholder="Ex: Sony FX3 Body ou référence spécifique..."
+                        className="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-xs text-gray-900 focus:border-[#B91C1C] outline-none"
+                      />
+                    </div>
+                    <div className="sm:col-span-2">
+                      <label className="block text-[10px] font-bold uppercase tracking-wider text-gray-600 mb-1">
+                        Quantité
+                      </label>
+                      <input
+                        type="number"
+                        min={1}
+                        value={customQtyInput}
+                        onChange={(e) => setCustomQtyInput(Math.max(1, parseInt(e.target.value, 10) || 1))}
+                        className="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-xs font-bold text-center text-gray-900 focus:border-[#B91C1C] outline-none"
+                      />
+                    </div>
+                    <div className="sm:col-span-4">
+                      <label className="block text-[10px] font-bold uppercase tracking-wider text-gray-600 mb-1">
+                        Notes / Lien / Spécifications (Opt.)
+                      </label>
+                      <input
+                        type="text"
+                        value={customNotesInput}
+                        onChange={(e) => setCustomNotesInput(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            addCustomDevisItem();
+                          }
+                        }}
+                        placeholder="Monture, lien, couleur..."
+                        className="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-xs text-gray-900 focus:border-[#B91C1C] outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  {customItemError && (
+                    <p className="text-[11px] font-bold text-[#B91C1C]">{customItemError}</p>
+                  )}
+
+                  <div className="flex justify-end">
+                    <button
+                      type="button"
+                      onClick={addCustomDevisItem}
+                      className="px-4 py-2 bg-[#B91C1C] hover:bg-red-800 text-white rounded-xl text-xs font-extrabold transition shadow-sm cursor-pointer"
+                    >
+                      + Ajouter au devis
+                    </button>
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[420px] overflow-y-auto pr-1">
@@ -1583,15 +1797,15 @@ export const ClientOrderTrackingPage: React.FC<ClientOrderTrackingPageProps> = (
                 className="bg-white p-6 rounded-3xl shadow-sm border border-gray-200/80 space-y-4"
               >
                 <h2 className="text-base font-black text-gray-900">
-                  2. Votre Sélection ({devisItems.length})
+                  2. Votre Sélection ({totalSelectedCount})
                 </h2>
 
-                {devisItems.length === 0 ? (
+                {totalSelectedCount === 0 ? (
                   <div className="p-4 bg-gray-50 border border-dashed border-gray-300 rounded-2xl text-xs text-gray-500 text-center">
-                    Cliquez sur <strong>« + Ajouter »</strong> à gauche pour ajouter des équipements à votre devis.
+                    Cliquez sur <strong>« + Ajouter »</strong> dans le catalogue ou ajoutez un <strong>produit hors catalogue</strong> à gauche.
                   </div>
                 ) : (
-                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                  <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
                     {devisItems.map(({ product, qty }) => (
                       <div
                         key={product.id}
@@ -1627,6 +1841,52 @@ export const ClientOrderTrackingPage: React.FC<ClientOrderTrackingPageProps> = (
                               )
                             }
                             className="text-gray-400 hover:text-red-600 p-1 font-bold cursor-pointer"
+                            aria-label={`Supprimer ${product.name}`}
+                          >
+                            ✕
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+
+                    {customDevisItems.map((item) => (
+                      <div
+                        key={item.id}
+                        className="p-2.5 bg-amber-50/70 border border-amber-200 rounded-xl flex items-center justify-between gap-2 text-xs"
+                      >
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className="font-bold text-gray-900 truncate">{item.name}</span>
+                            <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 shrink-0">
+                              Sur demande (Prix à confirmer)
+                            </span>
+                          </div>
+                          {item.notes && (
+                            <div className="text-[11px] text-amber-900/80 truncate mt-0.5">
+                              Notes : {item.notes}
+                            </div>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-1 shrink-0">
+                          <input
+                            type="number"
+                            min={1}
+                            value={item.qty}
+                            onChange={(e) => {
+                              const nextQty = Math.max(1, parseInt(e.target.value, 10) || 1);
+                              setCustomDevisItems((prev) =>
+                                prev.map((it) => (it.id === item.id ? { ...it, qty: nextQty } : it))
+                              );
+                            }}
+                            className="w-12 px-1.5 py-1 bg-white border border-amber-300 rounded text-center font-bold"
+                          />
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setCustomDevisItems((prev) => prev.filter((it) => it.id !== item.id))
+                            }
+                            className="text-amber-700 hover:text-red-600 p-1 font-bold cursor-pointer"
+                            aria-label={`Supprimer ${item.name}`}
                           >
                             ✕
                           </button>
@@ -1636,26 +1896,39 @@ export const ClientOrderTrackingPage: React.FC<ClientOrderTrackingPageProps> = (
                   </div>
                 )}
 
-                {devisItems.length > 0 && (
+                {totalSelectedCount > 0 && (
                   <div className="bg-gray-900 text-white rounded-2xl p-3.5 text-xs space-y-1">
-                    <div className="flex justify-between text-gray-300">
-                      <span>Total HT estimé :</span>
-                      <span className="font-mono">
-                        {devisSubtotalHt.toLocaleString('fr-FR', { maximumFractionDigits: 2 })} DH
-                      </span>
-                    </div>
-                    <div className="flex justify-between text-gray-300">
-                      <span>TVA (20%) :</span>
-                      <span className="font-mono">
-                        {devisTva.toLocaleString('fr-FR', { maximumFractionDigits: 2 })} DH
-                      </span>
-                    </div>
-                    <div className="flex justify-between font-black text-sm pt-1 border-t border-gray-800">
-                      <span>TOTAL TTC :</span>
-                      <span className="text-red-400 font-mono">
-                        {devisSubtotalTtc.toLocaleString('fr-FR')} DH
-                      </span>
-                    </div>
+                    {devisItems.length > 0 && (
+                      <>
+                        <div className="flex justify-between text-gray-300">
+                          <span>Total HT estimé (catalogue) :</span>
+                          <span className="font-mono">
+                            {devisSubtotalHt.toLocaleString('fr-FR', { maximumFractionDigits: 2 })} DH
+                          </span>
+                        </div>
+                        <div className="flex justify-between text-gray-300">
+                          <span>TVA (20%) :</span>
+                          <span className="font-mono">
+                            {devisTva.toLocaleString('fr-FR', { maximumFractionDigits: 2 })} DH
+                          </span>
+                        </div>
+                        <div className="flex justify-between font-black text-sm pt-1 border-t border-gray-800">
+                          <span>TOTAL TTC :</span>
+                          <span className="text-red-400 font-mono">
+                            {devisSubtotalTtc.toLocaleString('fr-FR')} DH
+                          </span>
+                        </div>
+                      </>
+                    )}
+                    {customDevisItems.length > 0 && (
+                      <div
+                        className={`text-[11px] font-bold text-amber-300 ${
+                          devisItems.length > 0 ? 'pt-1.5 border-t border-gray-800' : ''
+                        }`}
+                      >
+                        {devisItems.length > 0 ? '+ ' : ''}Articles sur demande ({customDevisItems.length}) : Tarif à confirmer par l&apos;équipe
+                      </div>
+                    )}
                   </div>
                 )}
 
@@ -1742,42 +2015,46 @@ export const ClientOrderTrackingPage: React.FC<ClientOrderTrackingPageProps> = (
 
                 <button
                   type="submit"
-                  disabled={devisSaving || devisItems.length === 0}
-                  className="w-full py-3.5 bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white font-black text-xs uppercase rounded-xl shadow-lg shadow-red-600/20 transition cursor-pointer"
+                  disabled={devisSaving || totalSelectedCount === 0}
+                  className="w-full py-3.5 bg-[#B91C1C] hover:bg-red-800 disabled:opacity-50 text-white font-black text-xs uppercase rounded-xl shadow-lg shadow-red-900/20 transition cursor-pointer"
                 >
                   {devisSaving
-                    ? 'Enregistrement...'
+                    ? 'Enregistrement & envoi en cours...'
                     : '✅ Enregistrer & Télécharger Devis PDF (À Confirmer)'}
                 </button>
 
                 {createdDevisInfo && (
                   <div className="bg-emerald-50 border border-emerald-300 rounded-2xl p-3.5 space-y-2 text-xs text-emerald-950">
                     <div className="font-black">
-                      ✅ Devis #{createdDevisInfo.docNumber} enregistré !
+                      ✅ Devis #{createdDevisInfo.docNumber} enregistré et transmis !
                     </div>
                     <p className="text-[11px] text-emerald-800">
-                      Votre devis (en attente de confirmation) a été enregistré sur votre compte. Envoyez-le au responsable pour validation finale :
+                      Votre demande de devis a bien été enregistrée et envoyée à notre équipe (anasshlaibi@gmail.com &amp; gearshop@verdanove.ma). Nous vous répondrons sous 24h.
                     </p>
                     <div className="flex flex-col gap-1.5">
                       <a
                         href={`https://wa.me/212724664656?text=${encodeURIComponent(
-                          `Bonjour Responsable VERDANOVE / GearShop,\n\nJe souhaite faire confirmer mon Devis N° *${createdDevisInfo.docNumber}* (${createdDevisInfo.totalTtc.toLocaleString('fr-FR')} DH TTC).\nClient : ${devisName} (${devisPhone})\nArticles : ${createdDevisInfo.summary}\nSuivi : https://www.gearshop.ma/suivi-commande?ref=${encodeURIComponent(createdDevisInfo.docNumber)}`
+                          `Bonjour Responsable VERDANOVE / GearShop,\n\nJe souhaite faire confirmer mon Devis N° *${createdDevisInfo.docNumber}* (${
+                            createdDevisInfo.hasCatalogItems
+                              ? `${createdDevisInfo.totalTtc.toLocaleString('fr-FR')} DH TTC${createdDevisInfo.hasCustomItems ? ' + articles sur demande' : ''}`
+                              : 'Articles sur demande (Tarif à confirmer)'
+                          }).\nClient : ${devisName} (${devisPhone})\nArticles : ${createdDevisInfo.summary}\nSuivi : https://www.gearshop.ma/suivi-commande?ref=${encodeURIComponent(createdDevisInfo.docNumber)}`
                         )}`}
                         target="_blank"
                         rel="noreferrer"
                         className="w-full py-2 bg-[#25D366] text-white font-bold rounded-xl text-center hover:brightness-105 transition"
                       >
-                        📨 Envoyer au Responsable sur WhatsApp
+                        📨 Suivi Rapide sur WhatsApp (+212 724 66 46 56)
                       </a>
                       <a
-                        href={`mailto:Verdanove@gmail.com?subject=${encodeURIComponent(
+                        href={`mailto:gearshop@verdanove.ma?cc=anasshlaibi@gmail.com&subject=${encodeURIComponent(
                           `Confirmation Devis #${createdDevisInfo.docNumber} - ${devisName}`
                         )}&body=${encodeURIComponent(
-                          `Bonjour,\n\nJe souhaite confirmer le Devis N° ${createdDevisInfo.docNumber} d'un montant TTC de ${createdDevisInfo.totalTtc} DH.\n\nClient : ${devisName}\nTél : ${devisPhone}\nArticles : ${createdDevisInfo.summary}`
+                          `Bonjour,\n\nJe souhaite confirmer le Devis N° ${createdDevisInfo.docNumber}.\n\nClient : ${devisName}\nTél : ${devisPhone}\nArticles : ${createdDevisInfo.summary}`
                         )}`}
                         className="w-full py-2 bg-gray-900 text-white font-bold rounded-xl text-center hover:bg-black transition"
                       >
-                        ✉️ Envoyer par Email à Verdanove@gmail.com
+                        ✉️ Envoyer une copie par Email
                       </a>
                     </div>
                   </div>

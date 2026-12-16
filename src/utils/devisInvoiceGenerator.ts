@@ -23,6 +23,8 @@ export interface ErpLineItem {
   name: string;
   quantity: number;
   unitPriceTtc: number;
+  isCustom?: boolean;
+  notes?: string;
 }
 
 export interface ErpCompanySettings {
@@ -244,7 +246,7 @@ export function calculateErpTotals(payload: ErpDocumentPayload) {
 
     return {
       index: idx + 1,
-      sku: item.sku || (item.id ? `GS-${item.id}` : `REF-${idx + 1}`),
+      sku: item.isCustom ? 'SUR-DEMANDE' : (item.sku || (item.id ? `GS-${item.id}` : `REF-${idx + 1}`)),
       name: item.name,
       quantity: qty,
       unitHt,
@@ -252,11 +254,16 @@ export function calculateErpTotals(payload: ErpDocumentPayload) {
       totalHt,
       totalTva,
       totalTtc,
+      isCustom: Boolean(item.isCustom),
+      notes: item.notes,
     };
   });
 
-  const subtotalHt = lines.reduce((s, l) => s + l.totalHt, 0);
-  const subtotalTtc = lines.reduce((s, l) => s + l.totalTtc, 0);
+  const hasCustomItems = lines.some((l) => l.isCustom);
+  const hasCatalogItems = lines.some((l) => !l.isCustom);
+
+  const subtotalHt = lines.reduce((s, l) => s + (l.isCustom ? 0 : l.totalHt), 0);
+  const subtotalTtc = lines.reduce((s, l) => s + (l.isCustom ? 0 : l.totalTtc), 0);
 
   const discountHt = subtotalHt * (discountPct / 100);
   const discountTtc = subtotalTtc * (discountPct / 100);
@@ -272,6 +279,8 @@ export function calculateErpTotals(payload: ErpDocumentPayload) {
 
   return {
     lines,
+    hasCustomItems,
+    hasCatalogItems,
     subtotalHt,
     subtotalTtc,
     discountPct,
@@ -285,7 +294,7 @@ export function calculateErpTotals(payload: ErpDocumentPayload) {
   };
 }
 
-export function openAndPrintDevisOrInvoice(payload: ErpDocumentPayload): void {
+export function buildDevisHtml(payload: ErpDocumentPayload): string {
   const company = {
     ...loadErpCompanySettings(),
     ...(payload.companySettings || {}),
@@ -643,10 +652,20 @@ export function openAndPrintDevisOrInvoice(payload: ErpDocumentPayload): void {
           ${calc.lines
             .map(
               (line) => `
-            <tr>
-              <td class="designation">${escapeHtml(line.name)}</td>
+            <tr${line.isCustom ? ' style="background:#fffbeb;"' : ''}>
+              <td class="designation">
+                ${escapeHtml(line.name)}${line.isCustom ? ' <strong style="color:#b45309;font-size:8.5pt;">[SUR DEMANDE]</strong>' : ''}${
+                  line.isCustom && line.notes
+                    ? `<div style="font-size:8.5pt;color:#6b7280;margin-top:2px;">Notes / Spécifications : ${escapeHtml(line.notes)}</div>`
+                    : ''
+                }
+              </td>
               <td class="qty">${line.quantity}</td>
-              <td class="amount">${escapeHtml(formatLineHt(line.totalHt))}</td>
+              <td class="amount">${
+                line.isCustom
+                  ? '<span style="color:#b45309;font-weight:700;font-size:8.5pt;">Sur demande<br/>(À confirmer)</span>'
+                  : escapeHtml(formatLineHt(line.totalHt))
+              }</td>
             </tr>`
             )
             .join('')}
@@ -670,12 +689,19 @@ export function openAndPrintDevisOrInvoice(payload: ErpDocumentPayload): void {
             </thead>
             <tbody>
               <tr>
-                <td>${formatTableCurrency(calc.afterDiscountHt)}</td>
-                <td>${formatTableCurrency(calc.totalTva)}</td>
-                <td>${formatTableCurrency(calc.grandTotalTtc)}</td>
+                <td>${calc.hasCatalogItems ? formatTableCurrency(calc.afterDiscountHt) : 'Sur demande'}</td>
+                <td>${calc.hasCatalogItems ? formatTableCurrency(calc.totalTva) : 'Sur demande'}</td>
+                <td>${calc.hasCatalogItems ? formatTableCurrency(calc.grandTotalTtc) : 'Sur demande'}</td>
               </tr>
             </tbody>
           </table>
+          ${
+            calc.hasCustomItems
+              ? `<div style="margin-top:-8px;margin-bottom:10px;padding:6px 8px;background:#fffbeb;border:1px solid #f59e0b;border-radius:4px;font-family:Arial,Helvetica,sans-serif;font-size:8.5pt;color:#92400e;font-weight:700;">
+                  + Articles sur demande (Tarif à confirmer par l'équipe VERDANOVE / GearShop)
+                </div>`
+              : ''
+          }
         </div>
 
         <div class="bottom-right">
@@ -700,7 +726,13 @@ export function openAndPrintDevisOrInvoice(payload: ErpDocumentPayload): void {
 
       <!-- 6. Arrêté le présent devis à la somme de -->
       <div class="amount-words">
-        Arrêté le présent ${escapeHtml(docWord)} à la somme de : ${escapeHtml(calc.amountInWords)}
+        ${
+          calc.hasCatalogItems && calc.hasCustomItems
+            ? `Arrêté le présent ${escapeHtml(docWord)} (produits catalogue) à la somme de : ${escapeHtml(calc.amountInWords)} — <strong>+ Articles sur demande (Tarif à confirmer par l'équipe)</strong>.`
+            : calc.hasCatalogItems
+            ? `Arrêté le présent ${escapeHtml(docWord)} à la somme de : ${escapeHtml(calc.amountInWords)}`
+            : `Arrêté le présent ${escapeHtml(docWord)} : <strong>Articles hors catalogue sur demande — Tarif à confirmer par l'équipe VERDANOVE / GearShop</strong>.`
+        }
       </div>
     </div>
 
@@ -715,6 +747,11 @@ export function openAndPrintDevisOrInvoice(payload: ErpDocumentPayload): void {
 </body>
 </html>`;
 
+  return html;
+}
+
+export function openAndPrintDevisOrInvoice(payload: ErpDocumentPayload): void {
+  const html = buildDevisHtml(payload);
   const win = window.open('', '_blank');
   if (win) {
     win.document.open();
