@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { sendProEmail, MailAttachment } from './_lib/mailer';
-import { buildDevisDocxBuffer } from './_lib/devisDocxBuilder';
+import { sendProEmail, MailAttachment } from './_lib/mailer.js';
+import { buildDevisDocxBuffer } from './_lib/devisDocxBuilder.js';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PRIMARY_RECIPIENT = 'anasshlaibi@gmail.com';

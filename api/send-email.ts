@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { verifyAdminRequest } from './_lib/auth';
-import { sendProEmail } from './_lib/mailer';
+import { verifyAdminRequest } from './_lib/auth.js';
+import { sendProEmail } from './_lib/mailer.js';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 

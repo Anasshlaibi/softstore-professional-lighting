@@ -1,7 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { createClient } from '@supabase/supabase-js';
-import { normalizeMoroccoPhone, splitFullName } from './hubspot-lead';
-import { sendProEmail } from './_lib/mailer';
+import { normalizeMoroccoPhone, splitFullName } from './hubspot-lead.js';
+import { sendProEmail } from './_lib/mailer.js';
 
 function getServerSupabase() {
   const url = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '';

@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { createClient } from '@supabase/supabase-js';
-import { normalizeMoroccoPhone } from './hubspot-lead';
+import { normalizeMoroccoPhone } from './hubspot-lead.js';
 
 /**
  * Meta WhatsApp Business Cloud API Webhook
