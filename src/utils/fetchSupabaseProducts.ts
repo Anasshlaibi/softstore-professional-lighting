@@ -106,8 +106,11 @@ export async function fetchSupabaseProducts(): Promise<Product[]> {
     });
 
     // Merge local products (such as Occasion/Ninja V) that may not be in remote DB
+    // Exclude legacy mount-less duplicate lens IDs (9, 10, 11, 12) superseded by Supabase 1000-1062
+    const LEGACY_DUPLICATE_IDS = new Set([9, 10, 11, 12]);
     const existingIds = new Set(mappedProducts.map(p => p.id));
     for (const defProd of defaultProducts) {
+      if (LEGACY_DUPLICATE_IDS.has(defProd.id)) continue;
       if (!existingIds.has(defProd.id)) {
         mappedProducts.push(defProd);
         existingIds.add(defProd.id);
