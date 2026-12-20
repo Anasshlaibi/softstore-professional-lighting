@@ -741,7 +741,11 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                   <span className="text-3xl sm:text-4xl font-black text-gray-900 tracking-tight">
                     {calculatedPrice.toLocaleString('fr-FR')} {siteConfig.currency}
                   </span>
-                  <span className="text-xs font-semibold text-gray-500">TTC • Facture ICE disponible</span>
+                  <span className="text-xs font-semibold text-gray-500">
+                    {[11, 1025, 1026, 1027].includes(product.id)
+                      ? 'HT • Facture ICE disponible'
+                      : 'TTC • Facture ICE disponible'}
+                  </span>
                 </div>
                 {product.inStock && (
                   <div className="mt-2.5 flex items-center gap-2 text-xs text-slate-700 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">

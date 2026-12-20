@@ -221,8 +221,8 @@ export const defaultProducts: Product[] = [
   {
     id: 11,
     name: '7Artisans AF 135mm F1.8 MAX',
-    price: 2499,
-    oldPrice: 2800,
+    price: 7500,
+    oldPrice: 8500,
     rentPrice: 300,
     category: 'lenses',
     image: '/images/products/af135mm-f1-8-sony-e-mount-black.webp',
