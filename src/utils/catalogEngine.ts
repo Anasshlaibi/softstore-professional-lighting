@@ -893,6 +893,21 @@ export function findCompatibleLensesForCamera(products: Product[], cameraProduct
 
   if (isFixedLens) return [];
 
+  // Lenses, adapters, filters, and accessories are NEVER camera bodies (e.g. "7Artisans AF 135mm F1.8 Nikon Z" is a lens, not a Nikon Z camera!)
+  const catLower = (cameraProduct.category || '').toLowerCase();
+  const isLensOrAccessory =
+    cameraAttrs.product_type === 'lens' ||
+    cameraAttrs.product_type === 'adapter' ||
+    cameraAttrs.product_type === 'filter' ||
+    cameraAttrs.product_type === 'accessory' ||
+    catLower === 'lenses' ||
+    catLower.includes('objectif') ||
+    catLower.includes('accessoir') ||
+    catLower.includes('filtre') ||
+    /\b(7artisans|tamron|sigma|viltrox|samyang|sirui|nikkor|sony fe|sony e \d|canon rf \d|canon ef \d)\b/i.test(camNameLower);
+
+  if (isLensOrAccessory) return [];
+
   const isCamera =
     cameraAttrs.product_type === 'camera' ||
     (cameraProduct.category || '').toLowerCase().includes('appareil') ||

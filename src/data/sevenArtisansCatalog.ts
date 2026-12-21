@@ -635,6 +635,18 @@ export const NEW_SEVEN_ARTISANS_PRODUCTS: Product[] = [
     isPreorder: true,
     promoEligible: true,
   },
+
+  // Missing Nikon Z & L Mount variants for existing AF 40mm F2.5 (1021) so it has the unified 3-mount selector
+  ...makeLensVariants(
+    1280,
+    '7Artisans AF 40mm F2.5 (Full Frame)',
+    [{ mount: 'Nikon Z' }, { mount: 'L Mount' }],
+    1999,
+    2500,
+    '/images/products/af40mm-f2-5-sony-e-mount-black.webp',
+    'Objectif pancake autofocus plein format ultra-compact 7Artisans AF 40mm F2.5. Parfait pour la photo de rue, le voyage et le quotidien.',
+    ['Focale : 40mm Pancake', 'Ouverture : F2.5', 'Autofocus rapide STM', 'Capteur : Full Frame (Plein Format)', 'Disponibilité : Sur commande (import officiel 7Artisans)']
+  ),
 ];
 
 /**

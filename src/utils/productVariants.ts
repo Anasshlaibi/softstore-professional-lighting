@@ -85,7 +85,7 @@ export function parseLensVariantMeta(product: Product): LensVariantMeta | null {
   if (id >= 1018 && id <= 1020) {
     return { familyKey: '7artisans-af-35mm-f1-8-ff', familyTitle: '7Artisans AF 35mm F1.8 (Full Frame)', mount, color, sensor: 'Full Frame' };
   }
-  if (id === 1021) {
+  if (id === 1021 || id === 1280 || id === 1281) {
     return { familyKey: '7artisans-af-40mm-f2-5-ff', familyTitle: '7Artisans AF 40mm F2.5 (Full Frame)', mount, color, sensor: 'Full Frame' };
   }
   if (id >= 1022 && id <= 1024) {
