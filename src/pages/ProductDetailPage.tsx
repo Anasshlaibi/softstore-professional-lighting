@@ -16,6 +16,15 @@ import { recordProductView } from '../services/attributionTracker';
 import { supabase } from '../lib/supabase';
 import { findSimilarInStockProducts } from '../search/searchEngine';
 import { resolveProductImageOverride } from '../utils/fetchSupabaseProducts';
+import { SEVEN_ARTISANS_OVERRIDES } from '../data/sevenArtisansCatalog';
+import {
+  COLOR_LABELS_FR,
+  deduplicateProductsByFamily,
+  getUniqueColors,
+  getUniqueMounts,
+  getVariantSiblings,
+  parseLensVariantMeta,
+} from '../utils/productVariants';
 
 // Supplier copy is content only. It must never be able to ship a stylesheet or
 // script that can change the GearShop header, navigation, or other page areas.
@@ -105,13 +114,16 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
           const parseArr = (v: unknown): string[] =>
             Array.isArray(v) ? v.map(String) : typeof v === 'string' && v ? [v] : [];
           const rowId = Number(row.id);
+          const ov = SEVEN_ARTISANS_OVERRIDES[rowId];
           setDirectProduct({
             id: rowId,
-            name: String(row.name || ''),
-            price: Number(row.price) || 0,
-            oldPrice: row.oldPrice ? Number(row.oldPrice) : undefined,
+            name: ov?.name || String(row.name || ''),
+            price: ov?.price ?? (Number(row.price) || 0),
+            oldPrice: ov?.oldPrice ?? (row.oldPrice ? Number(row.oldPrice) : undefined),
             rentPrice: row.rentPrice ? Number(row.rentPrice) : undefined,
             category: String(row.category || 'accessories'),
+            brand: ov?.brand,
+            mount: ov?.mount,
             ...resolveProductImageOverride(
               rowId,
               String(row.image || '/images/placeholder-unavailable.svg'),
@@ -136,6 +148,53 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
   }, [slug, catalogProduct]);
 
   const product = catalogProduct || directProduct;
+
+  // Unified multi-mount / multi-color variant grouping (1 product page per lens family)
+  const variantMeta = useMemo(
+    () => (product ? parseLensVariantMeta(product) : null),
+    [product]
+  );
+  const variantSiblings = useMemo(
+    () => (product ? getVariantSiblings(product, products) : []),
+    [product, products]
+  );
+  const availableMounts = useMemo(
+    () => getUniqueMounts(variantSiblings),
+    [variantSiblings]
+  );
+  const availableColors = useMemo(
+    () => getUniqueColors(variantSiblings),
+    [variantSiblings]
+  );
+  const displayProductTitle = variantMeta && variantSiblings.length > 1
+    ? variantMeta.familyTitle
+    : (product?.name || '');
+
+  const handleSelectMount = (targetMount: string) => {
+    if (!variantSiblings.length) return;
+    const currentColor = variantMeta?.color;
+    const exactMatch =
+      variantSiblings.find((v) => v.meta.mount === targetMount && v.meta.color === currentColor) ||
+      variantSiblings.find((v) => v.meta.mount === targetMount && v.product.inStock) ||
+      variantSiblings.find((v) => v.meta.mount === targetMount);
+    if (exactMatch && exactMatch.product.id !== product?.id) {
+      setActiveImageIdx(0);
+      navigate(`/product/${exactMatch.product.id}-${slugify(exactMatch.product.name)}`, { replace: true });
+    }
+  };
+
+  const handleSelectColor = (targetColor: string) => {
+    if (!variantSiblings.length) return;
+    const currentMount = variantMeta?.mount;
+    const exactMatch =
+      variantSiblings.find((v) => v.meta.color === targetColor && v.meta.mount === currentMount) ||
+      variantSiblings.find((v) => v.meta.color === targetColor && v.product.inStock) ||
+      variantSiblings.find((v) => v.meta.color === targetColor);
+    if (exactMatch && exactMatch.product.id !== product?.id) {
+      setActiveImageIdx(0);
+      navigate(`/product/${exactMatch.product.id}-${slugify(exactMatch.product.name)}`, { replace: true });
+    }
+  };
 
   // Gallery State (includes multi-angle + certified used / free-gift bundle photos)
   const galleryImages = useMemo(() => {
@@ -520,8 +579,21 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-3 mb-4 border-b border-gray-200">
           <div>
             <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 leading-tight">
-              {product.name}
+              {displayProductTitle}
             </h1>
+            {variantMeta && variantSiblings.length > 1 && (
+              <div className="flex flex-wrap items-center gap-2 mt-2">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-red-50 border border-red-200 text-red-700 text-[11px] font-bold">
+                  <i className="fa-solid fa-layer-group text-[10px]" />
+                  Monture sélectionnée : {variantMeta.mount}
+                </span>
+                {availableColors.length > 1 && (
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-700 text-[11px] font-bold">
+                    Finition : {COLOR_LABELS_FR[variantMeta.color] || variantMeta.color}
+                  </span>
+                )}
+              </div>
+            )}
             <div className="flex flex-wrap items-center gap-3 text-xs text-gray-500 mt-1.5">
               <span>Réf. GearShop : GEAR-{product.id}</span>
               <span>•</span>
@@ -704,12 +776,26 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
               {/* Availability + B&H Used Department Certified Condition Grade */}
               <div className="flex flex-wrap items-center gap-2">
                 <div className={`flex items-center gap-2 text-xs font-bold px-3 py-1.5 rounded-lg border w-fit ${
-                  product.inStock
-                    ? 'text-green-700 bg-green-50 border-green-200'
-                    : 'text-amber-800 bg-amber-50 border-amber-200'
+                  product.isPreorder
+                    ? 'text-blue-700 bg-blue-50 border-blue-200'
+                    : product.inStock
+                      ? 'text-green-700 bg-green-50 border-green-200'
+                      : 'text-amber-800 bg-amber-50 border-amber-200'
                 }`}>
-                  <i className={`fa-solid ${product.inStock ? 'fa-circle-check text-green-600' : 'fa-clock text-amber-600'}`} />
-                  <span>{product.inStock ? 'En stock — Expédition 24h-48h Maroc' : 'Sur commande — délai confirmé avant paiement'}</span>
+                  <i className={`fa-solid ${
+                    product.isPreorder
+                      ? 'fa-box-open text-blue-600'
+                      : product.inStock
+                        ? 'fa-circle-check text-green-600'
+                        : 'fa-clock text-amber-600'
+                  }`} />
+                  <span>
+                    {product.isPreorder
+                      ? 'Sur commande — Import officiel 7Artisans (délai confirmé)'
+                      : product.inStock
+                        ? 'En stock — Expédition 24h-48h Maroc'
+                        : 'Sur commande — délai confirmé avant paiement'}
+                  </span>
                 </div>
                 {((product.category || '').toLowerCase().includes('occasion') ||
                   (product.name || '').toLowerCase().includes('comme neuf') ||
@@ -747,7 +833,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                       : 'TTC • Facture ICE disponible'}
                   </span>
                 </div>
-                {product.inStock && (
+                {product.inStock && !product.isPreorder && (
                   <div className="mt-2.5 flex items-center gap-2 text-xs text-slate-700 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
                     <i className="fa-solid fa-truck-fast text-red-600 shrink-0" />
                     <span>
@@ -906,6 +992,86 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                       );
                     })}
                   </div>
+                </div>
+              )}
+
+              {/* Unified Mount & Color Selector (1 Product Page per Lens Family) */}
+              {variantMeta && variantSiblings.length > 1 && (
+                <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-3">
+                  <div>
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-xs font-extrabold uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
+                        <i className="fa-solid fa-camera text-red-600" />
+                        Choisir la monture
+                      </span>
+                      <span className="text-[11px] font-bold text-slate-500">
+                        {availableMounts.length} option{availableMounts.length > 1 ? 's' : ''}
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {availableMounts.map((mountName) => {
+                        const isSelected = variantMeta.mount === mountName;
+                        const matchForMount =
+                          variantSiblings.find((v) => v.meta.mount === mountName && v.meta.color === variantMeta.color) ||
+                          variantSiblings.find((v) => v.meta.mount === mountName);
+                        const mountInStock = matchForMount?.product.inStock !== false;
+                        return (
+                          <button
+                            key={mountName}
+                            type="button"
+                            onClick={() => handleSelectMount(mountName)}
+                            className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer flex items-center gap-1.5 ${
+                              isSelected
+                                ? 'bg-gray-900 text-white border-gray-900 shadow-sm ring-2 ring-red-500/30'
+                                : 'bg-white text-gray-800 border-gray-300 hover:border-red-500 hover:text-red-600'
+                            } ${!mountInStock && !isSelected ? 'opacity-65' : ''}`}
+                          >
+                            {isSelected && <i className="fa-solid fa-check text-[10px] text-green-400" />}
+                            <span>{mountName}</span>
+                            {!mountInStock && (
+                              <span className={`text-[9px] px-1 py-0.2 rounded ${isSelected ? 'bg-amber-500 text-white' : 'bg-amber-100 text-amber-800'}`}>
+                                Cmd
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {availableColors.length > 1 && (
+                    <div className="pt-2 border-t border-slate-200/80">
+                      <span className="text-xs font-extrabold uppercase tracking-wider text-slate-800 mb-2 block">
+                        Finition / Couleur
+                      </span>
+                      <div className="flex flex-wrap gap-2">
+                        {availableColors.map((colorKey) => {
+                          const isSelected = variantMeta.color === colorKey;
+                          const label = COLOR_LABELS_FR[colorKey] || colorKey;
+                          const swatchColor =
+                            colorKey === 'Titanium Gray' ? 'bg-slate-500' :
+                            colorKey === 'White' ? 'bg-white' :
+                            colorKey === 'Silver' ? 'bg-gray-300' :
+                            colorKey === 'Purple' ? 'bg-purple-600' : 'bg-gray-900';
+                          return (
+                            <button
+                              key={colorKey}
+                              type="button"
+                              onClick={() => handleSelectColor(colorKey)}
+                              className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer flex items-center gap-2 ${
+                                isSelected
+                                  ? 'bg-white text-gray-900 border-gray-900 ring-2 ring-gray-900/15 shadow-xs'
+                                  : 'bg-white text-gray-600 border-gray-300 hover:border-gray-500'
+                              }`}
+                            >
+                              <span className={`w-3 h-3 rounded-full border border-black/20 ${swatchColor}`} />
+                              <span>{label}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -1295,7 +1461,14 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
               </Link>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-              {relatedProducts.map(rel => (
+              {deduplicateProductsByFamily(
+                relatedProducts.filter((r) => {
+                  if (!variantMeta) return true;
+                  const rm = parseLensVariantMeta(r);
+                  return !rm || rm.familyKey !== variantMeta.familyKey;
+                }),
+                products
+              ).map(rel => (
                 <ProductCard
                   key={rel.id}
                   product={rel}

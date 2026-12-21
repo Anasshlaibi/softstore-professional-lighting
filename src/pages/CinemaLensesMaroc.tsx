@@ -2,6 +2,7 @@ import React from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Product } from '../../App';
 import ProductCard from '../../components/ProductCard';
+import { deduplicateProductsByFamily } from '../utils/productVariants';
 import { useCart } from '../../src/context/CartContext';
 import { slugify } from '../utils/catalogEngine';
 
@@ -83,7 +84,7 @@ const CinemaLensesMaroc: React.FC<CinemaLensesMarocProps> = ({ products, onProdu
           </h3>
           {cinemaLenses.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-              {cinemaLenses.map((product) => (
+              {deduplicateProductsByFamily(cinemaLenses, products).map((product) => (
                 <ProductCard
                   key={product.id}
                   product={product}

@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { Product } from '../../App';
 import ProductCard from '../../components/ProductCard';
+import { deduplicateProductsByFamily } from '../utils/productVariants';
 import { useCart } from '../context/CartContext';
 import { smartSearch, SearchHit } from '../search/searchEngine';
 import { logZeroResultSearch, saveRecentSearch } from '../search/searchAnalytics';
@@ -242,7 +243,10 @@ const SearchResultsPage: React.FC<SearchResultsPageProps> = ({
                 {urlQuery ? `Résultats pour « ${urlQuery} »` : 'Catalogue complet'}
               </h1>
               <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
-                {filteredHits.length} produit{filteredHits.length > 1 ? 's' : ''} trouvé{filteredHits.length > 1 ? 's' : ''}
+                {(() => {
+                  const uniqueCount = deduplicateProductsByFamily(filteredHits.map((h) => h.product), products).length;
+                  return `${uniqueCount} produit${uniqueCount > 1 ? 's' : ''} trouvé${uniqueCount > 1 ? 's' : ''}`;
+                })()}
               </p>
             </div>
 
@@ -391,10 +395,10 @@ const SearchResultsPage: React.FC<SearchResultsPageProps> = ({
         {filteredHits.length > 0 ? (
           <div className="space-y-8">
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
-              {filteredHits.map((hit) => (
+              {deduplicateProductsByFamily(filteredHits.map((h) => h.product), products).map((product) => (
                 <ProductCard
-                  key={hit.product.id}
-                  product={hit.product}
+                  key={product.id}
+                  product={product}
                   onProductClick={(id) => onProductClick(id, urlQuery)}
                   siteConfig={siteConfig}
                   addToCart={addToCart}

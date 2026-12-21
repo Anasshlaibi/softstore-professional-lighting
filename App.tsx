@@ -204,6 +204,9 @@ export interface Product {
   seo_description?: string;
   custom_faq?: Array<{ question: string; answer: string }>;
   search_aliases?: string[];
+  // Unified multi-mount / multi-color variant display metadata
+  variantCount?: number;
+  availableMounts?: string[];
 }
 
 export interface CartItem extends Product {

@@ -2,6 +2,7 @@ import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Product } from '../App';
 import ProductCard from './ProductCard';
+import { deduplicateProductsByFamily } from '../src/utils/productVariants';
 import { FilterState } from './ProductFilters';
 import CatalogSidebar from './CatalogSidebar';
 import FilterDrawer from './FilterDrawer';
@@ -841,7 +842,7 @@ const Products: React.FC<ProductsProps> = ({
                       : 'flex flex-col gap-4'
                   }
                 >
-                  {filteredProducts.slice(0, displayLimit).map((product) => (
+                  {deduplicateProductsByFamily(filteredProducts, products).slice(0, displayLimit).map((product) => (
                     <ProductCard
                       key={product.id}
                       product={product}

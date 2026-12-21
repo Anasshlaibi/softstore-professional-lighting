@@ -107,6 +107,11 @@ const ProductCard: React.FC<ProductCardProps> = React.memo(
                 Sur Commande
               </span>
             )}
+            {product.inStock && product.isPreorder && (
+              <span className="bg-blue-600 text-white text-[9px] sm:text-[10px] font-black px-1.5 py-0.5 rounded-md shadow-sm">
+                Sur Commande
+              </span>
+            )}
             {product.rentPrice && product.rentPrice > 0 && (
               <span className="bg-gray-800 text-white text-[9px] sm:text-[10px] font-extrabold px-1.5 py-0.5 rounded-md shadow-sm flex items-center gap-1">
                 <i className="fa-solid fa-calendar-check text-[8px]" /> Location
@@ -190,6 +195,14 @@ const ProductCard: React.FC<ProductCardProps> = React.memo(
             >
               {product.name}
             </Link>
+            {product.variantCount && product.variantCount > 1 && (
+              <div className="mb-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-slate-700 text-[10px] font-bold leading-tight max-w-full">
+                <i className="fa-solid fa-layer-group text-[9px] text-red-600 shrink-0" />
+                <span className="truncate">
+                  {product.variantCount} montures{product.availableMounts?.length ? ` · ${product.availableMounts.slice(0, 3).join(', ')}${product.availableMounts.length > 3 ? '…' : ''}` : ''}
+                </span>
+              </div>
+            )}
             {(() => {
               const giftPromo = getProductGiftPromo(product.id);
               if (!giftPromo || !product.inStock) return null;

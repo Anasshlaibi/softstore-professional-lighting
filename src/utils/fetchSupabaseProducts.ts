@@ -1,6 +1,7 @@
 import { supabase } from '../lib/supabase';
 import { Product } from '../../App';
 import { defaultProducts } from '../../data/products';
+import { applySevenArtisansCatalogUpgrades } from '../data/sevenArtisansCatalog';
 
 
 export function resolveProductImageOverride(
@@ -121,7 +122,11 @@ export async function fetchSupabaseProducts(): Promise<Product[]> {
     const featuredNames = [
       'DJI Osmo Pocket 4 Pro',
       'Sony Alpha 7 IV Kit + Objectif 28-70mm',
-      'AF135mm F1.8 Sony (E Mount) - Black',
+      '7Artisans AF 135mm F1.8 Sony E (Full Frame) - Black',
+      '7Artisans Hope 10mm T2.1 Cinéma Sony E (Black)',
+      '7Artisans AF 10mm F2.5 Fisheye (Full Frame) Sony E (Black)',
+      '7Artisans AF 10mm F2.8 (APS-C) Sony E (Black)',
+      '7Artisans AF 85mm F1.8 (Full Frame) Sony E (Black)',
       'Sony Cinema Line FX30',
       'Vanguard Sac à Dos Photo VEO GO 42M Noir',
       '77mm True Color VND6-9 Filter - Black',
@@ -158,7 +163,9 @@ export async function fetchSupabaseProducts(): Promise<Product[]> {
       'PL 4-in-1 Lens Adapter compatible with E / L / RF / Z Mount - Silver'
     ];
 
-    mappedProducts.sort((a, b) => {
+    const upgradedProducts = applySevenArtisansCatalogUpgrades(mappedProducts);
+
+    upgradedProducts.sort((a, b) => {
       const aIndex = featuredNames.indexOf(a.name);
       const bIndex = featuredNames.indexOf(b.name);
       
@@ -168,7 +175,7 @@ export async function fetchSupabaseProducts(): Promise<Product[]> {
       return 0; // Neither is featured, keep original ID order
     });
 
-    return mappedProducts;
+    return upgradedProducts;
   } catch (err) {
     console.error('Failed to fetch from Supabase:', err);
     throw err;
