@@ -9,17 +9,31 @@ export function resolveProductImageOverride(
   image: string,
   gallery: string[]
 ): { image: string; gallery: string[] } {
-  const OVERRIDES: Record<number, { bad: string; fixed: string }> = {
+  const OVERRIDES: Record<number, { bad: string; fixed: string; extraGallery?: string[] }> = {
     6114: { bad: "/images/products/sony-cinema-line-fx3.webp", fixed: "/images/products/sony-cinema-line-fx5.jpg" },
     6115: { bad: "/images/products/sony-cinema-line-fx3.webp", fixed: "/images/products/sony-dvf-el1.jpg" },
+    6158: { bad: "/images/products/godox-flash-studio.webp", fixed: "/images/products/godox-lp600bi-1.jpg" },
+    6159: {
+      bad: "/images/products/godox-flash-studio.webp",
+      fixed: "/images/products/godox-lp600r-1.jpg",
+      extraGallery: [
+        "/images/products/godox-lp600r-1.jpg",
+        "/images/products/godox-lp600r-2.jpg",
+        "/images/products/godox-lp600r-3.jpg",
+        "/images/products/godox-lp600r-4.jpg",
+      ],
+    },
+    6160: { bad: "/images/products/godox-flash-studio.webp", fixed: "/images/products/godox-lp400r-1.jpg" },
   };
   const rule = OVERRIDES[id];
   if (!rule) return { image, gallery };
   const fixedImage = !image || image === rule.bad ? rule.fixed : image;
   const fixedGallery =
-    gallery.length === 0
-      ? [fixedImage]
-      : gallery.map((g) => (g === rule.bad ? rule.fixed : g));
+    rule.extraGallery && (!image || image === rule.bad)
+      ? rule.extraGallery
+      : gallery.length === 0
+        ? [fixedImage]
+        : gallery.map((g) => (g === rule.bad ? rule.fixed : g));
   return { image: fixedImage, gallery: fixedGallery };
 }
 
