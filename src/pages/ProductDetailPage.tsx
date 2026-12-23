@@ -575,11 +575,34 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
         <nav className="flex items-center gap-1.5 text-xs text-gray-500 mb-3 overflow-x-auto whitespace-nowrap py-1">
           <Link to="/" className="hover:text-red-600 transition">Accueil</Link>
           <span className="text-gray-400">&gt;</span>
-          <span className="capitalize text-gray-600 hover:text-red-600 cursor-pointer">{product.category || 'Photo & Vidéo'}</span>
+          <Link
+            to={(() => {
+              const cat = (product.category || '').toLowerCase();
+              if (cat.includes('lens') || cat.includes('objectif')) return '/categorie/objectifs';
+              if (cat.includes('filtr') || cat.includes('filter')) return '/categorie/filtres';
+              if (cat.includes('portable')) return '/categorie/eclairage-portable';
+              if (cat.includes('studio')) return '/categorie/eclairage-studio';
+              if (cat.includes('occasion')) return '/categorie/occasion';
+              if (cat.includes('accessoir') || cat.includes('accessor')) return '/categorie/accessoires';
+              return `/recherche?q=${encodeURIComponent(product.category || 'Photo')}`;
+            })()}
+            className="capitalize text-gray-600 hover:text-red-600 transition"
+          >
+            {product.category || 'Photo & Vidéo'}
+          </Link>
           <span className="text-gray-400">&gt;</span>
-          <span className="text-gray-600">{meta.brand}</span>
+          <Link
+            to={(() => {
+              const bSlug = slugify(meta.brand || '');
+              const knownBrands = new Set(['7artisans', 'kf-concept', 'tamron', 'lumix', 'panasonic', 'fujifilm', 'sony', 'nikon', 'canon', 'dji', 'godox']);
+              return knownBrands.has(bSlug) ? `/marque/${bSlug}` : `/recherche?q=${encodeURIComponent(meta.brand || '')}`;
+            })()}
+            className="text-gray-600 hover:text-red-600 transition"
+          >
+            {meta.brand}
+          </Link>
           <span className="text-gray-400">&gt;</span>
-          <span className="font-semibold text-gray-900 truncate max-w-[240px] sm:max-w-md">{product.name}</span>
+          <span className="font-semibold text-gray-900 truncate max-w-[240px] sm:max-w-md">{displayProductTitle}</span>
         </nav>
 
         {/* Product identity and real catalogue information */}
