@@ -17,6 +17,7 @@ import { supabase } from '../lib/supabase';
 import { findSimilarInStockProducts } from '../search/searchEngine';
 import { resolveProductImageOverride } from '../utils/fetchSupabaseProducts';
 import { SEVEN_ARTISANS_OVERRIDES } from '../data/sevenArtisansCatalog';
+import { GODOX_CATALOG_UPGRADES } from '../data/godoxCatalogUpgrades';
 import {
   COLOR_LABELS_FR,
   deduplicateProductsByFamily,
@@ -115,6 +116,14 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
             Array.isArray(v) ? v.map(String) : typeof v === 'string' && v ? [v] : [];
           const rowId = Number(row.id);
           const ov = SEVEN_ARTISANS_OVERRIDES[rowId];
+          const gx = GODOX_CATALOG_UPGRADES[rowId];
+          const resolvedMedia = gx
+            ? { image: gx.image, gallery: gx.gallery }
+            : resolveProductImageOverride(
+                rowId,
+                String(row.image || '/images/placeholder-unavailable.svg'),
+                parseArr(row.gallery)
+              );
           setDirectProduct({
             id: rowId,
             name: ov?.name || String(row.name || ''),
@@ -124,15 +133,13 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
             category: String(row.category || 'accessories'),
             brand: ov?.brand,
             mount: ov?.mount,
-            ...resolveProductImageOverride(
-              rowId,
-              String(row.image || '/images/placeholder-unavailable.svg'),
-              parseArr(row.gallery)
-            ),
+            ...resolvedMedia,
             video: String(row.video || ''),
-            desc: String(row.desc || ''),
+            desc: gx?.desc || String(row.desc || ''),
             stars: Number(row.stars) || 5,
-            specs: parseArr(row.specs),
+            specs: gx?.specs || parseArr(row.specs),
+            seo_title: gx?.seo_title,
+            meta_description: gx?.meta_description,
             inStock: row.inStock !== false,
             promoEligible: row.promoEligible === true || row.promoEligible === 'true',
           });

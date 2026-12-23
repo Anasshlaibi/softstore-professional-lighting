@@ -2,6 +2,7 @@ import { supabase } from '../lib/supabase';
 import { Product } from '../../App';
 import { defaultProducts } from '../../data/products';
 import { applySevenArtisansCatalogUpgrades } from '../data/sevenArtisansCatalog';
+import { applyGodoxCatalogUpgrades } from '../data/godoxCatalogUpgrades';
 
 
 export function resolveProductImageOverride(
@@ -177,7 +178,9 @@ export async function fetchSupabaseProducts(): Promise<Product[]> {
       'PL 4-in-1 Lens Adapter compatible with E / L / RF / Z Mount - Silver'
     ];
 
-    const upgradedProducts = applySevenArtisansCatalogUpgrades(mappedProducts);
+    const upgradedProducts = applyGodoxCatalogUpgrades(
+      applySevenArtisansCatalogUpgrades(mappedProducts)
+    );
 
     upgradedProducts.sort((a, b) => {
       const aIndex = featuredNames.indexOf(a.name);
