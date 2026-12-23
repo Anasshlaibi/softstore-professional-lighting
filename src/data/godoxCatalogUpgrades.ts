@@ -29,6 +29,20 @@ export const GODOX_CATALOG_UPGRADES: Record<number, GodoxProductUpgrade> = {
       'Contrôle Bluetooth via App Godox Light + DMX',
     ],
   },
+  5033: {
+    image: '/images/products/godox-rs60r.jpg',
+    gallery: ['/images/products/godox-rs60r.jpg'],
+    seo_title: 'Godox Litemons RS60R Kit 2K LED RGB 60W | Prix Maroc — GearShop',
+    meta_description: 'Kit studio 2x Godox RS60R (60W RGBWW ultra-compact sur batterie) disponible au Maroc chez GearShop. CRI 96+, livraison 24h-48h et facture ICE.',
+    desc: "Le kit Godox RS60R 2K réunit 2 projecteurs LED RGBWW ultra-compacts de 60W avec accessoires pour créer un éclairage bicolore ou couleur complet en studio comme en extérieur. Spectre 1800K–10000K, CRI ≥ 96, contrôle Bluetooth via App Godox Light.",
+    specs: [
+      'Kit 2x Projecteurs LED 60W RGBWW ultra-compacts',
+      'Température de couleur : 1800K – 10000K + modes HSI/RGB/FX',
+      'Fidélité chromatique : CRI ≥ 96 / TLCI ≥ 97',
+      'Alimentation flexible : Batteries détachables, USB-C ou secteur',
+      'Contrôle Bluetooth via App Godox Light + DMX',
+    ],
+  },
   6167: {
     image: '/images/products/godox-304-stand.jpg',
     gallery: ['/images/products/godox-304-stand.jpg'],
