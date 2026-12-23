@@ -15,6 +15,34 @@ export interface GodoxProductUpgrade {
  * Godox products that previously shared generic placeholder images.
  */
 export const GODOX_CATALOG_UPGRADES: Record<number, GodoxProductUpgrade> = {
+  5032: {
+    image: '/images/products/godox-rs60r.jpg',
+    gallery: ['/images/products/godox-rs60r.jpg'],
+    seo_title: 'Godox Litemons RS60R Kit LED RGB 60W | Prix Maroc — GearShop',
+    meta_description: 'Achetez le Godox RS60R (60W RGBWW ultra-compact sur batterie) au Maroc chez GearShop. CRI 96+, App Godox Light, livraison 24h-48h et facture ICE.',
+    desc: "Le Godox RS60R (Kit 1K) est un projecteur LED RGBWW ultra-compact de 60W au format cylindrique révolutionnaire. Spectre complet 1800K–10000K + modes HSI/RGB/FX, batterie intégrée détachable et contrôle Bluetooth via l'application Godox Light — idéal pour les créateurs nomades et tournages cinéma.",
+    specs: [
+      'Puissance LED : 60W RGBWW ultra-compact',
+      'Température de couleur : 1800K – 10000K + mode HSI/RGB',
+      'Fidélité chromatique : CRI ≥ 96 / TLCI ≥ 97',
+      'Alimentation flexible : Batterie détachable, USB-C ou secteur',
+      'Contrôle Bluetooth via App Godox Light + DMX',
+    ],
+  },
+  6167: {
+    image: '/images/products/godox-304-stand.jpg',
+    gallery: ['/images/products/godox-304-stand.jpg'],
+    seo_title: "Godox Trépied d'Éclairage Studio 304 (2m) | Prix Maroc — GearShop",
+    meta_description: "Trépied d'éclairage studio Godox 304 hauteur 2m en aluminium robuste disponible au Maroc chez GearShop. Compatible flashes & LED, livraison 24h-48h.",
+    desc: "Le trépied d'éclairage studio Godox 304 (hauteur max 2 mètres) est un pied lumière professionnel en aluminium léger et stable. Doté d'un spigot standard 5/8\" (16mm) avec filetage 1/4\", il supporte flashes studio, projecteurs LED COB, panneaux et softboxes.",
+    specs: [
+      'Hauteur maximale : 200 cm (2m)',
+      'Construction en aluminium léger et robuste',
+      'Embout Spigot universel 5/8\" + pas de vis 1/4\"',
+      'Verrouillage rapide des sections — pliage compact',
+      'Compatible flashes studio, torches LED & panneaux',
+    ],
+  },
   5027: {"image":"/images/products/godox-la200r.jpg","gallery":["/images/products/godox-la200r.jpg"],"seo_title":"Godox Projecteur LED RGB Litemons LA200R K1 (Kit Studio) | Prix Maroc & Livraison 24h — GearShop","meta_description":"Godox Projecteur LED RGB Litemons LA200R K1 (Kit Studio) (200W RGBWW spectre complet (1800K–10000K + HSI/FX)) au Maroc chez GearShop. Projecteur LED pro CRI 96+, livraison 24h-48h partout au Maroc et facture ICE.","desc":"Le Godox Projecteur LED RGB Litemons LA200R K1 (Kit Studio) est un projecteur LED continu professionnel (200W, RGBWW spectre complet (1800K–10000K + HSI/FX)) conçu pour les tournages vidéo, interviews, YouTube, podcasts et shootings studio. Rendu fidèle des couleurs (CRI ≥ 96 / TLCI ≥ 97), contrôle via application Godox Light (Bluetooth) et ventilation silencieuse.","specs":["Puissance LED : 200W","Mode couleur : RGBWW spectre complet (1800K–10000K + HSI/FX)","Fidélité chromatique : CRI ≥ 96 / TLCI ≥ 97","Contrôle sans fil via App Godox Light (Bluetooth / NFC)","Effets créatifs FX intégrés + fonctionnement silencieux"]},
   5028: {"image":"/images/products/godox-la300r.jpg","gallery":["/images/products/godox-la300r.jpg"],"seo_title":"Godox Projecteur LED RGB Litemons LA300R K1 (Kit Studio) | Prix Maroc & Livraison 24h — GearShop","meta_description":"Godox Projecteur LED RGB Litemons LA300R K1 (Kit Studio) (300W RGBWW spectre complet (1800K–10000K + HSI/FX)) au Maroc chez GearShop. Projecteur LED pro CRI 96+, livraison 24h-48h partout au Maroc et facture ICE.","desc":"Le Godox Projecteur LED RGB Litemons LA300R K1 (Kit Studio) est un projecteur LED continu professionnel (300W, RGBWW spectre complet (1800K–10000K + HSI/FX)) conçu pour les tournages vidéo, interviews, YouTube, podcasts et shootings studio. Rendu fidèle des couleurs (CRI ≥ 96 / TLCI ≥ 97), contrôle via application Godox Light (Bluetooth) et ventilation silencieuse.","specs":["Puissance LED : 300W","Mode couleur : RGBWW spectre complet (1800K–10000K + HSI/FX)","Fidélité chromatique : CRI ≥ 96 / TLCI ≥ 97","Contrôle sans fil via App Godox Light (Bluetooth / NFC)","Effets créatifs FX intégrés + fonctionnement silencieux"]},
   5029: {"image":"/images/products/godox-la300bi.jpg","gallery":["/images/products/godox-la300bi.jpg"],"seo_title":"Godox Projecteur LED Studio LA300Bi K1 | Prix Maroc & Livraison 24h — GearShop","meta_description":"Godox Projecteur LED Studio LA300Bi K1 (300W LED Continu) au Maroc chez GearShop. Projecteur LED pro CRI 96+, livraison 24h-48h partout au Maroc et facture ICE.","desc":"Le Godox Projecteur LED Studio LA300Bi K1 est un projecteur LED continu professionnel (300W, LED Continu) conçu pour les tournages vidéo, interviews, YouTube, podcasts et shootings studio. Rendu fidèle des couleurs (CRI ≥ 96 / TLCI ≥ 97), contrôle via application Godox Light (Bluetooth) et ventilation silencieuse.","specs":["Puissance LED : 300W","Mode couleur : LED Continu","Fidélité chromatique : CRI ≥ 96 / TLCI ≥ 97","Contrôle sans fil via App Godox Light (Bluetooth / NFC)","Effets créatifs FX intégrés + fonctionnement silencieux"]},

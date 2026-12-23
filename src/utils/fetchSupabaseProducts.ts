@@ -93,7 +93,7 @@ export async function fetchSupabaseProducts(): Promise<Product[]> {
         price: price,
         oldPrice: row.oldprice || row.oldPrice ? Number(row.oldprice || row.oldPrice) : undefined,
         rentPrice: row.rentprice || row.rentPrice ? Number(row.rentprice || row.rentPrice) : undefined,
-        category: String(row.category || 'accessories'),
+        category: id === 3001 ? 'camera' : String(row.category || 'accessories'),
         ...resolveProductImageOverride(id, String(row.image || ''), gallery),
         video: String(row.video || ''),
         desc: String(row.desc || ''),
