@@ -139,7 +139,7 @@ const ProductCard: React.FC<ProductCardProps> = React.memo(
             title={`${product.name} - GearShop Maroc`}
             className={`max-w-full max-h-full object-contain relative z-10 transition-all duration-500 group-hover:scale-105 drop-shadow-sm ${
               secondaryImage ? 'group-hover:opacity-0' : ''
-            } ${!product.inStock ? 'grayscale opacity-75' : ''}`}
+            }`}
             loading="lazy"
             decoding="async"
             width={300}
@@ -156,9 +156,7 @@ const ProductCard: React.FC<ProductCardProps> = React.memo(
             <img
               src={secondaryImage}
               alt={`${product.name} - Vue 2 - GearShop Maroc`}
-              className={`max-w-full max-h-full object-contain absolute inset-0 m-auto p-3 sm:p-5 z-10 opacity-0 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500 drop-shadow-sm ${
-                !product.inStock ? 'grayscale opacity-75' : ''
-              }`}
+              className={`max-w-full max-h-full object-contain absolute inset-0 m-auto p-3 sm:p-5 z-10 opacity-0 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500 drop-shadow-sm`}
               loading="lazy"
               decoding="async"
               width={300}
