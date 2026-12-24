@@ -34,7 +34,7 @@
     }
   },
   "catalogSummary": {
-    "totalProducts": 505,
+    "totalProducts": 543,
     "categoriesCount": 9,
     "brandsCount": 15,
     "lastUpdated": "2026-12-24"
@@ -258,11 +258,11 @@
     },
     {
       "name": "Caméras & Stabilisateurs",
-      "count": 13,
+      "count": 51,
       "sampleProducts": [
         {
           "name": "DJI Osmo Pocket 4P (Pro)",
-          "price": 8000,
+          "price": 8100,
           "url": "https://www.gearshop.ma/dji-osmo-pocket-4-pro"
         },
         {
