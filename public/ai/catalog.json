@@ -34,10 +34,10 @@
     }
   },
   "catalogSummary": {
-    "totalProducts": 299,
-    "categoriesCount": 8,
+    "totalProducts": 505,
+    "categoriesCount": 9,
     "brandsCount": 15,
-    "lastUpdated": "2026-12-08"
+    "lastUpdated": "2026-12-24"
   },
   "endpoints": {
     "fullText": "https://www.gearshop.ma/llms-full.txt",

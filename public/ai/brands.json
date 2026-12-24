@@ -34,10 +34,10 @@
     }
   },
   "catalogSummary": {
-    "totalProducts": 299,
-    "categoriesCount": 8,
+    "totalProducts": 505,
+    "categoriesCount": 9,
     "brandsCount": 15,
-    "lastUpdated": "2026-12-08"
+    "lastUpdated": "2026-12-24"
   },
   "endpoints": {
     "fullText": "https://www.gearshop.ma/llms-full.txt",
@@ -50,7 +50,7 @@
   "brands": [
     {
       "name": "7Artisans",
-      "count": 101,
+      "count": 234,
       "mountsAvailable": [
         "Sony E",
         "L-Mount",
@@ -90,14 +90,12 @@
     {
       "name": "Atomos",
       "count": 1,
-      "mountsAvailable": [
-        "L-Mount"
-      ],
+      "mountsAvailable": [],
       "sampleProducts": [
         {
-          "name": "Atomos Ninja V 5\" 4K HDR (Moniteur Seul) - Occasion Certifiée Comme Neuf",
-          "price": 4900,
-          "url": "https://www.gearshop.ma/product/15-atomos-ninja-v-5-4k-hdr-moniteur-seul-occasion-certifiee-comme-neuf"
+          "name": "Atomos Ninja V 5\" 4K HDR (Moniteur + Câble + Chargeur + Batterie) - Occasion",
+          "price": 4800,
+          "url": "https://www.gearshop.ma/product/15-atomos-ninja-v-5-4k-hdr-moniteur-cable-chargeur-batterie-occasion"
         }
       ]
     },
@@ -135,7 +133,7 @@
     },
     {
       "name": "DJI",
-      "count": 4,
+      "count": 5,
       "mountsAvailable": [],
       "sampleProducts": [
         {
@@ -157,12 +155,17 @@
           "name": "DJI Osmo Mobile 7P Stabilisateur Smartphone",
           "price": 2090,
           "url": "https://www.gearshop.ma/product/6026-dji-osmo-mobile-7p-stabilisateur-smartphone"
+        },
+        {
+          "name": "DJI Osmo Pocket 3 (Standard)",
+          "price": 7149,
+          "url": "https://www.gearshop.ma/product/6106-dji-osmo-pocket-3-standard"
         }
       ]
     },
     {
       "name": "Canon",
-      "count": 29,
+      "count": 35,
       "mountsAvailable": [
         "Canon RF"
       ],
@@ -230,8 +233,10 @@
     },
     {
       "name": "Godox",
-      "count": 17,
-      "mountsAvailable": [],
+      "count": 74,
+      "mountsAvailable": [
+        "Fujifilm X"
+      ],
       "sampleProducts": [
         {
           "name": "Godox Softbox Prabolique P90H",
@@ -254,9 +259,9 @@
           "url": "https://www.gearshop.ma/product/5028-godox-projecteur-led-rgb-litemons-la300r-k1-kit-studio"
         },
         {
-          "name": "Godox Flash StudioK1",
+          "name": "Godox Projecteur LED Studio LA300Bi K1",
           "price": 4299,
-          "url": "https://www.gearshop.ma/product/5029-godox-flash-studiok1"
+          "url": "https://www.gearshop.ma/product/5029-godox-projecteur-led-studio-la300bi-k1"
         }
       ]
     },
@@ -272,14 +277,14 @@
         },
         {
           "name": "Hollyland Microphone Sans fil LARK A1 Combo (USB-C RX+Lightning RX+ Charging Case)",
-          "price": 690,
+          "price": 599,
           "url": "https://www.gearshop.ma/product/5043-hollyland-microphone-sans-fil-lark-a1-combo-usb-c-rx-lightning-rx-charging-case"
         }
       ]
     },
     {
       "name": "Insta360",
-      "count": 36,
+      "count": 39,
       "mountsAvailable": [],
       "sampleProducts": [
         {
@@ -294,7 +299,7 @@
         },
         {
           "name": "Insta360 Camera Luna Ultra Creator Bundle Cosmic Noir",
-          "price": 11890,
+          "price": 11599,
           "url": "https://www.gearshop.ma/product/5046-insta360-camera-luna-ultra-creator-bundle-cosmic-noir"
         },
         {
@@ -311,7 +316,7 @@
     },
     {
       "name": "Nikon",
-      "count": 23,
+      "count": 25,
       "mountsAvailable": [
         "Nikon Z"
       ],
@@ -338,7 +343,7 @@
         },
         {
           "name": "Nikon Z5 II",
-          "price": 15990,
+          "price": 16499,
           "url": "https://www.gearshop.ma/product/5096-nikon-z5-ii"
         }
       ]
@@ -367,7 +372,7 @@
     },
     {
       "name": "Sony",
-      "count": 40,
+      "count": 44,
       "mountsAvailable": [
         "Sony E"
       ],
